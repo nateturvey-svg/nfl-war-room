@@ -3,6 +3,11 @@
 Every refresh saves its forecast for the coming week in
 data/predictions/{season}_week{NN}.json. A game's line can still change while
 new injury news comes in, but it freezes at kickoff and is never touched again.
+Once a team posts its inactive list, the last line from before any list is kept
+under "before", so the effect of the news can be seen: win chance, expected
+score, who is out and both teams' season odds. The same goes to
+site/data/changes.json for the page.
+
 A game that kicked off with nothing saved is listed under "missed", so it can't
 be passed off later as a real prediction.
 """
@@ -15,7 +20,9 @@ ROOT = Path(__file__).resolve().parent.parent
 FOLDER = ROOT / "data" / "predictions"
 EASTERN = ZoneInfo("America/New_York")
 AHEAD = timedelta(days=7)  # going by date, not week, so one postponed game can't hold up the next week's
-KEEP = ("game_id", "type", "home", "away", "date", "time", "neutral", "home_prob", "extra_prob", "home_qb", "away_qb", "inactives")
+KEEP = ("game_id", "type", "home", "away", "date", "time", "neutral", "home_prob", "extra_prob", "home_qb", "away_qb", "inactives", "lists",
+        "home_score", "away_score", "margin")
+BEFORE = ("home_prob", "extra_prob", "home_score", "away_score", "margin", "home_qb", "away_qb", "odds", "out", "saved_at")
 
 
 def kickoff(day, clock):
@@ -30,6 +37,25 @@ def iso(t):
 
 def when(text):
     return datetime.fromisoformat(text.replace("Z", "+00:00"))
+
+
+def around(forecast, p):
+    """Both teams' season odds and the regulars who won't play, as things stand in this forecast."""
+    odds, out = {}, {}
+    for t in (p["home"], p["away"]):
+        team = forecast.get("teams", {}).get(t)
+        if team:
+            odds[t] = {k: round(team[k], 4) for k in ("playoffs", "champion")}
+            out[t] = [r["name"] for r in team["regulars"] if (r["out"] or not r["on_team"]) and max(r["off"], r["def"]) >= .15]
+    return {"odds": odds, "out": out}
+
+
+def keep_before(line, old):
+    """Add the last line from before the inactive lists, if this one has them and there was one."""
+    if not line["lists"] or not old:
+        return line
+    before = old.get("before") or (None if old.get("lists") else {k: old[k] for k in BEFORE if k in old})
+    return line | {"before": before} if before else line
 
 
 def save(forecast, games, now=None, folder=FOLDER):
@@ -50,7 +76,8 @@ def save(forecast, games, now=None, folder=FOLDER):
         # Both must come before kickoff: when the forecast was made, and when it is being saved.
         if start and p["game_id"] not in scored and max(made, now) < start <= now + AHEAD:
             line = {k: round(p[k], 4) if isinstance(p.get(k), float) else p.get(k) for k in KEEP}
-            fresh.setdefault(p["week"], {})[p["game_id"]] = line | {"kickoff": iso(start), "saved_at": iso(made)}
+            line["lists"] = line["lists"] or []
+            fresh.setdefault(p["week"], {})[p["game_id"]] = line | around(forecast, p) | {"kickoff": iso(start), "saved_at": iso(made)}
 
     files = {int(f.stem[-2:]): f for f in folder.glob(f"{season}_week*.json")}
     changed = []
@@ -60,7 +87,7 @@ def save(forecast, games, now=None, folder=FOLDER):
         saved = {g["game_id"]: g for g in old["games"]}
         for gid, line in fresh.get(week, {}).items():
             if gid not in saved or when(saved[gid]["saved_at"]) <= made:
-                saved[gid] = line
+                saved[gid] = keep_before(line, saved.get(gid))
         missed = {g["game_id"]: g for g in old["missed"] if g["game_id"] not in saved}
         for g in slate[slate.week == week].itertuples():
             if g.game_id not in saved and starts[g.game_id] <= now:
@@ -76,9 +103,20 @@ def save(forecast, games, now=None, folder=FOLDER):
     return changed
 
 
+def changes(season, folder=FOLDER):
+    """Every game this season that has a before and an after, newest first."""
+    out = []
+    for f in sorted(folder.glob(f"{season}_week*.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        out += [{"week": d["week"], **g} for g in d["games"] if g.get("before")]
+    return sorted(out, key=lambda g: g["kickoff"], reverse=True)
+
+
 if __name__ == "__main__":
     import pandas as pd
 
     latest = json.loads((ROOT / "site" / "data" / "forecast.json").read_text(encoding="utf-8"))
     files = save(latest, pd.read_parquet(ROOT / "data" / "cache" / "games.parquet"))
+    (ROOT / "site" / "data" / "changes.json").write_text(
+        json.dumps({"season": latest["season"], "games": changes(latest["season"])}, separators=(",", ":")), encoding="utf-8")
     print("Saved " + ", ".join(f.name for f in files) if files else "Nothing new to save before kickoff")

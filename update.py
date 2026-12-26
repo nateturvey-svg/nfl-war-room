@@ -114,7 +114,8 @@ def run(sims=10_000, download=True, log=print):
                       "lineup": {side: {"off": f["avail_off"], "def": f["avail_def"], "qb": ratings.qb_rating(q)}
                                  for side, f, q in (("home", fh, qh), ("away", fa, qa))}, "locked": [t for t, l in zip((g.home_team, g.away_team), ratings.is_locked(g)) if l],
                       "extra_prob": extra_p, "extra_push": extra_push,
-                      "inactives": this_week and g.home_team in lists and g.away_team in lists})
+                      "inactives": this_week and g.home_team in lists and g.away_team in lists,
+                      "lists": [t for t in (g.home_team, g.away_team) if this_week and t in lists]})
     for g in now[now.home_score.notna()].itertuples():
         last_qb.setdefault(g.home_team, None)
         last_qb.setdefault(g.away_team, None)
