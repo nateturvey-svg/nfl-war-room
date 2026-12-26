@@ -1,13 +1,13 @@
 // The mock draft: every pick in order, each player taken once, with trades. MOCK.run() is also used by Be the GM.
 self.MOCK=(()=>{
-const {mv,need,openings,starterQB}=WR,{sum}=FX;
+const {mv,need,openings,starterQB}=WR,{sum}=FX,{slot,pull}=Advice;
 const NEXT=1.18; // a pick a year away is worth about 15% less than the same pick now
 const future=t=>[1,2,3].map(r=>({id:`${t}-n${r}`,future:true,round:r,from:t,value:mv(32*(r-1)+16)/NEXT}));
 const label=x=>x.future?`${WR.D.season+2} ${['first','second','third'][x.round-1]}-round pick`:`pick ${x.pick}`;
-// How much a team likes a player at a pick. Reaching costs a lot, a player who slid costs nothing, and need breaks near-ties.
+// How much a team likes a player at a pick. slot() is where he tends to go, which for a top quarterback is above his rank. Reaching costs a lot, a player who slid costs nothing, and need breaks near-ties.
 function likes(o,x,needOf,had){
-  const reach=Math.min(0,(Math.log(o.pick)-Math.log(x.rank*1.1))/.5);
-  return Math.exp(-reach*reach/2)/x.rank*Math.exp(.86*needOf(o.owner,x.pos)/100)*(had[o.owner+x.pos]?.4:1)}
+  const at=slot(x),reach=Math.min(0,(Math.log(o.pick)-Math.log(at*1.1))/.5);
+  return Math.exp(-reach*reach/2)/at*Math.exp(pull(x)*needOf(o.owner,x.pos)/100)*(had[o.owner+x.pos]?.4:1)}
 // What the team moving up adds: its own later picks closest to the gap in value, then a pick from next year.
 function price(order,up,from,to,taken=[]){
   const gap=mv(to)-mv(from),mine=order.filter(o=>o.owner===up&&o.pick>from&&!taken.includes(o.pick)).map(o=>({...o,value:mv(o.pick)}));let best=null;
@@ -56,7 +56,7 @@ function draw(el){
   <div class="row" style="margin:12px 0"><button class="chip" data-do="likely" aria-pressed="${!M.seed}">Likeliest version</button><button class="chip" data-do="shuffle">Shuffle</button>${changed?`<button class="chip" data-do="clear">Undo my ${changed} ${changed===1?'change':'changes'}</button>`:''}</div>
   <p style="margin-bottom:14px"><b>${short(T)}:</b> ${me.length?me.map(p=>`${esc(p.player.name)} at ${p.pick}`).join(', '):'no first-round pick'}.${vsPlan}</p>
   <div class="mk">${r.picks.map(p=>`<div class="mk-row${p.team===T?' mine':''}"><span class="num">${p.pick}</span>${PX.helmet(p.team)}<div class="mk-t">${short(p.team)}${p.from!==p.team&&!dealAt(p).length?` <br><span class="small dim">from ${short(p.from)}</span>`:''}</div><div><strong>${esc(p.player.name)}</strong> <span class="tag">${dt(p.player.pos)}</span>${p.mine?' <span class="tag new">Your choice</span>':''}<div class="small dim">${esc(p.player.school)}. ${ord(p.player.rank)} on the boards. ${why(p)}.</div>${dealAt(p).map(d=>`<div class="small"><span class="tag hot">Trade</span> The ${short(d.up)} move up from ${d.from} and send ${list(d.add)} to the ${short(d.down)}.${M.swaps.some(s=>s.to===d.to&&s.up===d.up)?` <button class="link" data-undo="${d.to}">Undo</button>`:''}</div>`).join('')}</div><button class="chip" data-open="${p.pick}" aria-expanded="${open===p.pick}">${open===p.pick?'Close':'Change'}</button>${open===p.pick?editor(p):''}</div>`).join('')}</div>
-  <p class="small dim" style="margin-top:14px">Teams weigh the consensus boards first, then their needs. Trade prices follow what teams have paid for picks since 2006. In the likeliest version, only a team chasing a quarterback trades up. Shuffle rolls the dice on both. Even good mocks get most first-round picks wrong.</p>`}
+  <p class="small dim" style="margin-top:14px">Teams weigh the consensus boards first, then their needs. Top quarterbacks go earlier than they rank, because since 2010 one has gone first every time the pre-draft top 10 included a quarterback. Trade prices follow what teams have paid for picks since 2006. In the likeliest version, only a team chasing a quarterback trades up. Shuffle rolls the dice on both. Even good mocks get most first-round picks wrong.</p>`}
 page('mock',{group:'team',label:'Mock draft'},draw);
 const el=$('p-mock'),again=at=>{keep();WR.draw();at&&el.querySelector(at)?.focus({preventScroll:true})};
 el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,M=mine().mock;

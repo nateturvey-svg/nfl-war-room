@@ -29,18 +29,23 @@ const openings=(t,p)=>p==='QB'?(starterQB(t).chance>=.6?0:1):Math.max(0,SLOTS[p]
 const ranked=t=>D.positions.map(p=>[p,need(t,p)]).sort((a,b)=>b[1]-a[1]).filter(([p])=>p!=='QB'||openings(t,p)).map(x=>x[0]);
 const top4=t=>ranked(t).slice(0,4);
 const phi=x=>{const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2)*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-d:d};
-const there=(p,k)=>1-phi((Math.log(k-.5)-Math.log(p.rank*1.1))/.5);
+// Quarterbacks go earlier than they rank. In the 2010-2026 drafts, those ranked in ESPN's top 10 went at a median pick of 2, 11th to 20th at about 10, and lower ones got no lift.
+const lift=p=>p.pos==='QB'?Math.exp(-((p.rank/11)**2)):0,slot=p=>p.rank/(1+2.2*lift(p));
+// How much a need counts. For a top quarterback it counts more, set by hand so a team that needs one takes him first overall, as in all 13 drafts since 2010 with a top-10 quarterback.
+const pull=p=>.86+1.5*lift(p);
+const there=(p,k)=>1-phi((Math.log(k-.5)-Math.log(Math.max(1,slot(p))*1.1))/.5);
 const mv=k=>Math.exp(-.0658*Math.pow(k-1,.8146)); // what teams have paid for picks in 422 trades since 2006
 function draftPlan(t){const P=D.order.filter(o=>o.owner===t&&o.round<=3).sort((a,b)=>a.pick-b.pick),used=new Set(),spots={},out=[];
   for(const o of P){const c=D.prospects.filter(x=>!used.has(x.name)&&(x.pos!=='QB'||openings(t,'QB'))&&!(x.pos==='QB'&&spots.QB)).map(x=>[x,there(x,o.pick),100-(x.rank-1)*.5+.3*need(t,x.pos)-(spots[x.pos]?18:0)-(openings(t,x.pos)?0:12)+(x.pos==='QB'&&starterQB(t).chance<.45?10:0)]);
     const L=c.filter(x=>x[1]>=.5).sort((a,b)=>b[2]-a[2]);if(!L.length)continue;const [x]=L[0];used.add(x.name);spots[x.pos]=1;out.push({o,x,p:L[0][1],alt:L.slice(1,3)})}
   return out}
 function moveUp(t){const P=D.order.filter(o=>o.owner===t).sort((a,b)=>a.pick-b.pick),f=P[0];if(!f||openings(t,'QB')===0||starterQB(t).chance>=.45)return null;
-  const q=D.prospects.filter(x=>x.pos==='QB'&&x.rank<=12&&there(x,f.pick)<.5).sort((a,b)=>a.rank-b.rank)[0];if(!q||f.pick>14)return null;let k=f.pick;while(k>1&&there(q,k)<.6)k--;const gap=mv(k)-mv(f.pick),pay=P.slice(1).filter(o=>mv(o.pick)>=gap*.75&&mv(o.pick)<=gap*1.6).sort((a,b)=>Math.abs(mv(a.pick)-gap)-Math.abs(mv(b.pick)-gap))[0];
+  const q=D.prospects.filter(x=>x.pos==='QB'&&x.rank<=12&&there(x,f.pick)<.5).sort((a,b)=>a.rank-b.rank)[0];if(!q||f.pick>14)return null;let k=f.pick;while(k>1&&there(q,k)<.6)k--;const seller=D.order.find(o=>o.pick===k).owner;if(openings(seller,'QB')&&starterQB(seller).chance<.45)return null; // a team that needs him itself won't sell the pick
+  const gap=mv(k)-mv(f.pick),pay=P.slice(1).filter(o=>mv(o.pick)>=gap*.75&&mv(o.pick)<=gap*1.6).sort((a,b)=>Math.abs(mv(a.pick)-gap)-Math.abs(mv(b.pick)-gap))[0];
   return k<f.pick?{q,k,from:f.pick,p:there(q,f.pick),pay}:null}
 const MOVE={CB:-1.61,EDGE:-1.35,IDL:-1.5,LB:-2.25,OL:-1.12,RB:-2.6,S:-1.98,TE:-2.65,WR:-1.46}; // learned from 2,560 team and position offseasons, 2019-2026
 const likely=(t,p)=>{const u=D.teams[t][p];if(p==='QB')return 1-starterQB(t).chance;return 1/(1+Math.exp(-(MOVE[p]+2.18*(.65/(1+Math.exp(1.7*u.z))+.35*Math.min(1,u.expiring)))))};
-function pickOdds(t,k){const L=D.prospects.filter(x=>x.pos!=='QB'||openings(t,'QB')).map(x=>{const z=(Math.log(k)-Math.log(x.rank*1.1))/.5;return [x,Math.exp(-z*z/2)/x.rank*Math.exp(.86*need(t,x.pos)/100)]}),n=L.reduce((a,b)=>a+b[1],0);return L.sort((a,b)=>b[1]-a[1]).slice(0,3).map(([x,v])=>[x,v/n])}
+function pickOdds(t,k){const L=D.prospects.filter(x=>x.pos!=='QB'||openings(t,'QB')).map(x=>{const z=(Math.log(k)-Math.log(slot(x)*1.1))/.5;return [x,Math.exp(-z*z/2)/slot(x)*Math.exp(pull(x)*need(t,x.pos)/100)]}),n=L.reduce((a,b)=>a+b[1],0);return L.sort((a,b)=>b[1]-a[1]).slice(0,3).map(([x,v])=>[x,v/n])}
 // ---- how good a player is ----
 const USUAL={QB:.84,RB:.42,WR:.61,TE:.5,IDL:.49,EDGE:.54,LB:.68,CB:.66,S:.79,OL:.9}; // snap share of a typical starter, 2019-2025
 // Few snaps say little, so pull those skill numbers toward average. This ranked 7,981 player seasons slightly better, most of all part-time players.
@@ -155,4 +160,4 @@ function advise(t){const P=D.plans.teams[t],w=way(t),N=last(t),q=starterQB(t),fa
     ruled:P.ruled_out.map(k=>`We ruled out ${SHORT[k]} because ${why[k]}.`),nameOf:k=>k===P.best?w.lean:SHORT[k][0].toUpperCase()+SHORT[k].slice(1),
     tank:`No. Since 1999, the worst teams won a title within five years 9% of the time, about the same as mediocre teams. Teams that were already good did it 27% of the time.`,
     trade:hard?'':tr.buy.length?'':tr.sell.length?`Don’t shop anyone, but listen on ${tr.sell[0].name}. Since 2019, teams that sold a veteran got worse for about three years, and the usual return was only ${costPick(tr.sell[0].back)}.`:'Hold the veterans. Since 2019, teams that sold one got worse for about three years, and the picks they got back rarely made up for it.'}}
-return {use,POS,SLOTS,ord,pct,cl,nm,rec,day,last,m0,m1,dt,sum,room,real,usable,tight,taggable,need,wants,skillFit,steady,faFit,scoreName,quality,thin,drFit,picks,starterQB,openings,ranked,top4,verdict,phi,there,costPick,mv,draftPlan,moveUp,likely,pickOdds,way,stance,style,contending,market,landing,landText,signings,arrivals,ownCall,ownCalls,trades,advise}})();
+return {use,POS,SLOTS,ord,pct,cl,nm,rec,day,last,m0,m1,dt,sum,room,real,usable,tight,taggable,need,wants,skillFit,steady,faFit,scoreName,quality,thin,drFit,picks,starterQB,openings,ranked,top4,verdict,phi,slot,pull,there,costPick,mv,draftPlan,moveUp,likely,pickOdds,way,stance,style,contending,market,landing,landText,signings,arrivals,ownCall,ownCalls,trades,advise}})();

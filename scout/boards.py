@@ -62,7 +62,9 @@ def load(year):
             continue
         # A board that stops before reaching a player still says something: he is below its last spot.
         known = sum(r.values()) / len(r)
-        full = [r.get(f, max(length[f] * 1.15, known)) for f in length]
+        # When most boards rank him, one long board leaving him out is usually a gap in that list, so it can't cost him more than twice his worst rank.
+        cap = 2 * max(r.values()) if len(r) > len(files) / 2 else float("inf")
+        full = [r.get(f, min(max(length[f] * 1.15, known), cap)) for f in length]
         rows.append({**info[k], "boards": len(r), "average_rank": round(sum(full) / len(full), 1), "best": min(r.values()), "worst": max(r.values()), "declared": k in said["declared"]})
     out = pd.DataFrame(rows).sort_values(["average_rank", "boards"], ascending=[True, False]).reset_index(drop=True)
     out.insert(0, "rank", out.index + 1)
