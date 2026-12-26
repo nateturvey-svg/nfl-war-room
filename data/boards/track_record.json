@@ -1,0 +1,598 @@
+{
+ "season": 2026,
+ "week": 16,
+ "moves": {
+  "signing_all": {
+   "moves": 1025,
+   "worked": 0.17,
+   "old": {
+    "fit": 0.43,
+    "thirds": [
+     0.06,
+     0.13,
+     0.31
+    ]
+   },
+   "new": {
+    "fit": 0.54,
+    "thirds": [
+     0.06,
+     0.14,
+     0.31
+    ]
+   }
+  },
+  "signing_latest": {
+   "moves": 211,
+   "worked": 0.15,
+   "old": {
+    "fit": 0.39,
+    "thirds": [
+     0.06,
+     0.2,
+     0.2
+    ]
+   },
+   "new": {
+    "fit": 0.51,
+    "thirds": [
+     0.07,
+     0.09,
+     0.3
+    ]
+   }
+  },
+  "trade_all": {
+   "moves": 183,
+   "worked": 0.21,
+   "old": {
+    "fit": 0.5,
+    "thirds": [
+     0.05,
+     0.16,
+     0.41
+    ]
+   },
+   "new": {
+    "fit": 0.54,
+    "thirds": [
+     0.05,
+     0.15,
+     0.43
+    ]
+   }
+  },
+  "trade_latest": {
+   "moves": 25,
+   "worked": 0.44,
+   "old": {
+    "fit": 0.47,
+    "thirds": [
+     0.25,
+     0.25,
+     0.78
+    ]
+   },
+   "new": {
+    "fit": 0.48,
+    "thirds": [
+     0.12,
+     0.5,
+     0.67
+    ]
+   }
+  },
+  "hits": [
+   {
+    "name": "Trent McDuffie",
+    "pos": "CB",
+    "from": "KC",
+    "to": "LA",
+    "how": "trade",
+    "score": 96.0,
+    "share": 0.67,
+    "grade": 92.0
+   },
+   {
+    "name": "Bryan Cook",
+    "pos": "S",
+    "from": "KC",
+    "to": "CIN",
+    "how": "signing",
+    "score": 83.0,
+    "share": 0.75,
+    "grade": 69.0
+   },
+   {
+    "name": "Nick Cross",
+    "pos": "S",
+    "from": "IND",
+    "to": "WAS",
+    "how": "signing",
+    "score": 93.0,
+    "share": 0.67,
+    "grade": 69.0
+   },
+   {
+    "name": "Devin Bush",
+    "pos": "LB",
+    "from": "CLE",
+    "to": "CHI",
+    "how": "signing",
+    "score": 95.0,
+    "share": 0.75,
+    "grade": 57.0
+   },
+   {
+    "name": "Kenneth Walker III",
+    "pos": "RB",
+    "from": "SEA",
+    "to": "KC",
+    "how": "signing",
+    "score": 83.0,
+    "share": 0.51,
+    "grade": 81.0
+   },
+   {
+    "name": "Rashan Gary",
+    "pos": "EDGE",
+    "from": "GB",
+    "to": "DAL",
+    "how": "trade",
+    "score": 92.0,
+    "share": 0.55,
+    "grade": 70.0
+   },
+   {
+    "name": "Osa Odighizuwa",
+    "pos": "IDL",
+    "from": "DAL",
+    "to": "SF",
+    "how": "trade",
+    "score": 97.0,
+    "share": 0.57,
+    "grade": 58.0
+   },
+   {
+    "name": "Jaylen Waddle",
+    "pos": "WR",
+    "from": "MIA",
+    "to": "DEN",
+    "how": "trade",
+    "score": 94.0,
+    "share": 0.51,
+    "grade": 59.0
+   }
+  ],
+  "misses": [
+   {
+    "name": "Coby Bryant",
+    "pos": "S",
+    "from": "SEA",
+    "to": "CHI",
+    "how": "signing",
+    "score": 89.0,
+    "share": 0.0,
+    "grade": null
+   },
+   {
+    "name": "Geno Stone",
+    "pos": "S",
+    "from": "CIN",
+    "to": "BUF",
+    "how": "signing",
+    "score": 88.0,
+    "share": 0.06,
+    "grade": null
+   },
+   {
+    "name": "Michael Pittman",
+    "pos": "WR",
+    "from": "IND",
+    "to": "PIT",
+    "how": "trade",
+    "score": 90.0,
+    "share": 0.23,
+    "grade": 34.0
+   },
+   {
+    "name": "Alontae Taylor",
+    "pos": "CB",
+    "from": "NO",
+    "to": "TEN",
+    "how": "signing",
+    "score": 92.0,
+    "share": 0.47,
+    "grade": 22.0
+   },
+   {
+    "name": "Rico Dowdle",
+    "pos": "RB",
+    "from": "CAR",
+    "to": "PIT",
+    "how": "signing",
+    "score": 88.0,
+    "share": 0.26,
+    "grade": 42.0
+   },
+   {
+    "name": "Wan'Dale Robinson",
+    "pos": "WR",
+    "from": "NYG",
+    "to": "TEN",
+    "how": "signing",
+    "score": 95.0,
+    "share": 0.37,
+    "grade": 36.0
+   },
+   {
+    "name": "Travis Etienne",
+    "pos": "RB",
+    "from": "JAX",
+    "to": "NO",
+    "how": "signing",
+    "score": 88.0,
+    "share": 0.26,
+    "grade": 52.0
+   },
+   {
+    "name": "Odafe Oweh",
+    "pos": "EDGE",
+    "from": "LAC",
+    "to": "WAS",
+    "how": "signing",
+    "score": 89.0,
+    "share": 0.56,
+    "grade": 32.0
+   }
+  ],
+  "passed": [
+   {
+    "name": "Chuck Clark",
+    "pos": "S",
+    "from": "PIT",
+    "to": "DET",
+    "how": "signing",
+    "score": 28.0,
+    "share": 0.63,
+    "grade": 76.0
+   },
+   {
+    "name": "Cam Lewis",
+    "pos": "S",
+    "from": "BUF",
+    "to": "CHI",
+    "how": "signing",
+    "score": 38.0,
+    "share": 0.63,
+    "grade": 65.0
+   },
+   {
+    "name": "Cameron Thomas",
+    "pos": "EDGE",
+    "from": "CLE",
+    "to": "ATL",
+    "how": "signing",
+    "score": 49.0,
+    "share": 0.57,
+    "grade": 71.0
+   },
+   {
+    "name": "Roger McCreary",
+    "pos": "CB",
+    "from": "LA",
+    "to": "DET",
+    "how": "signing",
+    "score": 47.0,
+    "share": 0.76,
+    "grade": 46.0
+   },
+   {
+    "name": "Otito Ogbonnia",
+    "pos": "IDL",
+    "from": "LAC",
+    "to": "DAL",
+    "how": "signing",
+    "score": 48.0,
+    "share": 0.38,
+    "grade": 86.0
+   },
+   {
+    "name": "Joshua Uche",
+    "pos": "EDGE",
+    "from": "PHI",
+    "to": "MIA",
+    "how": "signing",
+    "score": 35.0,
+    "share": 0.6,
+    "grade": 51.0
+   }
+  ]
+ },
+ "prices": {
+  "first": {
+   "big": {
+    "deals": 278,
+    "half": [
+     0.81,
+     1.28
+    ],
+    "total": 1.04
+   },
+   "mid": {
+    "deals": 1022,
+    "half": [
+     0.46,
+     1.37
+    ],
+    "total": 0.99
+   },
+   "small": {
+    "deals": 3752,
+    "half": [
+     0.81,
+     1.06
+    ],
+    "total": 0.98
+   },
+   "miss": 1.88,
+   "extension_total": 1.16,
+   "open_total": 0.82
+  },
+  "second": {
+   "big": {
+    "deals": 338,
+    "half": [
+     0.7,
+     1.18
+    ],
+    "total": 0.96
+   },
+   "mid": {
+    "deals": 938,
+    "half": [
+     0.44,
+     1.27
+    ],
+    "total": 0.94
+   },
+   "small": {
+    "deals": 3776,
+    "half": [
+     0.83,
+     0.99
+    ],
+    "total": 1.0
+   },
+   "miss": 1.69,
+   "extension_total": 1.11,
+   "open_total": 0.77
+  }
+ },
+ "draft": {
+  "players": 112,
+  "rank_snaps": 0.39,
+  "pick_snaps": 0.39,
+  "rank_grade": 0.25,
+  "pick_grade": 0.17,
+  "slid": {
+   "n": 33,
+   "share": 0.27
+  },
+  "all_share": 0.4,
+  "best": [
+   {
+    "name": "Spencer Fano",
+    "team": "CLE",
+    "rank": 12,
+    "pick": 9,
+    "share": 0.88,
+    "grade": null
+   },
+   {
+    "name": "Austin Barber",
+    "team": "CLE",
+    "rank": 99,
+    "pick": 86,
+    "share": 0.88,
+    "grade": null
+   },
+   {
+    "name": "Jake Slaughter",
+    "team": "LAC",
+    "rank": 96,
+    "pick": 63,
+    "share": 0.87,
+    "grade": null
+   },
+   {
+    "name": "Arvell Reese",
+    "team": "NYG",
+    "rank": 2,
+    "pick": 5,
+    "share": 0.87,
+    "grade": 63.0
+   },
+   {
+    "name": "Emmanuel Pregnon",
+    "team": "JAX",
+    "rank": 55,
+    "pick": 88,
+    "share": 0.87,
+    "grade": null
+   },
+   {
+    "name": "Jacob Rodriguez",
+    "team": "MIA",
+    "rank": 38,
+    "pick": 43,
+    "share": 0.87,
+    "grade": 47.0
+   },
+   {
+    "name": "Sonny Styles",
+    "team": "WAS",
+    "rank": 4,
+    "pick": 7,
+    "share": 0.83,
+    "grade": 50.0
+   },
+   {
+    "name": "Dillon Thieneman",
+    "team": "CHI",
+    "rank": 16,
+    "pick": 25,
+    "share": 0.82,
+    "grade": 75.0
+   },
+   {
+    "name": "Caleb Downs",
+    "team": "DAL",
+    "rank": 5,
+    "pick": 11,
+    "share": 0.81,
+    "grade": 46.0
+   },
+   {
+    "name": "Kadyn Proctor",
+    "team": "MIA",
+    "rank": 22,
+    "pick": 12,
+    "share": 0.81,
+    "grade": null
+   }
+  ]
+ },
+ "qb": {
+  "teams": 256,
+  "right": 0.78,
+  "bands": [
+   {
+    "said": 0.21,
+    "happened": 0.2,
+    "n": 20
+   },
+   {
+    "said": 0.41,
+    "happened": 0.41,
+    "n": 34
+   },
+   {
+    "said": 0.62,
+    "happened": 0.6,
+    "n": 47
+   },
+   {
+    "said": 0.82,
+    "happened": 0.8,
+    "n": 79
+   },
+   {
+    "said": 0.94,
+    "happened": 0.95,
+    "n": 76
+   }
+  ]
+ },
+ "carry": {
+  "QB": {
+   "passing": 0.44,
+   "accuracy": 0.3
+  },
+  "RB": {
+   "rushing": 0.16,
+   "power": 0.2,
+   "receiving": 0.52
+  },
+  "WR": {
+   "production": 0.58,
+   "efficiency": 0.2,
+   "separation": 0.58
+  },
+  "TE": {
+   "production": 0.7,
+   "efficiency": 0.22
+  },
+  "OL": {
+   "discipline": 0.51
+  },
+  "IDL": {
+   "run_stop": 0.47,
+   "pressure": 0.54
+  },
+  "EDGE": {
+   "pressure": 0.46,
+   "run_stop": 0.36
+  },
+  "LB": {
+   "run_stop": 0.42,
+   "coverage": 0.12,
+   "tackling": 0.21
+  },
+  "CB": {
+   "coverage": 0.22,
+   "ball": 0.18,
+   "tackling": 0.18
+  },
+  "S": {
+   "coverage": 0.26,
+   "ball": 0.17,
+   "run_stop": 0.42,
+   "tackling": 0.22
+  }
+ },
+ "other": [
+  [
+   "Should teams tank?",
+   "No. Since 1999, teams well below average won a title within five years 6% to 9% of the time, about the same as mediocre teams (8% to 10%). Teams that were already five points a game better than average did it 27% of the time."
+  ],
+  [
+   "Trading up in the draft",
+   "Teams that moved up into the top 40 from 2006 to 2020 got 41.6 points of career value on average and gave away 56.5. The team moving down won 63% of those 78 trades."
+  ],
+  [
+   "Spending in free agency",
+   "From 2012 on, teams that paid more to outside free agents weren't measurably better one to five years later. More draft capital did help, mostly in years two to four."
+  ],
+  [
+   "Do the need scores mean anything?",
+   "Yes. The team's biggest need got a real addition the next spring 46% of the time, against 15% for its smallest. That covers 2,560 team and position offseasons since 2019."
+  ],
+  [
+   "Will he still be there?",
+   "The chances that a prospect lasts to a pick matched what happened to 2,200 ranked players since 2011. They're widened a little for now, because boards still move a lot before April."
+  ],
+  [
+   "Will the coach be fired?",
+   "Tested on 512 team seasons since 2010, it separated coaches who were replaced from those who stayed 85% of the time. It uses record, years on the job and recent playoff trips."
+  ],
+  [
+   "Will a free agent stay?",
+   "This one is weak. It ranks who stays correctly only 62% of the time, so treat those numbers as a loose guide."
+  ],
+  [
+   "Picking a direction",
+   "The gaps between contending, retooling and tearing down are small, often a point or two of title odds. Trade returns are based on 36 real trades of veterans 28 and over since 2019. How much a veteran is worth in points is my estimate."
+  ],
+  [
+   "Hot streaks",
+   "The last five games add almost nothing to what the full season already says about next year, across 10,475 cases. So a streak shows as a tag and doesn't move a score."
+  ],
+  [
+   "Late-season role changes",
+   "Players who won a starting job midseason still had it the next year 31% of the time, against 73% for steady starters. The board counts the role change, with that discount."
+  ],
+  [
+   "Tough opponents in college",
+   "Adjusting college numbers for opponent strength, or favoring big games, did not predict NFL results better. Draft position already holds most of that information. Big games are shown because they are useful to see, and they count for a small part of draft fit."
+  ],
+  [
+   "General managers",
+   "Habits carry over only partly. Outside spending is the steadiest from year to year (0.32), then trades (0.27) and extensions (0.20). Overpaying is weakest (0.16), so each GM's price effect is kept small."
+  ],
+  [
+   "Grading linemen ourselves",
+   "A homemade grade from how the line did with and without each player failed. It barely matched itself from one year to the next, so it isn't used."
+  ]
+ ]
+}

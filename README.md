@@ -1,0 +1,138 @@
+# NFL Predictor
+
+Predicts every remaining NFL game, the playoff field and the Super Bowl from
+current rosters, injuries and results. It never uses betting data.
+
+Built on [Tejas Naik's NFL-Predictor](https://github.com/TejasNaik24/NFL-Predictor).
+His app is unchanged in `original/`.
+
+## The website
+
+`site/` is a complete website: a recommended game plan and a GM prediction for every team, team needs, free agent and draft boards, 2027 cap room and deadlines,
+game predictions with editable lineups, season odds, a matchup tool and a track record page. Refresh its numbers with:
+
+```bash
+python build_site.py
+python -m http.server -d site      # then open http://localhost:8000
+```
+
+The workflow in `.github/workflows/site.yml` refreshes the boards and the site data on a schedule, or whenever
+you press "Run workflow" on the Actions tab. It uses no accounts or keys. While this repository is private it saves
+the new numbers here and publishes nothing. To host the site free on GitHub Pages, make the repository public, open
+Settings > Pages and set the source to "GitHub Actions".
+
+Draft boards, declarations, traded picks and the official draft order refresh with
+`python -m scout.draft_update`, which the workflow runs before each build. It runs twice a week in season
+and daily in April. If a page fails, the last good copy stays and the draft page says so.
+
+Some files don't update by themselves. Edit them when they change:
+
+| File | What it holds |
+|---|---|
+| `data/boards/cap_2027.json` | Projected cap, room by team, tag prices, deadlines |
+| `data/boards/gms.csv` | Each team's general manager and start year |
+| `data/boards/win_rates_2026.json` | ESPN pass and run block win rates |
+
+## The team-building board
+
+| File | Job |
+|---|---|
+| `scout/sources.py` | Downloads play-by-play, pressure, coverage, contract, trade and college data |
+| `scout/value.py` | Basic price: what players get paid, from past contracts |
+| `scout/market.py` | Realistic price: adds star extensions and next year's cap |
+| `scout/gm.py` | How each general manager spends, trades, extends and overpays |
+| `scout/cap.py` | Cap room, big hits, void charges, possible cuts and option years |
+| `scout/plan.py` | Each team's best direction, veterans to sell, coach odds and who stays in free agency |
+| `scout/form.py` | Hot streaks, new starters and who keeps the quarterback job |
+| `scout/nfl.py` | Grades position groups and players, and projects next year's impact |
+| `scout/college.py` | Rates draft prospects, adjusted for opponents, with games against top-30 teams |
+| `scout/boards.py` | Averages the public draft boards |
+| `scout/draft_update.py` | Refreshes the draft boards, declarations, traded picks and draft order |
+| `scout/history.py` | Rebuilds past seasons' player grades (`python -m scout.history`) |
+| `scout/build.py` | Combines needs, free agents, prospects and draft order |
+| `backtests/board.py` | Grades past signings, trades, prices and draft boards (`python -m backtests.board`) |
+
+The last two test tools need past seasons in `data/history/`, which `scout/history.py` downloads. They are
+too large to include here.
+
+## Run the Streamlit app
+
+Needs Python 3.10 or newer.
+
+```bash
+python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+## Update it each week
+
+Press **Update now** in the app, or run `python update.py`. It takes about a
+minute. Good times are Tuesday (all results in) and Saturday (final injury reports).
+For the best forecast, open **Set lineups** on a game about an hour before kickoff and
+enter the quarterbacks and inactives. The data source only posts inactives after games start.
+Each week's forecast is kept in `output/`, so you can see how the odds moved.
+
+## How it works
+
+For each game, the model takes the gap between the teams on 12 factors, multiplies
+each by a learned weight, adds them up and converts the total to a win probability
+(logistic regression). The rest of the season is then played out 10,000 times using
+those probabilities, the NFL's tiebreakers and playoff reseeding.
+
+| File | Job |
+|---|---|
+| `engine/data.py` | Downloads and trims the data; deletes betting columns |
+| `engine/features.py` | Replays past games in order to rate every team before each kickoff |
+| `engine/model.py` | Learns the weights, tests them on past seasons, ranks the factors |
+| `engine/season.py` | Standings, tiebreakers, seeding and season simulation |
+| `engine/gameday.py` | Adjusts a prediction when you enter the real lineups |
+| `engine/stakes.py` | Finds teams whose playoff seed is already locked |
+| `engine/situations.py` | Recent form, head-to-head, byes, travel, games abroad (optional) |
+| `experiments.py` | Tests whether an extra factor improves predictions |
+| `update.py` | Runs all of the above and writes `output/latest.json` |
+| `app.py` | Shows the results |
+| `test_engine.py` | Checks for leaks from the future, betting data and wrong seeding |
+
+To add a factor: add it to `FEATURES` and `Ratings.team_features` in
+`engine/features.py`, then run `python update.py`.
+
+## Accuracy
+
+Every season is predicted by a model trained only on earlier seasons.
+
+- 66% of 1,361 games since 2022 (always picking the home team: 55%)
+- 66% of 100 playoff games from the 2018-2025 seasons
+- Seeding logic matches all 36 wild-card matchups from 2020 to 2025
+
+## Recent form and fatigue
+
+The switch at the top of the app adds 11 factors: last-3-game form, head-to-head,
+byes, travel, time zones and games abroad. It is off by default because none of them
+reliably improved predictions on 2,443 games since 2018 (accuracy moved by about
+0.1 points). Run `python experiments.py` to repeat the test.
+
+## Other ideas tested
+
+Player quality (expected pay, from contracts signed in earlier years) and preseason ratings
+(from each year's opening roster) didn't improve predictions, so they are not in the model.
+Real inactive lists helped a little and are. Season-by-season results are on the app's
+Tested ideas page. The code for those two rejected ideas is not included here.
+
+## What changed from the original
+
+| Original | Now |
+|---|---|
+| Added passing *and* receiving touchdowns, counting each pass TD twice; this named the wrong winner in 16% of games | Real final scores |
+| `point_diff` was total points minus average points, with no points allowed | Margin of victory, adjusted for opponent |
+| Training Elo included the playoff games being predicted | Ratings are read before each kickoff |
+| Rams, Chargers and Raiders always got a default Elo (looked up under old city codes) | One code per franchise |
+| Trained on playoff games only | Trained on every game since 2016 |
+| Fixed to the last completed season | Current season, refreshed on demand |
+| No rosters, injuries, quarterbacks, home field or rest | All included |
+| Seeds ranked by model probability | NFL standings and tiebreakers |
+
+## Data
+
+[nflverse](https://github.com/nflverse/nflverse-data).

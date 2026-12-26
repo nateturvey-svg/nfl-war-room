@@ -1,0 +1,206 @@
+{
+ "cap": 325.0,
+ "cap_low": 315.0,
+ "cap_high": 327.0,
+ "cap_after": 350.0,
+ "cap_note": "Teams are budgeting for a $315M to $325M cap, up at most 8% from $301.2M (Tom Pelissero, December 2026). Over The Cap's table assumes $327M. The league usually gives a range in late January and the final number just before free agency.",
+ "space_date": "2026-12-25",
+ "space_cap": 327.0,
+ "space": {
+  "ATL": 128.429,
+  "ARI": 100.922,
+  "NYJ": 98.942,
+  "LAC": 94.897,
+  "WAS": 93.273,
+  "MIA": 93.126,
+  "DET": 88.811,
+  "IND": 87.031,
+  "LA": 76.281,
+  "LV": 74.81,
+  "CLE": 70.75,
+  "TEN": 68.361,
+  "CIN": 57.091,
+  "SEA": 43.81,
+  "NE": 37.546,
+  "PHI": 35.866,
+  "NO": 34.81,
+  "DEN": 34.425,
+  "MIN": 29.869,
+  "NYG": 26.003,
+  "SF": 18.088,
+  "DAL": 15.81,
+  "TB": 9.994,
+  "CAR": 8.553,
+  "GB": -0.397,
+  "PIT": -4.76,
+  "KC": -15.973,
+  "JAX": -19.044,
+  "CHI": -23.209,
+  "BAL": -43.844,
+  "BUF": -44.972,
+  "HOU": -54.075
+ },
+ "tags": {
+  "QB": 50.3,
+  "WR": 30.9,
+  "OL": 30.1,
+  "LB": 29.9,
+  "IDL": 29.5,
+  "EDGE": 28.0,
+  "CB": 23.1,
+  "S": 22.1,
+  "TE": 17.4,
+  "RB": 15.0
+ },
+ "rfa": {
+  "First round": 8.7,
+  "Second round": 6.3,
+  "Right of first refusal": 3.8
+ },
+ "option": {
+  "QB": [
+   25.5,
+   29.7,
+   43.8,
+   50.3
+  ],
+  "WR": [
+   17.2,
+   18.9,
+   26.5,
+   30.9
+  ],
+  "OL": [
+   20.9,
+   22.2,
+   27.3,
+   30.1
+  ],
+  "TE": [
+   9.4,
+   10.4,
+   14.6,
+   17.4
+  ],
+  "EDGE": [
+   14.2,
+   16.0,
+   23.4,
+   28.0
+  ],
+  "IDL": [
+   14.7,
+   16.3,
+   24.1,
+   29.5
+  ],
+  "LB": [
+   16.4,
+   17.9,
+   25.0,
+   29.9
+  ],
+  "CB": [
+   13.1,
+   14.3,
+   19.6,
+   23.1
+  ],
+  "S": [
+   null,
+   null,
+   null,
+   null
+  ],
+  "RB": [
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ "dates": [
+  [
+   "2027-01-11",
+   "Teams can start re-signing their own 2027 free agents to deals that count next year, and players from the 2024 draft class become eligible for extensions"
+  ],
+  [
+   "2027-01-19",
+   "Deadline for underclassmen to enter the draft"
+  ],
+  [
+   "2027-02-14",
+   "Super Bowl LXI"
+  ],
+  [
+   "2027-02-17",
+   "Franchise and transition tag window opens"
+  ],
+  [
+   "2027-03-03",
+   "Tag deadline, 4 PM ET"
+  ],
+  [
+   "2027-03-09",
+   "Teams can start talking to other teams' free agents"
+  ],
+  [
+   "2027-03-11",
+   "New league year, 4 PM ET: free agency and trades open, expiring contracts end, and every team must be under the cap"
+  ],
+  [
+   "2027-04-23",
+   "Last day for restricted free agents to sign offer sheets"
+  ],
+  [
+   "2027-04-29",
+   "NFL Draft begins in Washington, D.C. (through May 1)"
+  ],
+  [
+   "2027-05-03",
+   "Fifth-year option decisions on 2024 first-round picks are due around now (exact date not confirmed)"
+  ],
+  [
+   "2027-06-02",
+   "Cuts made after June 1 push part of the dead money to 2028"
+  ],
+  [
+   "2027-07-15",
+   "Last day for tagged players to sign long-term deals"
+  ]
+ ],
+ "active": {
+  "ATL": 203.218,
+  "ARI": 210.238,
+  "NYJ": 239.08,
+  "LAC": 257.462,
+  "WAS": 256.573,
+  "MIA": 180.27,
+  "DET": 268.594,
+  "IND": 224.756,
+  "LA": 249.03,
+  "LV": 261.208,
+  "CLE": 216.465,
+  "TEN": 270.609,
+  "CIN": 276.727,
+  "SEA": 295.404,
+  "NE": 285.647,
+  "PHI": 238.259,
+  "NO": 277.911,
+  "DEN": 295.436,
+  "MIN": 286.118,
+  "NYG": 303.864,
+  "SF": 320.298,
+  "DAL": 324.768,
+  "TB": 329.997,
+  "CAR": 321.963,
+  "GB": 322.946,
+  "PIT": 339.764,
+  "KC": 345.245,
+  "JAX": 355.253,
+  "CHI": 350.908,
+  "BAL": 374.031,
+  "BUF": 375.401,
+  "HOU": 385.64
+ }
+}

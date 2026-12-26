@@ -1,0 +1,48 @@
+{
+ "updated": "2026-12-26",
+ "trades": "2026-12-26",
+ "sources": [
+  {
+   "name": "The Draft Room, consensus of public boards and mocks",
+   "updated": "2026-12-24",
+   "ok": true,
+   "note": "175 players"
+  },
+  {
+   "name": "Stick to the Model, consensus of public boards",
+   "updated": "2026-12-22",
+   "ok": true,
+   "note": "300 players"
+  },
+  {
+   "name": "DraftTek's own board",
+   "updated": "2026-12-26",
+   "ok": true,
+   "note": "297 players"
+  },
+  {
+   "name": "ESPN scouts' board",
+   "updated": "2026-12-26",
+   "ok": true,
+   "note": "103 players"
+  },
+  {
+   "name": "Draftanomics declaration tracker",
+   "updated": "2026-12-26",
+   "ok": true,
+   "note": "64 declared, 90 returning"
+  },
+  {
+   "name": "Traded picks (Wikipedia)",
+   "updated": "2026-12-26",
+   "ok": true,
+   "note": "69 picks in 7 rounds have changed hands. Rounds 5 to 7 are approximate until the official order is out, 11 of them best guesses"
+  },
+  {
+   "name": "Official draft order",
+   "updated": null,
+   "ok": true,
+   "note": "Not set yet, so the order comes from the season forecast"
+  }
+ ]
+}

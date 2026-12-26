@@ -1,0 +1,300 @@
+[
+ {
+  "test": "Recent form: margin",
+  "factors": [
+   "form_margin"
+  ],
+  "games": 2444,
+  "gain": -0.1923841594,
+  "margin": 0.3157275859,
+  "gain_2018_21": -0.2184649926,
+  "gain_2022_on": -0.1716306383,
+  "accuracy_before": 0.6571194763,
+  "accuracy_after": 0.6538461538,
+  "avg_shift": 0.2733828021,
+  "max_shift": 3.3511241318,
+  "edge_pts": 0.368773913,
+  "low": -1.4894599824,
+  "high": 2.0517275543,
+  "typical_gap": 11.0051540922,
+  "nonzero": 0.9293842035
+ },
+ {
+  "test": "Recent form: wins",
+  "factors": [
+   "form_wins"
+  ],
+  "games": 2444,
+  "gain": -0.0894315104,
+  "margin": 0.4743101623,
+  "gain_2018_21": -0.1207195877,
+  "gain_2022_on": -0.0645343849,
+  "accuracy_before": 0.6571194763,
+  "accuracy_after": 0.6538461538,
+  "avg_shift": 0.4819514255,
+  "max_shift": 3.6496807746,
+  "edge_pts": 1.0007678502,
+  "low": -0.9606051936,
+  "high": 2.7390682796,
+  "typical_gap": 0.4451928622,
+  "nonzero": 0.6673360107
+ },
+ {
+  "test": "Recent form: vs. expected",
+  "factors": [
+   "form_surprise"
+  ],
+  "games": 2444,
+  "gain": -0.2569996871,
+  "margin": 0.1847096194,
+  "gain_2018_21": -0.1807212858,
+  "gain_2022_on": -0.3176973422,
+  "accuracy_before": 0.6571194763,
+  "accuracy_after": 0.6575286416,
+  "avg_shift": 0.1685297584,
+  "max_shift": 1.5015098607,
+  "edge_pts": 0.166128742,
+  "low": -1.3887105594,
+  "high": 1.6191115129,
+  "typical_gap": 0.3988959886,
+  "nonzero": 0.9414323963
+ },
+ {
+  "test": "Head-to-head",
+  "factors": [
+   "h2h"
+  ],
+  "games": 2444,
+  "gain": -0.3059318575,
+  "margin": 0.5213544305,
+  "gain_2018_21": -0.6466537233,
+  "gain_2022_on": -0.0348063758,
+  "accuracy_before": 0.6571194763,
+  "accuracy_after": 0.6558919804,
+  "avg_shift": 0.4080895492,
+  "max_shift": 5.645039743,
+  "edge_pts": -0.7211748469,
+  "low": -2.386230221,
+  "high": 0.8963708859,
+  "typical_gap": 9.3410076696,
+  "nonzero": 0.8939089692
+ },
+ {
+  "test": "Weeks since bye",
+  "factors": [
+   "since_bye"
+  ],
+  "games": 2444,
+  "gain": -0.4241844467,
+  "margin": 1.0715656783,
+  "gain_2018_21": -0.5808512682,
+  "gain_2022_on": -0.2995186365,
+  "accuracy_before": 0.6571194763,
+  "accuracy_after": 0.6579378069,
+  "avg_shift": 0.8978513729,
+  "max_shift": 9.1404726012,
+  "edge_pts": -0.8000515164,
+  "low": -2.2908760884,
+  "high": 0.9374260309,
+  "typical_gap": 3.5722195745,
+  "nonzero": 0.5686077644
+ },
+ {
+  "test": "Bye in last 3 weeks",
+  "factors": [
+   "after_bye"
+  ],
+  "games": 2444,
+  "gain": -0.1146467898,
+  "margin": 0.7380657442,
+  "gain_2018_21": 0.0520721794,
+  "gain_2022_on": -0.2473114802,
+  "accuracy_before": 0.6571194763,
+  "accuracy_after": 0.6587561375,
+  "avg_shift": 0.5930174642,
+  "max_shift": 5.0134062833,
+  "edge_pts": 0.7665205633,
+  "low": -0.8207789567,
+  "high": 2.4647591502,
+  "typical_gap": 0.5213841174,
+  "nonzero": 0.2710843373
+ },
+ {
+  "test": "This week's trip",
+  "factors": [
+   "trip"
+  ],
+  "games": 2444,
+  "gain": -0.0031258534,
+  "margin": 0.5005714075,
+  "gain_2018_21": -0.4291084915,
+  "gain_2022_on": 0.3358449013,
+  "accuracy_before": 0.6571194763,
+  "accuracy_after": 0.6603927987,
+  "avg_shift": 0.4940389778,
+  "max_shift": 3.1503345641,
+  "edge_pts": 2.010236572,
+  "low": 0.1471325305,
+  "high": 4.3580020845,
+  "typical_gap": 1.1601802881,
+  "nonzero": 0.9986613119
+ },
+ {
+  "test": "Recent travel",
+  "factors": [
+   "miles3"
+  ],
+  "games": 2444,
+  "gain": 0.2603785933,
+  "margin": 0.9713676997,
+  "gain_2018_21": 0.5910885594,
+  "gain_2022_on": -0.0027800351,
+  "accuracy_before": 0.6571194763,
+  "accuracy_after": 0.6558919804,
+  "avg_shift": 0.8494206094,
+  "max_shift": 10.3081332166,
+  "edge_pts": -1.743004027,
+  "low": -3.1161355792,
+  "high": -0.2683292079,
+  "typical_gap": 3.5371109703,
+  "nonzero": 0.9300535475
+ },
+ {
+  "test": "Time zones crossed",
+  "factors": [
+   "zones"
+  ],
+  "games": 2444,
+  "gain": 0.8400700928,
+  "margin": 1.0545146751,
+  "gain_2018_21": 1.2823217692,
+  "gain_2022_on": 0.4881534392,
+  "accuracy_before": 0.6571194763,
+  "accuracy_after": 0.6542553191,
+  "avg_shift": 1.0381493748,
+  "max_shift": 6.2890477811,
+  "edge_pts": 2.8025890958,
+  "low": 1.0834513112,
+  "high": 4.7125620468,
+  "typical_gap": 1.4046772866,
+  "nonzero": 0.5957161981
+ },
+ {
+  "test": "Recent road games",
+  "factors": [
+   "road3"
+  ],
+  "games": 2444,
+  "gain": 0.1955451302,
+  "margin": 1.0233765535,
+  "gain_2018_21": 1.1807580045,
+  "gain_2022_on": -0.5884266132,
+  "accuracy_before": 0.6571194763,
+  "accuracy_after": 0.656710311,
+  "avg_shift": 1.1392490962,
+  "max_shift": 7.4947974921,
+  "edge_pts": -1.5749282878,
+  "low": -3.2878238933,
+  "high": 0.0787690039,
+  "typical_gap": 0.8285480888,
+  "nonzero": 0.5394912985
+ },
+ {
+  "test": "Recent game abroad",
+  "factors": [
+   "abroad"
+  ],
+  "games": 2444,
+  "gain": -0.3659888215,
+  "margin": 0.8175975854,
+  "gain_2018_21": -0.1260097894,
+  "gain_2022_on": -0.5569493591,
+  "accuracy_before": 0.6571194763,
+  "accuracy_after": 0.6583469722,
+  "avg_shift": 0.2652676412,
+  "max_shift": 9.8937609635,
+  "edge_pts": 0.5662266705,
+  "low": -1.0161973378,
+  "high": 2.1078948561,
+  "typical_gap": 0.2016397832,
+  "nonzero": 0.0408299866
+ },
+ {
+  "test": "Recent form (all three)",
+  "factors": [
+   "form_margin",
+   "form_wins",
+   "form_surprise"
+  ],
+  "games": 2444,
+  "gain": -0.1286383653,
+  "margin": 0.571517083,
+  "gain_2018_21": -0.0452926889,
+  "gain_2022_on": -0.1949597227,
+  "accuracy_before": 0.6571194763,
+  "accuracy_after": 0.6542553191,
+  "avg_shift": 0.6157401461,
+  "max_shift": 5.096131242,
+  "edge_pts": null,
+  "low": null,
+  "high": null,
+  "typical_gap": null,
+  "nonzero": null
+ },
+ {
+  "test": "All fatigue factors",
+  "factors": [
+   "since_bye",
+   "after_bye",
+   "trip",
+   "miles3",
+   "zones",
+   "road3",
+   "abroad"
+  ],
+  "games": 2444,
+  "gain": 0.2550728437,
+  "margin": 2.0885160966,
+  "gain_2018_21": 1.8405261809,
+  "gain_2022_on": -1.0065333019,
+  "accuracy_before": 0.6571194763,
+  "accuracy_after": 0.6583469722,
+  "avg_shift": 2.2088164214,
+  "max_shift": 13.0370283273,
+  "edge_pts": null,
+  "low": null,
+  "high": null,
+  "typical_gap": null,
+  "nonzero": null
+ },
+ {
+  "test": "Everything",
+  "factors": [
+   "form_margin",
+   "form_wins",
+   "form_surprise",
+   "h2h",
+   "since_bye",
+   "after_bye",
+   "trip",
+   "miles3",
+   "zones",
+   "road3",
+   "abroad"
+  ],
+  "games": 2444,
+  "gain": -0.2455618368,
+  "margin": 2.181303992,
+  "gain_2018_21": 0.9502926231,
+  "gain_2022_on": -1.1971491843,
+  "accuracy_before": 0.6571194763,
+  "accuracy_after": 0.6595744681,
+  "avg_shift": 2.3837817697,
+  "max_shift": 12.8629491121,
+  "edge_pts": null,
+  "low": null,
+  "high": null,
+  "typical_gap": null,
+  "nonzero": null
+ }
+]
