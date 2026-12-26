@@ -26,9 +26,9 @@ def _dated(f):
     return date.fromisoformat(m[0]) if m else None
 
 
-def status():
-    """When each source last updated and whether it could be read, for the draft page."""
-    f = DIR / "status.json"
+def status(name="status.json"):
+    """When each source last updated and whether it could be read, for the draft and cap pages."""
+    f = DIR / name
     return json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
 
 

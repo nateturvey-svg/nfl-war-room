@@ -1,10 +1,10 @@
 name: Update website
 on:
   schedule:
-    - cron: "17 14 * 9-12,1,2 2,6"   # season: Tuesday and Saturday, 14:17 UTC
-    - cron: "17 14 * 3 1,4"          # March, free agency and trades: Monday and Thursday
-    - cron: "17 14 * 4 *"            # April, run-up to the draft: every day
-    - cron: "17 14 1-7 5 *"          # first week of May: catches the draft itself
+    - cron: "17 14 * 9-12 2,3,6"     # season: Tuesday, Wednesday (ESPN posts win rates Tuesday afternoon) and Saturday, 14:17 UTC
+    - cron: "17 14 * 1-4 *"          # January to April, every day: GM changes, cap news, free agency, the draft
+    - cron: "17 14 1-7 5 *"          # first week of May: the draft's end and fifth-year option deadlines
+    - cron: "41 14 * 5-8 1"          # offseason: Mondays, boards only until the new schedule and rosters are out
   workflow_dispatch:
   push:
     branches: [main, master]
@@ -26,7 +26,11 @@ jobs:
       - name: Refresh draft boards and traded picks
         run: python -m scout.draft_update
         continue-on-error: true       # the site still builds on the last good boards
+      - name: Refresh cap numbers, general managers and win rates
+        run: python -m scout.league_update
+        continue-on-error: true
       - run: python build_site.py
+        continue-on-error: ${{ github.event.schedule == '41 14 * 5-8 1' }}
       - name: Save refreshed data
         run: |
           git config user.name "github-actions[bot]"

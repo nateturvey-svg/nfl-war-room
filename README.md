@@ -21,17 +21,26 @@ you press "Run workflow" on the Actions tab. It uses no accounts or keys. While 
 the new numbers here and publishes nothing. To host the site free on GitHub Pages, make the repository public, open
 Settings > Pages and set the source to "GitHub Actions".
 
-Draft boards, declarations, traded picks and the official draft order refresh with
-`python -m scout.draft_update`, which the workflow runs before each build. It runs twice a week in season
-and daily in April. If a page fails, the last good copy stays and the draft page says so.
+Everything in `data/boards/` that changes refreshes before each build. Each page is checked before it replaces
+anything, so if a source fails, the last good copy stays and the status files say so.
 
-Some files don't update by themselves. Edit them when they change:
+| Command | What it refreshes | From |
+|---|---|---|
+| `python -m scout.draft_update` | Draft boards, declarations, traded picks, official draft order | ESPN, DraftTek, The Draft Room, Stick to the Model, Draftanomics, Wikipedia |
+| `python -m scout.league_update` | `cap_<year>.json`: projected cap, room by team, tag, tender and option prices | Over The Cap |
+| | `cap_<year>.json`: deadlines | NFL Football Operations calendar |
+| | `gms.csv`: general managers and start years | Wikipedia |
+| | `win_rates_<season>.json`: pass and run block, pass rush and run stop win rates | ESPN |
 
-| File | What it holds |
-|---|---|
-| `data/boards/cap_2027.json` | Projected cap, room by team, tag prices, deadlines |
-| `data/boards/gms.csv` | Each team's general manager and start year |
-| `data/boards/win_rates_2026.json` | ESPN pass and run block win rates |
+| When | How often | Why |
+|---|---|---|
+| September to December | Tuesday, Wednesday, Saturday | Results, then ESPN's win rates, then final injury reports |
+| January to April | Daily | General manager changes, cap news, tags, free agency, the draft |
+| First week of May | Daily | End of the draft, fifth-year option deadline |
+| Rest of May to August | Mondays | Boards only, until the new schedule and rosters are out |
+
+The projected cap itself only moves when Over The Cap changes its own number. Notes you add to a general
+manager's row in `gms.csv` stay until that team changes general managers.
 
 ## The team-building board
 
@@ -48,6 +57,7 @@ Some files don't update by themselves. Edit them when they change:
 | `scout/college.py` | Rates draft prospects, adjusted for opponents, with games against top-30 teams |
 | `scout/boards.py` | Averages the public draft boards |
 | `scout/draft_update.py` | Refreshes the draft boards, declarations, traded picks and draft order |
+| `scout/league_update.py` | Refreshes cap numbers, deadlines, general managers and win rates |
 | `scout/history.py` | Rebuilds past seasons' player grades (`python -m scout.history`) |
 | `scout/build.py` | Combines needs, free agents, prospects and draft order |
 | `backtests/board.py` | Grades past signings, trades, prices and draft boards (`python -m backtests.board`) |

@@ -4,14 +4,14 @@
  "cap_high": 327.0,
  "cap_after": 350.0,
  "cap_note": "Teams are budgeting for a $315M to $325M cap, up at most 8% from $301.2M (Tom Pelissero, December 2026). Over The Cap's table assumes $327M. The league usually gives a range in late January and the final number just before free agency.",
- "space_date": "2026-12-25",
+ "space_date": "2026-12-26",
  "space_cap": 327.0,
  "space": {
   "ATL": 128.429,
   "ARI": 100.922,
   "NYJ": 98.942,
   "LAC": 94.897,
-  "WAS": 93.273,
+  "WAS": 93.272,
   "MIA": 93.126,
   "DET": 88.811,
   "IND": 87.031,
@@ -36,7 +36,7 @@
   "KC": -15.973,
   "JAX": -19.044,
   "CHI": -23.209,
-  "BAL": -43.844,
+  "BAL": -43.843,
   "BUF": -44.972,
   "HOU": -54.075
  },
@@ -154,7 +154,7 @@
   ],
   [
    "2027-04-29",
-   "NFL Draft begins in Washington, D.C. (through May 1)"
+   "NFL Draft begins in Washington, D.C."
   ],
   [
    "2027-05-03",
@@ -202,5 +202,13 @@
   "BAL": 374.031,
   "BUF": 375.401,
   "HOU": 385.64
+ },
+ "otc_cap": 327.0,
+ "otc_after": 352.0,
+ "checked": {
+  "space": "2026-12-26",
+  "tags": "2026-12-26",
+  "options": "2026-12-26",
+  "dates": "2026-12-26"
  }
 }

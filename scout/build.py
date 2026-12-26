@@ -163,7 +163,7 @@ def run(season=None, log=print):
            "carry": nfl.CARRY, "line_skills": {"discipline": dict(zip(("label", "how"), nfl.DISCIPLINE))}, "college_skills": {p: {k: {"label": a, "how": b} for k, (a, b) in s.items()} for p, s in college.SKILLS.items()},
            "average": {p: {k: r1(v, 2) for k, v in x["average"].items()} for p, x in N["units"].items()},
            "teams": teams, "free_agents": fa, "prospects": [{**p, "skills": {k: r1(v, 0) for k, v in p["skills"].items()}} for p in prospects], "order": order,
-           "board_sources": board_sources, "board_status": boards.status(), "gms": habits, "qbs": qbs, "line_rates": line_rates, "rate_info": rate_info, "movers": movers,
+           "board_sources": board_sources, "board_status": boards.status(), "league_status": boards.status("league_status.json"), "gms": habits, "qbs": qbs, "line_rates": line_rates, "rate_info": rate_info, "movers": movers,
            "room": room, "plans": plans}
     record = ROOT / "data" / "boards" / "track_record.json"
     out["record"] = json.loads(record.read_text(encoding="utf-8")) if record.exists() else None
