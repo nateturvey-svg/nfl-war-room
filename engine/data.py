@@ -148,6 +148,8 @@ def refresh(season=None, log=print):
                     log(f"  {name} {y} is not published yet")
                     continue
                 raise
+    ids = _csv("players/players.csv").dropna(subset=["espn_id", "gsis_id"])
+    ids[["espn_id", "gsis_id"]].astype({"espn_id": int}).to_parquet(CACHE / "ids.parquet", index=False)
     log("Downloading current QB depth charts")
     _depth_chart(current_season()).to_parquet(CACHE / "depth_qb.parquet", index=False)
 
@@ -161,6 +163,7 @@ def load():
         raise RuntimeError(f"Betting columns found in the cache: {leaked}")
     for name in TABLES:
         out[name] = pd.concat([pd.read_parquet(f) for f in sorted(CACHE.glob(f"{name}_*.parquet"))], ignore_index=True)
+    out["ids"] = pd.read_parquet(CACHE / "ids.parquet").set_index("espn_id").gsis_id.to_dict()   # ESPN player id -> ours
     ids = out["roster"].dropna(subset=["pfr_id"]).drop_duplicates("pfr_id", keep="last").set_index("pfr_id").gsis_id
     out["snaps"]["gsis_id"] = out["snaps"].pfr_player_id.map(ids)
     return out

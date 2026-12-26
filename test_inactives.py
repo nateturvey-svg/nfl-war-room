@@ -1,0 +1,56 @@
+"""python -m pytest test_inactives.py"""
+from datetime import datetime, timezone
+
+import pytest
+
+from engine import inactives
+
+UTC = timezone.utc
+SOON = datetime(2026, 12, 26, 20, 5, tzinfo=UTC)    # 85 minutes before a 4:30 PM Eastern kickoff
+FORECAST = {"season": 2026, "predictions": [{"game_id": "g", "week": 16, "type": "REG", "date": "2026-12-26", "time": "16:30",
+                                             "home": "WAS", "away": "LA"}]}
+
+
+def espn(now, last):
+    """A stand-in for ESPN. now/last: team code -> players not playing, this week and last week."""
+    def get(url):
+        if "scoreboard" in url:
+            week = url.rsplit("=", 1)[1]
+            return {"events": [{"id": week, "date": "", "competitions": [{"competitors": [
+                {"team": {"id": c, "abbreviation": c}} for c in ("WSH", "LAR")]}]}]}
+        out = (now if "/events/16/" in url else last)[url.split("competitors/")[1].split("/")[0]]
+        return {"entries": [{"playerId": i, "displayName": f"P{i}", "didNotPlay": i in out} for i in range(1, 50)]}
+    return get
+
+
+def run(tmp_path, now, last, at=SOON):
+    return inactives.check(FORECAST, at, tmp_path, espn(now, last), log=lambda *_: None)
+
+
+LAST = {"WSH": {1, 2, 3}, "LAR": {4, 5, 60}}
+
+
+def test_last_weeks_list_is_not_mistaken_for_a_new_one(tmp_path):
+    assert run(tmp_path, {"WSH": {1, 2, 3}, "LAR": {4, 5}}, LAST) == []   # player 60 has since left the team
+    assert inactives.read(2026, 16, tmp_path)["teams"] == {}
+
+
+def test_a_new_list_is_saved_once_and_corrected_later(tmp_path):
+    now = {"WSH": {1, 2, 9}, "LAR": {4, 5}}
+    assert run(tmp_path, now, LAST) == ["WAS"]
+    assert run(tmp_path, now, LAST) == []
+    assert run(tmp_path, {**now, "WSH": {1, 2, 9, 10}}, LAST) == ["WAS"]
+    assert [p["espn_id"] for p in inactives.read(2026, 16, tmp_path)["teams"]["WAS"]["out"]] == [1, 2, 9, 10]
+
+
+@pytest.mark.parametrize("at", [datetime(2026, 12, 26, 19, 40, tzinfo=UTC), datetime(2026, 12, 26, 21, 31, tzinfo=UTC)])
+def test_only_looks_in_the_last_100_minutes(tmp_path, at):
+    assert run(tmp_path, {"WSH": {9, 8}, "LAR": {9, 8}}, LAST, at) == []
+
+
+def test_an_empty_or_huge_list_is_ignored(tmp_path):
+    assert run(tmp_path, {"WSH": set(), "LAR": set(range(1, 45))}, LAST) == []
+
+
+def test_playoff_weeks():
+    assert inactives.espn_week(19, "WC") == (3, 1) and inactives.espn_week(22, "SB") == (3, 5)

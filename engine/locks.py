@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FOLDER = ROOT / "data" / "predictions"
 EASTERN = ZoneInfo("America/New_York")
 AHEAD = timedelta(days=7)  # going by date, not week, so one postponed game can't hold up the next week's
-KEEP = ("game_id", "type", "home", "away", "date", "time", "neutral", "home_prob", "extra_prob", "home_qb", "away_qb")
+KEEP = ("game_id", "type", "home", "away", "date", "time", "neutral", "home_prob", "extra_prob", "home_qb", "away_qb", "inactives")
 
 
 def kickoff(day, clock):
