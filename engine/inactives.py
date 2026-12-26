@@ -8,8 +8,10 @@ Before a list is posted, ESPN shows last week's instead, so a list only counts
 once it differs from the team's previous one. In the rare week a team sits
 exactly the same players, the regular injury report stays in use.
 """
+import argparse
 import json
 import os
+import subprocess
 import time
 import urllib.error
 import urllib.request
@@ -24,6 +26,8 @@ BOARD = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?d
 ROSTER = "https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/{event}/competitions/{event}/competitors/{team}/roster?limit=200"
 CODES = {"WSH": "WAS", "LAR": "LA"}   # ESPN's team code -> ours
 BEFORE = timedelta(minutes=100)       # lists come out 90 minutes ahead
+EVERY = 300                           # seconds between looks
+SHIFT = timedelta(hours=5, minutes=30)  # GitHub ends a job after six hours
 SIZE = range(2, 17)                   # a list outside this size is a glitch; ESPN adds the emergency QB and a few others
 
 
@@ -130,8 +134,47 @@ def check(forecast, now=None, folder=FOLDER, get=get, log=print):
     return new
 
 
+def pause(forecast, now, ahead):
+    """Seconds to wait before the next look, or None when no kickoff is within `ahead`."""
+    to_come = [t for t in (kickoff(p["date"], p["time"]) for p in forecast["predictions"]) if t > now]
+    if not to_come or min(to_come) > now + ahead:
+        return None
+    return max(EVERY, (min(to_come) - BEFORE - now).total_seconds())
+
+
+def start(workflow, **inputs):
+    """Press "Run workflow" on GitHub."""
+    fields = [x for k, v in inputs.items() for x in ("-F", f"inputs[{k}]={v}")]
+    subprocess.run(["gh", "api", "-X", "POST", f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/{workflow}/dispatches",
+                    "-f", "ref=main", *fields], check=True)
+
+
+def watch(forecast, ahead, clock=lambda: datetime.now(timezone.utc), sleep=time.sleep, start=start, check=check, log=print):
+    """Look every five minutes while games are coming up. Each new list starts an update."""
+    until = clock() + SHIFT
+    while (wait := pause(forecast, clock(), ahead)) is not None:
+        if clock() >= until:
+            log("Handing over to a fresh run")
+            return start("gameday.yml")
+        try:
+            log(clock().strftime("%H:%M UTC"))
+            teams = check(forecast, clock())
+            if teams:
+                log("New lists: " + ", ".join(teams))
+                start("site.yml", gameday="true")
+        except Exception as e:    # ESPN or GitHub having a bad moment must not end the watch
+            log(f"  Trying again in five minutes: {type(e).__name__}: {e}")
+        sleep(min(wait, max((until - clock()).total_seconds(), 1)))
+    log("No kickoff coming up soon")
+
+
 if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--watch", action="store_true", help="keep looking until the day's last kickoff (GitHub only)")
     latest = json.loads((ROOT / "site" / "data" / "forecast.json").read_text(encoding="utf-8"))
+    if ap.parse_args().watch:
+        watch(latest, timedelta(hours=float(os.environ.get("AHEAD") or 8)))
+        raise SystemExit
     teams = check(latest)
     print("New lists: " + ", ".join(teams) if teams else "No new lists")
     if os.environ.get("GITHUB_OUTPUT"):

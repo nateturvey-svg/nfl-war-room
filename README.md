@@ -34,7 +34,7 @@ anything, so if a source fails, the last good copy stays and the status files sa
 
 | When | How often | Why |
 |---|---|---|
-| Game days | Every 15 minutes, from up to two hours before kickoff | Looks for new inactive lists. A new one redoes that game's prediction and the season odds |
+| Game days | Every five minutes in the 100 minutes before a kickoff (`gameday.yml`) | Looks for new inactive lists. A new one redoes that game's prediction and the season odds |
 | September to April | Daily | Results, injuries, rosters |
 | Thursdays in season | Afternoon too | Last injury news before the night game |
 | January to April | Same daily run | General manager changes, cap news, tags, free agency, the draft |

@@ -54,3 +54,24 @@ def test_an_empty_or_huge_list_is_ignored(tmp_path):
 
 def test_playoff_weeks():
     assert inactives.espn_week(19, "WC") == (3, 1) and inactives.espn_week(22, "SB") == (3, 5)
+
+
+def test_watch_starts_updates_survives_errors_and_hands_over():
+    now, started = [datetime(2026, 12, 26, 14, 0, tzinfo=UTC)], []
+    looks = iter([[], ["LA"], OSError("ESPN is down"), ["WAS"]])
+
+    def look(forecast, at):
+        x = next(looks, [])
+        if isinstance(x, Exception):
+            raise x
+        return x
+
+    def sleep(seconds):
+        now[0] += inactives.timedelta(seconds=seconds)
+
+    go = lambda: inactives.watch(FORECAST, inactives.timedelta(hours=8), lambda: now[0], sleep,
+                                 lambda w, **k: started.append(w), look, lambda *_: None)
+    go()
+    assert started == ["gameday.yml"] and now[0] == datetime(2026, 12, 26, 19, 30, tzinfo=UTC)
+    go()     # the fresh run carries on until kickoff at 21:30, then stops
+    assert started == ["gameday.yml", "site.yml", "site.yml"] and now[0] <= datetime(2026, 12, 26, 21, 36, tzinfo=UTC)
