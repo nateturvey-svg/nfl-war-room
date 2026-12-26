@@ -9,9 +9,12 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="bar" class="menu">
+  <div class="band"><div class="top in"><b>NFL war room</b><nav id="tabs" aria-label="Sections"></nav><nav id="extra" aria-label="More"></nav><label id="bar-team"><span id="bar-helm"></span><select id="bar-pick" aria-label="Your team"></select></label></div></div>
+  <div class="sub band"><nav id="subtabs" class="in" aria-label="Pages in this section"></nav></div>
+</div>
 <header>
-  <div class="menu band"><div class="top in"><b>NFL war room</b><nav aria-label="Pages"><a href="#team">Team board</a><a href="#plan">Game plan</a><a href="#free-agents">Free agents</a><a href="#draft">Draft</a><a href="#cap">Cap room</a><a href="#games">Games</a><a href="#season">Season odds</a><a href="#matchup">Matchup</a><a href="#record">Track record</a><a href="#about">How it works</a></nav><button id="run-play" type="button">Run a play</button></div></div>
-  <div id="hero" class="band"><canvas id="scene" aria-hidden="true"></canvas>
+  <div id="hero" class="band"><canvas id="scene" aria-hidden="true"></canvas><button id="run-play" type="button"><span>Tap the field to run a play</span></button>
     <div class="score"><div class="pick"><span id="pick-helm"></span><label><span class="small">Your team</span><select id="team-pick"></select></label></div><div id="stats"></div></div></div>
 </header>
 <main class="band"><div class="in">
@@ -23,7 +26,7 @@
   <div id="hunt"></div>
 </div></section>
 
-<section id="p-plan" hidden><h2>Game plan</h2><div class="row" id="plan-tabs" style="margin:6px 0 12px"></div><div id="plan-out"></div></section>
+<section id="p-plan" hidden><div id="changed"></div><h2>Game plan</h2><div class="row" id="plan-tabs" style="margin:6px 0 12px"></div><div id="plan-out"></div></section>
 
 <section id="p-free-agents" hidden><h2 id="fa-title">2027 free agent board</h2>
   <p class="dim" style="margin:6px 0 16px">Players whose contracts end after this season, starting with your team’s biggest needs. Change the team at the top to change the list.</p>
@@ -32,7 +35,10 @@
 <section id="p-draft" hidden><h2>2027 draft board</h2>
   <p class="dim" id="draft-note" style="margin:6px 0 16px"></p>
   <div id="dr-status" style="margin-bottom:12px"></div><div class="row" id="dr-tools" style="margin-bottom:12px"></div><div id="dr-list"></div>
-  <h2 style="margin:44px 4px 14px">Projected draft order</h2><p class="small dim" style="margin-bottom:12px">Based on this site’s season forecast, with traded picks applied.</p><div id="order"></div></section>
+  <h2 style="margin:44px 4px 14px">Your picks</h2><div id="order"></div></section>
+
+<section id="p-league" hidden></section>
+<section id="p-order" hidden><h2>Projected first round</h2><p class="small dim" style="margin-bottom:12px">Based on this site’s season forecast, with traded picks applied.</p><div id="order-out"></div></section>
 
 <section id="p-cap" hidden></section>
 

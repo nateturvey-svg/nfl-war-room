@@ -23,9 +23,9 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 select,input[type=number]{min-height:44px;padding:0 12px;border:0;margin:4px;background:var(--bg);box-shadow:inset 0 4px 0 var(--edge),var(--box);max-width:calc(100% - 8px)}
 select{appearance:none;padding-right:38px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath fill='%237b84a6' d='M0 0h7v1H6v1H5v1H4v1H3V3H2V2H1V1H0z'/%3E%3C/svg%3E") right 12px center/14px 8px no-repeat}
 option{background:#fff;color:#10121c;font-family:system-ui,sans-serif}
-.chip,#run-play{min-height:40px;margin:4px;padding:0 14px 4px;border:0;background:var(--soft);box-shadow:inset 0 -4px 0 var(--edge),var(--box)}
+.chip{min-height:40px;margin:4px;padding:0 14px 4px;border:0;background:var(--soft);box-shadow:inset 0 -4px 0 var(--edge),var(--box)}
 .chip:hover{background:var(--line)}
-.chip:active,#run-play:active{transform:translateY(2px)}
+.chip:active{transform:translateY(2px)}
 .chip[aria-pressed=true]{background:var(--first);color:var(--k);box-shadow:inset 0 4px 0 #c98a00,var(--box)}
 input[type=checkbox]{appearance:none;flex:none;width:20px!important;height:20px!important;margin:4px;background:var(--bg);box-shadow:var(--box);cursor:pointer}
 input[type=checkbox]:checked{background:var(--first) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath fill='%2310121c' d='M8 2h1v2H8v1H7v1H6v1H5v1H3V7H2V6H1V4h2v1h1v1h1V5h1V4h1V3h1z'/%3E%3C/svg%3E") center/20px no-repeat}
@@ -38,13 +38,17 @@ td:has(>.helm){white-space:nowrap}td .helm{width:27px;height:20px;margin-right:8
 /* bars made of blocks */
 .meter{height:12px;background:var(--line);overflow:hidden;position:relative}.meter i{display:block;height:100%;background:var(--blue)}
 .meter::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 8px,var(--bg) 8px 10px)}
-/* header: menu bar, then the stadium */
-header{position:relative}.menu{background:var(--k);color:#fff;padding-block:8px}
-.top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 24px;align-items:center}.top b{font:400 32px/1 var(--title)}
-nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
-nav a{flex:none;color:#fff;text-decoration:none;min-height:44px;display:flex;align-items:center;padding:0 11px 2px;font-size:20px}
-nav a:hover{background:#2c3150}nav a[aria-current]{background:var(--first);color:var(--k);box-shadow:inset 0 -4px 0 #c98a00}
-#hero{position:relative;overflow:hidden;background:#3a9d46;border-bottom:4px solid var(--k);padding-top:44px;padding-bottom:236px}
+/* menu: stays in view. On a phone the name scrolls away and the two rows of tabs stay. */
+.menu{position:sticky;top:0;z-index:5;background:var(--k);color:#fff}.top{display:flex;gap:4px 24px;align-items:center;min-height:60px}.top b{font:400 32px/1 var(--title);flex:none;white-space:nowrap}
+nav{display:flex;gap:4px}nav a{flex:none;color:#fff;text-decoration:none;min-height:44px;display:flex;align-items:center;padding:0 13px 2px;font-size:20px}
+#tabs a:hover{background:#2c3150}#tabs a[aria-current]{background:var(--first);color:var(--k);box-shadow:inset 0 -4px 0 #c98a00}
+.sub{background:#2c3150;border-bottom:4px solid var(--k)}#subtabs{overflow-x:auto;scrollbar-width:none}#subtabs a:hover{background:#3c4468}#subtabs a[aria-current]{color:#ffc91f;box-shadow:inset 0 -4px 0 #ffc91f}
+#extra{margin-left:auto}#extra a:hover{text-decoration:underline}#extra a[aria-current]{color:#ffc91f}
+body[data-section=bar] .sub{display:none}
+#bar-team{display:flex;align-items:center;gap:8px;visibility:hidden}.stuck:not(.no-team) #bar-team{visibility:visible}
+#bar-pick{min-height:40px;margin:0;padding:0 30px 2px 6px;background-color:#1b2036;box-shadow:none;color:#fff;max-width:240px;background-position:right 8px center}#bar-pick option{font:450 17px system-ui,sans-serif}
+header{position:relative}
+#hero{position:relative;overflow:hidden;background:#3a9d46;border-bottom:4px solid var(--k);padding-top:20px;padding-bottom:236px}
 #scene{position:absolute;left:0;bottom:0;image-rendering:pixelated;display:block}
 .score{position:relative;width:min(100% - 8px,900px);margin:0 auto;background:#1b2036;color:#fff;box-shadow:var(--box),0 0 0 4px var(--k),0 12px 0 var(--k)}
 .pick{display:flex;align-items:center;gap:16px;background:var(--tm);color:var(--tmi);padding:10px 16px;box-shadow:inset 0 4px 0 rgba(255,255,255,.2),inset 0 -4px 0 rgba(0,0,0,.28)}
@@ -52,9 +56,13 @@ nav a:hover{background:#2c3150}nav a[aria-current]{background:var(--first);color
 #hero select{width:100%;margin:0;min-height:44px;padding:0 34px 2px 0;background-color:transparent;box-shadow:none;color:inherit;font:400 clamp(32px,5.4vw,52px)/1 var(--title);text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 6' shape-rendering='crispEdges'%3E%3Cpath fill='%2310121c' d='M0 0h9v2H8v1H7v1H6v1H5v1H4V5H3V4H2V3H1V2H0z'/%3E%3Cpath fill='%23ffc91f' d='M1 1h7v1H7v1H6v1H5v1H4V4H3V3H2V2H1z'/%3E%3C/svg%3E");background-size:27px 18px;background-position:right 2px center}
 #hero select option{font:450 17px system-ui,sans-serif}
 #stats{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--k)}#stats div{flex:1 1 130px;background:#1b2036;padding:10px 12px 12px;font-size:18px;line-height:1.15;color:#cdd3ec}#stats .num{display:block;font-size:40px;color:#fff;margin-bottom:2px}
-#run-play{min-height:44px;background:var(--first);color:var(--k);box-shadow:inset 0 -4px 0 #c98a00;justify-self:end}
-@media(min-width:1280px){#run-play{position:absolute;left:max(4vw,16px);bottom:18px;z-index:2;box-shadow:inset 0 -4px 0 #c98a00,var(--box)}}
-@media(max-width:1279px){nav{grid-column:1/-1;grid-row:2}}
+/* the field is the button */
+#run-play{position:absolute;inset:0;width:100%;margin:0;border:0;padding:0 max(4vw,16px) 10px 0;justify-content:flex-end;background:none;box-shadow:none;display:flex;align-items:flex-end}#run-play span{background:rgba(16,18,28,.72);color:#fff;font-size:18px;padding:2px 10px 4px}#run-play:focus-visible{outline-offset:-8px}
+/* every page but the first: one slim team bar */
+body:not(.front) #scene,body:not(.front) #run-play,.no-team header{display:none}body:not(.front) #hero{padding-block:12px;background:none;border:0}
+body:not(.front) .score{width:100%;max-width:1232px;display:grid;grid-template-columns:minmax(280px,1fr) 2.4fr;box-shadow:var(--box)}body:not(.front) .pick{padding:4px 12px}body:not(.front) .pick .helm{width:44px;height:33px}body:not(.front) .pick label span{display:none}body:not(.front) #hero select{font-size:30px}
+body:not(.front) #stats{flex-wrap:nowrap}body:not(.front) #stats div{flex:1 1 0;padding:5px 10px 6px;font-size:17px}body:not(.front) #stats .num{font-size:28px;margin:0}
+body[data-section=pred] #stats div:nth-child(n+5){display:none}body:not(.front) main{padding-top:10px}.no-team main{padding-top:24px!important}
 /* pages sit on the field as boxes */
 main{padding-block:28px 64px}main section[hidden]{display:none}
 main section:not(#p-team),.board>div,#status{background:var(--bg);box-shadow:var(--box),0 12px 0 rgba(0,0,0,.28);margin:4px;padding:16px clamp(12px,2vw,24px) 26px}
@@ -101,3 +109,6 @@ summary::before{content:"";width:10px;height:14px;background:currentColor;clip-p
 @media(max-width:560px){.card{grid-template-columns:minmax(0,1fr) 44px;gap:8px 12px}.card:has(>.helm){grid-template-columns:44px minmax(0,1fr) 44px}.card>.helm{width:44px;height:33px;align-self:start}.card>.bars,.card>.olcol{grid-column:1/-1;grid-row:2}}
 @media(max-width:480px){.tl li{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:900px){.menu{top:-46px}.top{flex-wrap:wrap;gap:0;min-height:0;padding-top:2px}.top b{line-height:44px}#tabs{order:3;flex-basis:100%;gap:0;padding-right:58px}#bar-team{position:absolute;right:max(4vw,12px);top:46px;width:52px;height:44px;justify-content:center;background:#1b2036}#bar-helm{pointer-events:none}#bar-pick{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0}#bar-team:focus-within{outline:4px solid var(--blue)}
+body:not(.front) .score{grid-template-columns:minmax(0,1fr)}body:not(.front) #stats{display:none}}
+@media(max-width:600px){nav a{padding:0 8px 2px;font-size:19px}.menu .band{padding-inline:10px}#bar-team{right:6px}#run-play{padding-right:10px}}
