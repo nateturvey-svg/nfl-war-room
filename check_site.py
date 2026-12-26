@@ -8,7 +8,7 @@ import subprocess
 from pathlib import Path
 
 DATA = Path(__file__).parent / "site" / "data"
-BETTING = ("moneyline", "spread", "total_line", "_odds")   # "odds" alone also names our own title-odds test
+BETTING = ("moneyline", "spread", "total_line", "_odds")   # not "odds" alone: the title odds are ours
 
 
 def keys(x):
@@ -68,6 +68,7 @@ def main():
             subprocess.run(["git", "checkout", "--", str(f)], cwd=DATA, check=True)
             bad.append(f"{f.name}: {'; '.join(wrong)}. Went back to the last saved copy.")
     if bad:
+        subprocess.run(["git", "checkout", "--", "extras.json"], cwd=DATA)  # built from both, so it goes back too
         raise SystemExit("\n".join(bad))
     print("Site data looks right")
 

@@ -40,10 +40,10 @@ jobs:
         id: numbers
         run: python check_site.py
         continue-on-error: true
-      - name: Check the advice for all 32 teams
+      - name: Check the advice and extra pages for all 32 teams
         id: advice
         if: ${{ hashFiles('test_advice.mjs') != '' }}
-        run: node test_advice.mjs || { git checkout -- site/data; exit 1; }
+        run: node test_advice.mjs && node test_features.js || { git checkout -- site/data; exit 1; }
         continue-on-error: true
       - name: Lock predictions for games that haven't kicked off
         run: python -m engine.locks

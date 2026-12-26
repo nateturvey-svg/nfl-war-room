@@ -181,7 +181,7 @@ def run(sims=10_000, download=True, log=print):
     # Everything a browser needs to replay the season the same way (see engine/outlook.py and simulate).
     # `spread` is the wobble in team strength, not a point spread.
     w = dict(zip(win.cols, win.coef))
-    sim = {"spread": outlook.WOBBLE, "amp": outlook.amp(), "home": w["home"], "bye": 7 * w["rest"],
+    sim = {"wobble": outlook.WOBBLE, "amp": outlook.amp(), "home": w["home"], "bye": 7 * w["rest"],
            "fade": {r: outlook.fade(k) for r, k in ahead.items()},
            "strength": {t: float(sum(w[c] * base[t][0][c] for c in outlook.STRENGTH)) for t in TEAMS}}
 

@@ -71,6 +71,13 @@ if __name__ == "__main__":
         except Exception as e:                # the site works without it
             outside_check.clear()
             print(f"Betting favorite check skipped: {e}")
+    if not failed:
+        try:
+            from scout import extras
+            extras.run()                      # what-ifs, scorecard and weekly changes; needs both files
+        except Exception:
+            traceback.print_exc()
+            failed.append("extras")
     if failed:
         raise SystemExit(f"Not updated: {' and '.join(failed)}. The last good copy stays.")
     print("Site data written to site/data")
