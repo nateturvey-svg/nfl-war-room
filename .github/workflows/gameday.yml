@@ -27,4 +27,4 @@ jobs:
       - run: python3 -u -m engine.inactives --watch
         env:
           GH_TOKEN: ${{ github.token }}
-          AHEAD: ${{ github.event.repository.private && 3 || 8 }}     # hours; private repositories have limited free minutes
+          AHEAD: ${{ github.event.repository.private && 4 || 8 }}     # hours; private repositories have limited free minutes
