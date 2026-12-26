@@ -144,8 +144,10 @@ function advise(t){const P=D.plans.teams[t],w=way(t),N=last(t),q=starterQB(t),fa
   steps.push(openings(t,'QB')?q.chance>=.4?`Decide on ${dot(q.name)} The odds say ${pct(q.chance)} to start next year, so bring in real competition.`:contending(t)?'Sort out quarterback first. The rest of the team is ready.':'Find a quarterback. Nothing else on this list matters as much.':`Build around ${dot(q.name)} Quarterback is settled.`);
   const own=market().teams[t].own.find(x=>x.p.pos==='QB'&&x.call==='Re-sign');if(own&&openings(t,'QB'))steps.push(`Bring ${own.p.name} back as the bridge, unless something better turns up.`);
   if(hard&&tr.sell.length)steps.push(`Shop ${list(tr.sell.slice(0,2).map(v=>v.name))} before the draft.`);
+  const take=()=>first&&steps.push(`Take ${first.x.name} at pick ${first.o.pick} if he’s there. There’s a ${pct(first.p)} chance he is.`);
+  const early=first&&first.o.pick<=15;if(early)take();
   if(fa.length)steps.push(fa[0].pos==='QB'?`Sign ${fa[0].name} to start until the long-term answer is ready.`:`Make ${fa[0].name} the first call in free agency.`);
-  if(first)steps.push(`Take ${first.x.name} at pick ${first.o.pick} if he’s there. There’s a ${pct(first.p)} chance he is.`);
+  if(!early)take();
   const other=P.other&&P.ways[P.other],gap=other?100*(P.ways[P.best].title-other.title):null;
   const why={tear:P.playoffs>=.5?`they have a ${pct(P.playoffs)} chance to make the playoffs`:'there are too few veterans worth selling',retool:'there’s no veteran who would bring back a real pick'};
   return {name:w.name,lean:w.close?w.lean:null,why:w.why,close:w.close,steps,cuts,sell:tr.sell,buy:tr.buy,hard,

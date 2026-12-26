@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 17,
- "locked_at": "2026-12-26T13:41Z",
+ "locked_at": "2026-12-26T13:51Z",
  "games": [
   {
    "game_id": "2026_17_BAL_CIN",
@@ -11,12 +11,12 @@
    "date": "2026-12-31",
    "time": "20:15",
    "neutral": false,
-   "home_prob": 0.7475,
-   "extra_prob": 0.7562,
+   "home_prob": 0.7469,
+   "extra_prob": 0.7556,
    "home_qb": "Joe Burrow",
    "away_qb": "Jacoby Brissett",
    "kickoff": "2027-01-01T01:15Z",
-   "saved_at": "2026-12-26T06:00Z"
+   "saved_at": "2026-12-26T13:50Z"
   }
  ],
  "missed": []

@@ -372,7 +372,7 @@ def update_order(year, today, status, wiki):
 
 
 def run(year=None, today=None, log=print):
-    year, today, status = year or base.current_season() + 1, today or date.today().isoformat(), []
+    year, today, status = year or base.calendar_season() + 1, today or date.today().isoformat(), []
     log(f"Refreshing {year} draft boards")
     update_boards(year, today, status)
     update_declarations(year, today, status)

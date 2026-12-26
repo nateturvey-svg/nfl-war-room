@@ -56,7 +56,13 @@ function drCard(p,score,t,label='Fit'){const r=t&&chance(p,t);
   `<div><p class="small">Consensus rank ${p.rank}. ${esc([p.ht&&`${Math.floor(p.ht/12)}'${p.ht%12}"`,p.wt&&p.wt+' lb'].filter(Boolean).join(', '))}</p>${p.line?`<p class="small">${esc(p.line)}</p>`:''}${p.big?.line?`<p class="small">Against top-30 teams, ${p.big.games} ${p.big.games===1?'game':'games'}: ${esc(p.big.line)}</p>`:''}</div><div>${p.pos==='OL'?'<div class="small dim">No public stats for linemen</div>':bars(p.skills,D.college_skills[p.pos])}</div>`)}
 const isOut=t=>t.eliminated??t.playoffs===0;
 // ---- pages ----
+function stale(now=new Date()){ // says so when nobody has refreshed the numbers for a while
+  const old=Math.min(new Date(F.updated),new Date(D.updated+'T12:00Z')),days=Math.floor((now-old)/864e5),m=now.getMonth(),e=$('stale');
+  e.hidden=days<(m>3&&m<8?5:2); // refreshed twice a week in summer, daily the rest of the year
+  e.innerHTML=`<b>These numbers are ${days} days old.</b> They were last updated ${new Date(old).toLocaleDateString('en-US',{month:'long',day:'numeric'})}, so newer scores, injuries and moves aren’t included.`;
+}
 function hero(){
+  stale();
   const t=F.teams[S.team],g=F.predictions.find(p=>p.home===S.team||p.away===S.team),P=D.order.filter(o=>o.round===1&&o.owner===S.team).map(o=>o.pick);
   const next=g&&(()=>{const h=g.home===S.team;return [pct(h?g.home_prob:1-g.home_prob),`to win ${h?'vs':'at'} ${nm(h?g.away:g.home).split(' ').pop()}`]})();
   $('pick-helm').innerHTML=$('bar-helm').innerHTML=PX.helmet(S.team);$('team-pick').value=$('bar-pick').value=S.team;PX.scene(S.team,g&&(g.home===S.team?g.away:g.home));

@@ -4,6 +4,7 @@ The site is the `site` folder. Any free static host can serve it as it is.
 """
 import argparse
 import json
+import traceback
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -17,29 +18,52 @@ def trim(x, n=3):
     return [trim(v, n) for v in x] if isinstance(x, list) else x
 
 
-def write():
-    read = lambda f: json.loads((ROOT / "output" / f).read_text(encoding="utf-8"))
-    d, m, s = read("latest.json"), read("model.json"), read("scouting.json")
+def publish(name, data):
+    (ROOT / "site" / "data").mkdir(parents=True, exist_ok=True)
+    (ROOT / "site" / "data" / name).write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
+
+
+def read(name):
+    return json.loads((ROOT / "output" / name).read_text(encoding="utf-8"))
+
+
+def write_forecast():
+    d, m = read("latest.json"), read("model.json")
     for t in d["teams"].values():
         t["regulars"] = [r for r in t["regulars"] if r["off"] + r["def"] > .02]
-    d["weights"] = dict(zip(m["features"], m["coef"]))
     d.pop("results")
-    (ROOT / "site" / "data").mkdir(parents=True, exist_ok=True)
-    out = trim(d, 4)
-    out["weights"] = d["weights"]
-    (ROOT / "site" / "data" / "forecast.json").write_text(json.dumps(out, separators=(",", ":")), encoding="utf-8")
-    (ROOT / "site" / "data" / "scouting.json").write_text(json.dumps(s, separators=(",", ":")), encoding="utf-8")
+    publish("forecast.json", trim(d, 4) | {"weights": dict(zip(m["features"], m["coef"]))})
+
+
+def write_scouting():
+    publish("scouting.json", read("scouting.json"))
+
+
+def forecast(download):
+    import update
+    update.run(download=download)
+    write_forecast()
+
+
+def scouting(download):
+    from scout import build, sources
+    if download:
+        sources.refresh()
+    build.run()
+    write_scouting()
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--offline", action="store_true", help="use the data already downloaded")
     a = ap.parse_args()
-    import update
-    from scout import build, sources
-    update.run(download=not a.offline)
-    if not a.offline:
-        sources.refresh()
-    build.run()
-    write()
+    failed = []
+    for step in (forecast, scouting):  # a problem with one still lets the other update
+        try:
+            step(not a.offline)
+        except Exception:
+            traceback.print_exc()
+            failed.append(step.__name__)
+    if failed:
+        raise SystemExit(f"Not updated: {' and '.join(failed)}. The last good copy stays.")
     print("Site data written to site/data")

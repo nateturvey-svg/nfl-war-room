@@ -68,7 +68,7 @@ def win_rates(season, team, names):
 
 
 def run(season=None, log=print):
-    season = season or base.current_season()
+    season = season or base.board_season()
     tables = base.load()
     log("Grading position groups and players")
     N = nfl.run(season, tables)
@@ -76,6 +76,12 @@ def run(season=None, log=print):
     ros = tables["roster"]
     ros = ros[ros.season == season].sort_values("week").drop_duplicates("gsis_id", keep="last")
     team, status = dict(zip(ros.gsis_id, ros.team)), dict(zip(ros.gsis_id, ros.status))
+    slate = tables["games"][tables["games"].season == season]
+    old_team = team
+    if slate[slate.game_type == "SB"].home_score.notna().any():  # weekly rosters stop after the season, so follow offseason moves
+        moved = sources.load("players").dropna(subset=["latest_team"])
+        moved = dict(zip(moved.gsis_id, moved.latest_team.replace(base.FRANCHISE)))
+        team = {i: moved.get(i, t) for i, t in team.items()}
     act = con[con.is_active & (con.end > 0)].groupby("gsis_id")
     end = act.end.max().to_dict()
     cap = con[(con.year_signed == season) & (con.apy > 5)]
@@ -117,6 +123,9 @@ def run(season=None, log=print):
                 "skills": {k: r1(r[k], 0) for k in sk if k in r and r[k] == r[k]}, "raw": {k: r1(r[k + "_raw"], 2) for k in sk if k + "_raw" in r and r[k + "_raw"] == r[k + "_raw"]}}
 
     c = N["counts"]
+    snaps = c.assign(new=c.id.map(team), snaps=c.off_share + c.def_share)
+    snaps = snaps[snaps.new != snaps.id.map(old_team)].groupby(["new", "pos", "id"]).snaps.sum()
+    moves = {k: g.droplevel([0, 1]) for k, g in snaps.groupby(level=[0, 1])}
     teams = {}
     for t in sorted(ros.team.unique()):
         u = {}
@@ -125,11 +134,12 @@ def run(season=None, log=print):
             d = c[(c.team == t) & (c.pos == ps)]
             snaps = d.set_index("id")[["off_share", "def_share"]].sum(axis=1).sort_values(ascending=False)
             here = snaps[[team.get(i) == t for i in snaps.index]]
+            new = moves.get((t, ps), snaps.iloc[:0])  # signed or traded for since the season ended
             leaving = sum(v for i, v in here.items() if end.get(i, 0) <= season and end.get(i))
             gone = snaps.sum() - here.sum()
-            u[ps] = {"rank": int(x["rank"][t]), "z": r1(x["overall"][t], 2), "expiring": r1((leaving + gone) / max(snaps.sum(), 1e-9), 2),
+            u[ps] = {"rank": int(x["rank"][t]), "z": r1(x["overall"][t], 2), "expiring": r1(max(0, leaving + gone - new.sum()) / max(snaps.sum(), 1e-9), 2),
                      "skills": {k: {"value": r1(x["values"].loc[t, k], 2), "z": r1(x["z"].loc[t, k], 2), "rank": int(x["skill_rank"].loc[t, k])} for k in nfl.SKILLS[ps]},
-                     "players": [card(i, pl.loc[i]) for i in here.index[:6] if i in pl.index and here[i] >= .08 * N["week"]]}
+                     "players": [card(i, pl.loc[i]) for i, v in pd.concat([here, new]).sort_values(ascending=False).head(6).items() if i in pl.index and v >= .08 * N["week"]]}
         teams[t] = u
     log("Listing free agents")
     fa = []

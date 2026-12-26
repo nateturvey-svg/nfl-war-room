@@ -124,3 +124,4 @@ body:not(.front) .score{grid-template-columns:minmax(0,1fr)}body:not(.front) #st
 .need .num{order:2}.need .meter{order:3}
 body[data-section=how] main .in{max-width:1060px}
 @media(max-width:600px){.chip{padding-inline:10px}.skillset{grid-template-columns:repeat(2,minmax(0,1fr))}.skillset>div:last-child:nth-child(odd){grid-column:1/-1}.skillset .num{font-size:36px}.tight td .small{display:block}}
+#stale{max-width:none;margin:4px 4px 20px;padding:10px 14px;background:var(--first);color:var(--k);box-shadow:var(--box)}

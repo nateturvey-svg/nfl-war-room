@@ -373,7 +373,7 @@ def update_win_rates(season, today, status):
 
 
 def run(season=None, today=None, log=print):
-    season, today, status = season or base.current_season(), today or date.today().isoformat(), []
+    season, today, status = season or base.board_season(), today or date.today().isoformat(), []
     log(f"Refreshing {season + 1} cap numbers, general managers and win rates")
     update_cap(season + 1, today, status)
     update_gms(today, status)

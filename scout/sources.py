@@ -51,17 +51,17 @@ def cap_hits(raw):
             continue
         h = [x for x in r.season_history if str(x["year"]).isdigit()]
         n = lambda x, k: float(x.get(k) or 0)
-        used = any(n(x, "option_bonus") for x in h if int(x["year"]) <= base.current_season())  # an option bonus already paid
+        used = any(n(x, "option_bonus") for x in h if int(x["year"]) <= base.board_season())  # an option bonus already paid
         for x in h:
             y = int(x["year"])
-            if y >= base.current_season():
+            if y >= base.board_season():
                 left = sum(n(z, "prorated_bonus") + (n(z, "option_bonus") if used else 0) for z in h if int(z["year"]) >= y)
                 rows.append((r.gsis_id, r.player, r.position, x["team"], y, n(x, "cap_number"), left + n(x, "guaranteed_salary"), n(x, "cash_paid"), int(r.year_signed), left))
     return pd.DataFrame(rows, columns=["gsis_id", "player", "position", "team", "year", "cap", "dead", "cash", "signed", "bonus_left"])
 
 
 def refresh(season=None, log=print):
-    season = season or base.current_season()
+    season = season or base.board_season()
     DIR.mkdir(parents=True, exist_ok=True)
     for y in range(2012, season + 1):  # season totals, used to estimate what players are worth
         f = DIR / f"prod_{y}.parquet"
@@ -106,7 +106,7 @@ def refresh(season=None, log=print):
     c.loc[short, "end"] = done[short]
     _save("contracts", c[["gsis_id", "player", "position", "is_active", "year_signed", "years", "apy", "apy_cap_pct", "end"]])
     pl = base._csv("players/players.csv")
-    _save("players", pl[["gsis_id", "display_name", "birth_date", "pff_position", "position", "rookie_season", "draft_pick", "college_name", "pfr_id"]]
+    _save("players", pl[["gsis_id", "display_name", "birth_date", "pff_position", "position", "rookie_season", "draft_pick", "college_name", "pfr_id", "latest_team"]]
           .dropna(subset=["gsis_id"]).drop_duplicates("gsis_id"))
     log("Downloading college stats")
     for tag, name in (("espn_cfb_player_box", "player_box"), ("espn_cfb_adv_player_usage", "adv_player_usage"), ("espn_cfb_adv_passing", "adv_passing")):
@@ -121,7 +121,7 @@ def refresh(season=None, log=print):
 
 def load(name, season=None):
     """This season's table, or an earlier season's from the history folder (see scout/history.py)."""
-    if season and season != base.current_season():
+    if season and season != base.board_season():
         return pd.read_parquet(DIR.parent / "history" / f"{name}_{season}.parquet")
     return pd.read_parquet(DIR / f"{name}.parquet")
 
