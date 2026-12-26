@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 16,
- "updated": "2026-12-26T14:32+00:00",
+ "updated": "2026-12-26T20:11+00:00",
  "sims": 10000,
  "sim": {
   "wobble": 0.53,
@@ -60,7 +60,7 @@
    "time": "16:30",
    "home": "IND",
    "away": "CIN",
-   "home_prob": 0.2911671540089533,
+   "home_prob": 0.28640080901334725,
    "neutral": false,
    "home_qb": "Anthony Richardson",
    "away_qb": "Joe Burrow",
@@ -72,29 +72,29 @@
     "rush_def": 0.03183550936633873,
     "turnovers": 0.01577475710827023,
     "qb_change": 0.002495301939623206,
-    "avail_off": 0.009357810272187688,
-    "avail_def": -0.27819421998736055,
+    "avail_off": 0.0637870883811081,
+    "avail_def": -0.35583046196834145,
     "rest": 0.0,
     "locked": -0.0,
     "home": 0.2009287071112113
    },
-   "margin": -6.21642731281386,
+   "margin": -6.378572755736175,
    "home_score": 22,
    "away_score": 28,
    "lineup": {
     "home": {
-     "off": 0.974175274908364,
-     "def": 0.7221633085896076,
+     "off": 0.9380206597800732,
+     "def": 0.6785335555218905,
      "qb": -0.013386641964722794
     },
     "away": {
-     "off": 0.9654522738630685,
-     "def": 0.9377279612238716,
+     "off": 0.8785607196401799,
+     "def": 0.9542562859739473,
      "qb": 0.09387119933129234
     }
    },
    "locked": [],
-   "extra_prob": 0.3335160263108641,
+   "extra_prob": 0.3278274234071321,
    "extra_push": {
     "elo": -0.46472969251455054,
     "pass_off": -0.4643010441970001,
@@ -103,8 +103,8 @@
     "rush_def": 0.035487378521762335,
     "turnovers": 0.021401657110868794,
     "qb_change": 0.0024927431834627614,
-    "avail_off": 0.00925340284568747,
-    "avail_def": -0.2849608462382335,
+    "avail_off": 0.06307539990398571,
+    "avail_def": -0.36448546473915605,
     "rest": 0.0,
     "locked": -0.0,
     "home": 0.27198085636307734,
@@ -120,7 +120,11 @@
     "road3": -0.0,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": true,
+   "lists": [
+    "IND",
+    "CIN"
+   ]
   },
   {
    "game_id": "2026_16_WAS_MIN",
@@ -190,7 +194,8 @@
     "road3": -0.0,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_16_ARI_NO",
@@ -260,7 +265,8 @@
     "road3": -0.04061670493865796,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_16_CAR_PIT",
@@ -330,7 +336,8 @@
     "road3": -0.0,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_16_CLE_BAL",
@@ -400,7 +407,8 @@
     "road3": -0.02030835246932898,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_16_LAC_MIA",
@@ -470,7 +478,8 @@
     "road3": -0.0,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_16_NE_NYJ",
@@ -540,7 +549,8 @@
     "road3": -0.02030835246932898,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_16_TB_ATL",
@@ -610,7 +620,8 @@
     "road3": -0.02030835246932898,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_16_TEN_LV",
@@ -680,7 +691,8 @@
     "road3": -0.0,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_16_SF_KC",
@@ -750,7 +762,8 @@
     "road3": -0.0,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_16_JAX_DAL",
@@ -820,7 +833,8 @@
     "road3": -0.0,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_16_NYG_DET",
@@ -890,7 +904,8 @@
     "road3": -0.02030835246932898,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_17_BAL_CIN",
@@ -960,7 +975,8 @@
     "road3": -0.02030835246932898,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_17_WAS_JAX",
@@ -1030,7 +1046,8 @@
     "road3": -0.02030835246932898,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_17_KC_LAC",
@@ -1100,7 +1117,8 @@
     "road3": -0.02030835246932898,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_17_BUF_MIA",
@@ -1170,7 +1188,8 @@
     "road3": 0.02030835246932898,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_17_IND_CLE",
@@ -1240,7 +1259,8 @@
     "road3": -0.0,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_17_LA_TB",
@@ -1310,7 +1330,8 @@
     "road3": -0.0,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_17_MIN_NYJ",
@@ -1380,7 +1401,8 @@
     "road3": -0.0,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_17_NO_ATL",
@@ -1450,7 +1472,8 @@
     "road3": -0.0,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_17_NYG_DAL",
@@ -1520,7 +1543,8 @@
     "road3": -0.0,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_17_PIT_TEN",
@@ -1590,7 +1614,8 @@
     "road3": -0.02030835246932898,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_17_SEA_CAR",
@@ -1660,7 +1685,8 @@
     "road3": -0.0,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_17_LV_ARI",
@@ -1730,7 +1756,8 @@
     "road3": -0.02030835246932898,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_17_DET_CHI",
@@ -1800,7 +1827,8 @@
     "road3": -0.02030835246932898,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_17_PHI_SF",
@@ -1870,7 +1898,8 @@
     "road3": -0.04061670493865796,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_17_DEN_NE",
@@ -1940,7 +1969,8 @@
     "road3": -0.0,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_17_HOU_GB",
@@ -2010,7 +2040,8 @@
     "road3": 0.02030835246932898,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_18_ATL_CAR",
@@ -2080,7 +2111,8 @@
     "road3": -0.0,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_18_CHI_MIN",
@@ -2150,7 +2182,8 @@
     "road3": -0.0,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_18_CLE_CIN",
@@ -2220,7 +2253,8 @@
     "road3": -0.0,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_18_DAL_WAS",
@@ -2290,7 +2324,8 @@
     "road3": -0.02030835246932898,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_18_DET_GB",
@@ -2360,7 +2395,8 @@
     "road3": 0.02030835246932898,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_18_JAX_IND",
@@ -2430,7 +2466,8 @@
     "road3": -0.0,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_18_LAC_DEN",
@@ -2500,7 +2537,8 @@
     "road3": -0.02030835246932898,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_18_LV_KC",
@@ -2570,7 +2608,8 @@
     "road3": -0.0,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_18_MIA_NE",
@@ -2640,7 +2679,8 @@
     "road3": -0.02030835246932898,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_18_NYJ_BUF",
@@ -2710,7 +2750,8 @@
     "road3": -0.02030835246932898,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_18_PHI_NYG",
@@ -2780,7 +2821,8 @@
     "road3": -0.02030835246932898,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_18_PIT_BAL",
@@ -2850,7 +2892,8 @@
     "road3": -0.02030835246932898,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_18_SEA_LA",
@@ -2920,7 +2963,8 @@
     "road3": -0.0,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_18_SF_ARI",
@@ -2990,7 +3034,8 @@
     "road3": 0.02030835246932898,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_18_TB_NO",
@@ -3060,7 +3105,8 @@
     "road3": -0.02030835246932898,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   },
   {
    "game_id": "2026_18_TEN_HOU",
@@ -3130,7 +3176,8 @@
     "road3": -0.02030835246932898,
     "abroad": 0.0
    },
-   "inactives": false
+   "inactives": false,
+   "lists": []
   }
  ],
  "teams": {
@@ -5394,9 +5441,9 @@
    "playoffs": 1.0,
    "division": 1.0,
    "seed1": 0.9938,
-   "conf_game": 0.7441,
-   "super_bowl": 0.4706,
-   "champion": 0.2442,
+   "conf_game": 0.7443,
+   "super_bowl": 0.4707,
+   "champion": 0.2444,
    "seed": 1,
    "extra": {
     "wins": 14.7204,
@@ -5405,7 +5452,7 @@
     "seed1": 0.9931,
     "conf_game": 0.7527,
     "super_bowl": 0.4695,
-    "champion": 0.247,
+    "champion": 0.2468,
     "seed": 1
    }
   },
@@ -6603,7 +6650,7 @@
      "off": 0.6799999999999999,
      "def": 0.0,
      "on_team": true,
-     "out": false
+     "out": true
     },
     {
      "id": "00-0035631",
@@ -6639,7 +6686,7 @@
      "off": 0.43499999999999994,
      "def": 0.0,
      "on_team": true,
-     "out": false
+     "out": true
     },
     {
      "id": "00-0040785",
@@ -6684,7 +6731,7 @@
      "off": 0.08166666666666667,
      "def": 0.0,
      "on_team": true,
-     "out": false
+     "out": true
     },
     {
      "id": "00-0040359",
@@ -6693,7 +6740,7 @@
      "off": 0.018333333333333333,
      "def": 0.0,
      "on_team": true,
-     "out": false
+     "out": true
     },
     {
      "id": "00-0040208",
@@ -6966,47 +7013,40 @@
      "out": false
     }
    ],
-   "avail_off": 0.9654522738630685,
-   "avail_def": 0.9377279612238716,
+   "avail_off": 0.8785607196401799,
+   "avail_def": 0.9542562859739473,
    "missing": [
     {
      "player": "Chase Brown",
      "position": "HB",
      "usual_snaps": 0.6799999999999999,
-     "status": "Questionable",
+     "status": "Inactive",
      "injury": "Ankle"
-    },
-    {
-     "player": "Jonathan Allen",
-     "position": "DT",
-     "usual_snaps": 0.5816666666666667,
-     "status": "Questionable",
-     "injury": "Not injury related - resting player"
     },
     {
      "player": "Colbie Young",
      "position": "WR",
      "usual_snaps": 0.43499999999999994,
-     "status": "Questionable",
+     "status": "Inactive",
      "injury": "Ribs"
     }
    ],
-   "wins": 11.177,
-   "playoffs": 0.9524,
-   "division": 0.7289,
+   "wins": 11.1819,
+   "playoffs": 0.953,
+   "division": 0.7303,
    "seed1": 0.0,
-   "conf_game": 0.2284,
-   "super_bowl": 0.0977,
-   "champion": 0.0444,
+   "conf_game": 0.2286,
+   "super_bowl": 0.0979,
+   "champion": 0.0445,
    "seed": 4,
    "extra": {
-    "wins": 11.1574,
-    "playoffs": 0.9485,
-    "division": 0.7211,
+    "wins": 11.1627,
+    "playoffs": 0.9487,
+    "division": 0.7227,
     "seed1": 0.0,
-    "conf_game": 0.2406,
-    "super_bowl": 0.1058,
-    "champion": 0.0511,
+    "conf_game": 0.241,
+    "super_bowl": 0.1062,
+    "champion": 0.0515,
     "seed": 4
    }
   },
@@ -7501,17 +7541,17 @@
     }
    ],
    "wins": 9.3552,
-   "playoffs": 0.4523,
-   "division": 0.1176,
+   "playoffs": 0.4521,
+   "division": 0.1175,
    "seed1": 0.0,
-   "conf_game": 0.0347,
-   "super_bowl": 0.0122,
+   "conf_game": 0.0348,
+   "super_bowl": 0.0123,
    "champion": 0.0042,
    "seed": 7,
    "extra": {
     "wins": 9.3529,
-    "playoffs": 0.4344,
-    "division": 0.1096,
+    "playoffs": 0.4342,
+    "division": 0.1091,
     "seed1": 0.0,
     "conf_game": 0.0341,
     "super_bowl": 0.0122,
@@ -8619,18 +8659,18 @@
    "playoffs": 0.9999,
    "division": 0.9089,
    "seed1": 0.0,
-   "conf_game": 0.3055,
-   "super_bowl": 0.1222,
-   "champion": 0.0551,
+   "conf_game": 0.3054,
+   "super_bowl": 0.1221,
+   "champion": 0.0552,
    "seed": 2,
    "extra": {
     "wins": 12.3337,
     "playoffs": 0.9999,
     "division": 0.9132,
     "seed1": 0.0,
-    "conf_game": 0.3012,
-    "super_bowl": 0.1302,
-    "champion": 0.0587,
+    "conf_game": 0.3007,
+    "super_bowl": 0.1299,
+    "champion": 0.0586,
     "seed": 2
    }
   },
@@ -9225,7 +9265,7 @@
    "seed1": 0.0163,
    "conf_game": 0.3075,
    "super_bowl": 0.1339,
-   "champion": 0.0668,
+   "champion": 0.0667,
    "seed": 2,
    "extra": {
     "wins": 12.8099,
@@ -10465,7 +10505,7 @@
      "off": 0.29833333333333334,
      "def": 0.0,
      "on_team": true,
-     "out": false
+     "out": true
     },
     {
      "id": "00-0041132",
@@ -10654,7 +10694,7 @@
      "off": 0.0,
      "def": 0.25,
      "on_team": true,
-     "out": false
+     "out": true
     },
     {
      "id": "00-0039377",
@@ -10708,7 +10748,7 @@
      "off": 0.06333333333333334,
      "def": 0.0,
      "on_team": true,
-     "out": false
+     "out": true
     },
     {
      "id": "00-0041043",
@@ -10735,7 +10775,7 @@
      "off": 0.0,
      "def": 0.22999999999999998,
      "on_team": true,
-     "out": false
+     "out": true
     },
     {
      "id": "00-0036271",
@@ -10846,8 +10886,8 @@
      "out": false
     }
    ],
-   "avail_off": 0.974175274908364,
-   "avail_def": 0.7221633085896076,
+   "avail_off": 0.9380206597800732,
+   "avail_def": 0.6785335555218905,
    "missing": [
     {
      "player": "CJ Allen",
@@ -10860,7 +10900,7 @@
      "player": "Justin Walley",
      "position": "CB",
      "usual_snaps": 0.6566666666666666,
-     "status": "Out",
+     "status": "Inactive",
      "injury": "Concussion"
     },
     {
@@ -10885,7 +10925,7 @@
      "injury": ""
     }
    ],
-   "wins": 4.9433,
+   "wins": 4.9384,
    "playoffs": 0.0,
    "division": 0.0,
    "seed1": 0.0,
@@ -10894,7 +10934,7 @@
    "champion": 0.0,
    "seed": null,
    "extra": {
-    "wins": 5.0169,
+    "wins": 5.0116,
     "playoffs": 0.0,
     "division": 0.0,
     "seed1": 0.0,
@@ -11435,8 +11475,8 @@
    "playoffs": 1.0,
    "division": 1.0,
    "seed1": 0.0062,
-   "conf_game": 0.3391,
-   "super_bowl": 0.152,
+   "conf_game": 0.3393,
+   "super_bowl": 0.1521,
    "champion": 0.0693,
    "seed": 3,
    "extra": {
@@ -11444,7 +11484,7 @@
     "playoffs": 1.0,
     "division": 1.0,
     "seed1": 0.0069,
-    "conf_game": 0.3372,
+    "conf_game": 0.3373,
     "super_bowl": 0.1455,
     "champion": 0.0723,
     "seed": 3
@@ -11974,10 +12014,10 @@
     }
    ],
    "wins": 10.8588,
-   "playoffs": 0.9702,
+   "playoffs": 0.9701,
    "division": 0.0911,
    "seed1": 0.0,
-   "conf_game": 0.1854,
+   "conf_game": 0.1853,
    "super_bowl": 0.0844,
    "champion": 0.0374,
    "seed": 5,
@@ -11987,8 +12027,8 @@
     "division": 0.0868,
     "seed1": 0.0,
     "conf_game": 0.1687,
-    "super_bowl": 0.0747,
-    "champion": 0.0339,
+    "super_bowl": 0.0746,
+    "champion": 0.0338,
     "seed": 5
    }
   },
@@ -15223,12 +15263,12 @@
     }
    ],
    "wins": 9.6253,
-   "playoffs": 0.7932,
+   "playoffs": 0.7929,
    "division": 0.0,
    "seed1": 0.0,
-   "conf_game": 0.0776,
-   "super_bowl": 0.0289,
-   "champion": 0.0113,
+   "conf_game": 0.0773,
+   "super_bowl": 0.0287,
+   "champion": 0.0112,
    "seed": 7,
    "extra": {
     "wins": 9.6711,
@@ -15635,7 +15675,7 @@
      "off": 0.0016666666666666668,
      "def": 0.0,
      "on_team": false,
-     "out": false
+     "out": true
     },
     {
      "id": "00-0040293",
@@ -17922,16 +17962,16 @@
    ],
    "wins": 10.0652,
    "playoffs": 0.832,
-   "division": 0.1535,
+   "division": 0.1522,
    "seed1": 0.0,
-   "conf_game": 0.0852,
-   "super_bowl": 0.032,
-   "champion": 0.0118,
+   "conf_game": 0.085,
+   "super_bowl": 0.0318,
+   "champion": 0.0116,
    "seed": 6,
    "extra": {
     "wins": 10.1169,
     "playoffs": 0.8399,
-    "division": 0.1693,
+    "division": 0.1682,
     "seed1": 0.0,
     "conf_game": 0.0895,
     "super_bowl": 0.0338,
@@ -20635,7 +20675,7 @@
   {
    "afc": "BUF",
    "nfc": "SF",
-   "prob": 0.2183
+   "prob": 0.2182
   },
   {
    "afc": "JAX",
@@ -20650,7 +20690,7 @@
   {
    "afc": "BUF",
    "nfc": "CHI",
-   "prob": 0.0642
+   "prob": 0.0643
   },
   {
    "afc": "DEN",
@@ -20665,7 +20705,7 @@
   {
    "afc": "CIN",
    "nfc": "SF",
-   "prob": 0.0429
+   "prob": 0.043
   },
   {
    "afc": "KC",
@@ -20675,7 +20715,7 @@
   {
    "afc": "BUF",
    "nfc": "CAR",
-   "prob": 0.0348
+   "prob": 0.0349
   },
   {
    "afc": "BUF",
@@ -20687,17 +20727,17 @@
   {
    "afc": "BUF",
    "nfc": "SF",
-   "prob": 0.2105
+   "prob": 0.2106
   },
   {
    "afc": "BUF",
    "nfc": "DET",
-   "prob": 0.0703
+   "prob": 0.0704
   },
   {
    "afc": "BUF",
    "nfc": "CHI",
-   "prob": 0.0701
+   "prob": 0.0699
   },
   {
    "afc": "JAX",
@@ -20707,12 +20747,12 @@
   {
    "afc": "DEN",
    "nfc": "SF",
-   "prob": 0.0608
+   "prob": 0.0605
   },
   {
    "afc": "CIN",
    "nfc": "SF",
-   "prob": 0.0439
+   "prob": 0.0441
   },
   {
    "afc": "BUF",
@@ -20732,7 +20772,7 @@
   {
    "afc": "JAX",
    "nfc": "DET",
-   "prob": 0.0221
+   "prob": 0.022
   }
  ],
  "factors": [
@@ -22667,6 +22707,20 @@
     "gain": -0.5,
     "se": 0.2,
     "result": "Slightly worse."
+   },
+   {
+    "idea": "Visiting fans",
+    "tried": "Less home edge when the visitor is close, a rival, better, a big draw, or the home team is out of it",
+    "gain": 0.0,
+    "se": 0.1,
+    "result": "No help. Since 2016 the edge barely moved."
+   },
+   {
+    "idea": "Replacement quarterbacks",
+    "tried": "Extra credit for a new starter's own play, his team's results, or more starts",
+    "gain": -0.4,
+    "se": 0.4,
+    "result": "No help. His rating already moves with every start."
    },
    {
     "idea": "Domes and weather",
