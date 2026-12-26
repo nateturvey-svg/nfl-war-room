@@ -297,7 +297,8 @@ addEventListener('hashchange',route);
 async function boot(old){
   try{Object.assign(S,JSON.parse(localStorage.getItem('war-room')||'{}'))}catch{}
   if(old?.team)Object.assign(S,old);
-  try{[F,D]=await Promise.all(['forecast','scouting'].map(async f=>{const r=await fetch(`data/${f}.json`);if(!r.ok)throw Error(r.status);return r.json()}));O=await fetch('data/outside_check.json').then(r=>r.ok?r.json():null).catch(()=>null)}
+  try{O=await fetch('data/outside_check.json').then(r=>r.ok?r.json():null).catch(()=>null); // before F and D, which tell the other pages it's safe to draw
+  [F,D]=await Promise.all(['forecast','scouting'].map(async f=>{const r=await fetch(`data/${f}.json`);if(!r.ok)throw Error(r.status);return r.json()}))}
   catch(e){$('status').textContent='The numbers didn’t load. Refresh the page to try again.';return}
   Advice.use(F,D,S);if(!F.teams[S.team])S.team='NYJ';if(!(S.cap>=D.room.cap-15&&S.cap<=D.room.cap+10))S.cap=D.room.cap;
   $('team-pick').innerHTML=$('bar-pick').innerHTML=opts(Object.keys(F.teams).sort((a,b)=>nm(a)<nm(b)?-1:1),S.team,nm);$('status').remove();route()}
