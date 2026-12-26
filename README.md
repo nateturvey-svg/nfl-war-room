@@ -164,7 +164,7 @@ Real inactive lists helped a little and are: on 2,180 games since 2019, they pic
 Tested ideas page. The code for those two rejected ideas is not included here.
 
 These didn't clearly help either, so the 12 factors stay as they were: weighting injuries by position,
-dropping the three weakest factors, better defensive numbers, division games, domes and weather, and late-season
+dropping the three weakest factors, better defensive numbers, division games, visiting fans, domes and weather, and late-season
 motivation. Results are in `data/boards/win_tests.json` and on the site's Track record page.
 
 ## What changed from the original
