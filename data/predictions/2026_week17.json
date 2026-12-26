@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 17,
- "locked_at": "2026-12-26T18:52Z",
+ "locked_at": "2026-12-26T20:10Z",
  "games": [
   {
    "game_id": "2026_17_BAL_CIN",
@@ -22,8 +22,8 @@
    "margin": 7.2513,
    "odds": {
     "CIN": {
-     "playoffs": 0.9524,
-     "champion": 0.0444
+     "playoffs": 0.953,
+     "champion": 0.0445
     },
     "BAL": {
      "playoffs": 0.0,
@@ -32,6 +32,8 @@
    },
    "out": {
     "CIN": [
+     "Chase Brown",
+     "Colbie Young",
      "Cedric Johnson",
      "Swayze Bozeman"
     ],
@@ -44,7 +46,7 @@
     ]
    },
    "kickoff": "2027-01-01T01:15Z",
-   "saved_at": "2026-12-26T18:51Z"
+   "saved_at": "2026-12-26T20:10Z"
   }
  ],
  "missed": []

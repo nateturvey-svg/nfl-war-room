@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 16,
- "locked_at": "2026-12-26T18:52Z",
+ "locked_at": "2026-12-26T20:10Z",
  "games": [
   {
    "game_id": "2026_16_CIN_IND",
@@ -11,41 +11,83 @@
    "date": "2026-12-26",
    "time": "16:30",
    "neutral": false,
-   "home_prob": 0.2912,
-   "extra_prob": 0.3335,
+   "home_prob": 0.2864,
+   "extra_prob": 0.3278,
    "home_qb": "Anthony Richardson",
    "away_qb": "Joe Burrow",
-   "inactives": false,
-   "lists": [],
+   "inactives": true,
+   "lists": [
+    "IND",
+    "CIN"
+   ],
    "home_score": 22,
    "away_score": 28,
-   "margin": -6.2164,
+   "margin": -6.3786,
    "odds": {
     "IND": {
      "playoffs": 0.0,
      "champion": 0.0
     },
     "CIN": {
-     "playoffs": 0.9524,
-     "champion": 0.0444
+     "playoffs": 0.953,
+     "champion": 0.0445
     }
    },
    "out": {
     "IND": [
      "Daniel Jones",
+     "Andrew Ogletree",
      "Sauce Gardner",
      "CJ Allen",
      "Grover Stewart",
      "Jerry Tillery",
-     "Justin Walley"
+     "Tim Smith",
+     "Justin Walley",
+     "Arden Key"
     ],
     "CIN": [
+     "Chase Brown",
+     "Colbie Young",
      "Cedric Johnson",
      "Swayze Bozeman"
     ]
    },
    "kickoff": "2026-12-26T21:30Z",
-   "saved_at": "2026-12-26T18:51Z"
+   "saved_at": "2026-12-26T20:10Z",
+   "before": {
+    "home_prob": 0.2912,
+    "extra_prob": 0.3335,
+    "home_score": 22,
+    "away_score": 28,
+    "margin": -6.2164,
+    "home_qb": "Anthony Richardson",
+    "away_qb": "Joe Burrow",
+    "odds": {
+     "IND": {
+      "playoffs": 0.0,
+      "champion": 0.0
+     },
+     "CIN": {
+      "playoffs": 0.9524,
+      "champion": 0.0444
+     }
+    },
+    "out": {
+     "IND": [
+      "Daniel Jones",
+      "Sauce Gardner",
+      "CJ Allen",
+      "Grover Stewart",
+      "Jerry Tillery",
+      "Justin Walley"
+     ],
+     "CIN": [
+      "Cedric Johnson",
+      "Swayze Bozeman"
+     ]
+    },
+    "saved_at": "2026-12-26T18:51Z"
+   }
   },
   {
    "game_id": "2026_16_WAS_MIN",
@@ -88,7 +130,7 @@
     ]
    },
    "kickoff": "2026-12-27T01:00Z",
-   "saved_at": "2026-12-26T18:51Z"
+   "saved_at": "2026-12-26T20:10Z"
   },
   {
    "game_id": "2026_16_ARI_NO",
@@ -133,7 +175,7 @@
     ]
    },
    "kickoff": "2026-12-27T18:00Z",
-   "saved_at": "2026-12-26T18:51Z"
+   "saved_at": "2026-12-26T20:10Z"
   },
   {
    "game_id": "2026_16_CAR_PIT",
@@ -155,7 +197,7 @@
    "odds": {
     "PIT": {
      "playoffs": 0.832,
-     "champion": 0.0118
+     "champion": 0.0116
     },
     "CAR": {
      "playoffs": 1.0,
@@ -175,7 +217,7 @@
     ]
    },
    "kickoff": "2026-12-27T18:00Z",
-   "saved_at": "2026-12-26T18:51Z"
+   "saved_at": "2026-12-26T20:10Z"
   },
   {
    "game_id": "2026_16_CLE_BAL",
@@ -200,7 +242,7 @@
      "champion": 0.0
     },
     "CLE": {
-     "playoffs": 0.4523,
+     "playoffs": 0.4521,
      "champion": 0.0042
     }
    },
@@ -220,7 +262,7 @@
     ]
    },
    "kickoff": "2026-12-27T18:00Z",
-   "saved_at": "2026-12-26T18:51Z"
+   "saved_at": "2026-12-26T20:10Z"
   },
   {
    "game_id": "2026_16_LAC_MIA",
@@ -264,7 +306,7 @@
     ]
    },
    "kickoff": "2026-12-27T18:00Z",
-   "saved_at": "2026-12-26T18:51Z"
+   "saved_at": "2026-12-26T20:10Z"
   },
   {
    "game_id": "2026_16_NE_NYJ",
@@ -289,8 +331,8 @@
      "champion": 0.0
     },
     "NE": {
-     "playoffs": 0.7932,
-     "champion": 0.0113
+     "playoffs": 0.7929,
+     "champion": 0.0112
     }
    },
    "out": {
@@ -303,7 +345,7 @@
     ]
    },
    "kickoff": "2026-12-27T18:00Z",
-   "saved_at": "2026-12-26T18:51Z"
+   "saved_at": "2026-12-26T20:10Z"
   },
   {
    "game_id": "2026_16_TB_ATL",
@@ -349,7 +391,7 @@
     ]
    },
    "kickoff": "2026-12-27T18:00Z",
-   "saved_at": "2026-12-26T18:51Z"
+   "saved_at": "2026-12-26T20:10Z"
   },
   {
    "game_id": "2026_16_TEN_LV",
@@ -393,7 +435,7 @@
     ]
    },
    "kickoff": "2026-12-27T21:05Z",
-   "saved_at": "2026-12-26T18:51Z"
+   "saved_at": "2026-12-26T20:10Z"
   },
   {
    "game_id": "2026_16_SF_KC",
@@ -414,7 +456,7 @@
    "margin": -3.5832,
    "odds": {
     "KC": {
-     "playoffs": 0.9702,
+     "playoffs": 0.9701,
      "champion": 0.0374
     },
     "SF": {
@@ -436,7 +478,7 @@
     ]
    },
    "kickoff": "2026-12-27T21:25Z",
-   "saved_at": "2026-12-26T18:51Z"
+   "saved_at": "2026-12-26T20:10Z"
   },
   {
    "game_id": "2026_16_JAX_DAL",
@@ -480,7 +522,7 @@
     ]
    },
    "kickoff": "2026-12-28T01:20Z",
-   "saved_at": "2026-12-26T18:51Z"
+   "saved_at": "2026-12-26T20:10Z"
   },
   {
    "game_id": "2026_16_NYG_DET",
@@ -502,7 +544,7 @@
    "odds": {
     "DET": {
      "playoffs": 1.0,
-     "champion": 0.0668
+     "champion": 0.0667
     },
     "NYG": {
      "playoffs": 0.9274,
@@ -521,7 +563,7 @@
     ]
    },
    "kickoff": "2026-12-29T01:15Z",
-   "saved_at": "2026-12-26T18:51Z"
+   "saved_at": "2026-12-26T20:10Z"
   }
  ],
  "missed": [

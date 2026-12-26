@@ -1,0 +1,94 @@
+{
+ "season": 2026,
+ "week": 16,
+ "teams": {
+  "IND": {
+   "game_id": "2026_16_CIN_IND",
+   "seen_at": "2026-12-26T20:09Z",
+   "out": [
+    {
+     "espn_id": 3843843,
+     "name": "Key"
+    },
+    {
+     "espn_id": 4039034,
+     "name": "Buechele"
+    },
+    {
+     "espn_id": 4570577,
+     "name": "Morris"
+    },
+    {
+     "espn_id": 4682909,
+     "name": "Walley"
+    },
+    {
+     "espn_id": 4683423,
+     "name": "Leonard"
+    },
+    {
+     "espn_id": 4692033,
+     "name": "Smith"
+    },
+    {
+     "espn_id": 4696488,
+     "name": "Kilty"
+    },
+    {
+     "espn_id": 4700676,
+     "name": "Ravenell"
+    },
+    {
+     "espn_id": 4722908,
+     "name": "Ogletree"
+    },
+    {
+     "espn_id": 4874509,
+     "name": "Giddens"
+    }
+   ]
+  },
+  "CIN": {
+   "game_id": "2026_16_CIN_IND",
+   "seen_at": "2026-12-26T20:09Z",
+   "out": [
+    {
+     "espn_id": 3125356,
+     "name": "J. Davis"
+    },
+    {
+     "espn_id": 4362238,
+     "name": "C. Brown"
+    },
+    {
+     "espn_id": 4430065,
+     "name": "Johnson"
+    },
+    {
+     "espn_id": 4570546,
+     "name": "Bozeman"
+    },
+    {
+     "espn_id": 4689117,
+     "name": "Parker II"
+    },
+    {
+     "espn_id": 4690070,
+     "name": "Tinsley"
+    },
+    {
+     "espn_id": 4879478,
+     "name": "Bayer"
+    },
+    {
+     "espn_id": 5081542,
+     "name": "Robinson"
+    },
+    {
+     "espn_id": 5092508,
+     "name": "Young"
+    }
+   ]
+  }
+ }
+}
