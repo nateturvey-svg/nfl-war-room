@@ -36,10 +36,11 @@ if __name__ == "__main__":
     ap.add_argument("--offline", action="store_true", help="use the data already downloaded")
     a = ap.parse_args()
     import update
-    from scout import build, sources
+    from scout import build, extras, sources
     update.run(download=not a.offline)
     if not a.offline:
         sources.refresh()
     build.run()
     write()
+    extras.run()
     print("Site data written to site/data")

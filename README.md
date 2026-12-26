@@ -60,11 +60,28 @@ manager's row in `gms.csv` stay until that team changes general managers.
 | `scout/draft_update.py` | Refreshes the draft boards, declarations, traded picks and draft order |
 | `scout/league_update.py` | Refreshes cap numbers, deadlines, general managers and win rates |
 | `scout/history.py` | Rebuilds past seasons' player grades (`python -m scout.history`) |
+| `scout/extras.py` | Scorecard, weekly changes, contracts and schedule for the extra pages, plus a snapshot each week in `data/snapshots/` |
 | `scout/build.py` | Combines needs, free agents, prospects and draft order |
 | `backtests/board.py` | Grades past signings, trades, prices and draft boards (`python -m backtests.board`) |
 
 The last two test tools need past seasons in `data/history/`, which `scout/history.py` downloads. They are
 too large to include here.
+
+## The extra pages
+
+Each lives in its own file in `site/features/` and joins the menu through `WR.addPage` in `site/app.js`.
+
+| File | Page |
+|---|---|
+| `scorecard.js` | This season's picks against results and the betting favorite, and "What changed this week" on the first page |
+| `whatif.js`, `sim.js` | Choose winners, replay the season, see the bracket and draft order. `sim.js` copies the rules in `engine/season.py` |
+| `mock.js` | First-round mock with trades. `MOCK.run()` returns `picks: [{pick, team, player}]` |
+| `gm.js`, `office.js` | Be the GM. `office.js` holds the cap, trade value and need sums |
+| `players.js` | Search, compare and the watch list |
+
+Betting lines appear only on the scorecard, for finished games. They go straight from the schedule file to
+`site/data/extras.json` and never reach the model or its cache. Run the checks with `node test_features.js` and
+`python -m pytest test_extras.py`. To rebuild an earlier week's snapshot: `python -m scout.extras --rebuild 15`.
 
 ## Run the Streamlit app
 

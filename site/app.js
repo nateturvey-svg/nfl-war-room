@@ -234,7 +234,7 @@ function about(){const a=F.accuracy;$('about').innerHTML=`<h2>How it works</h2>
 <p class="small dim">Data: nflverse, ESPN, Pro Football Reference, Next Gen Stats, OverTheCap, sportsdataverse. Through week ${D.week} of ${D.season}. Built on Tejas Naik’s NFL-Predictor.</p>`;
   const m=F.factors[0].share;$('factors').innerHTML=F.factors.map(f=>`<div><span>${esc(FACT[f.factor])}</span><span class="meter"><i style="width:${f.share/m*100}%"></i></span><b>${Math.round(f.share)}%</b></div>`).join('')}
 const DRAW={team,plan,'free-agents':freeAgents,draft,cap,league,order,record,games,season,matchup,about};
-let page='plan';const draw=()=>{hero();DRAW[page]()};
+let page='plan';const AFTER=[],draw=()=>{hero();DRAW[page]();AFTER.forEach(f=>f())}; // AFTER: extra steps from the files in features/
 const pickTeam=t=>{S.team=t;S.pos=null;S.fa.pos=null;S.skill='auto';S.mu={}};
 const section=()=>NAV.find(g=>g.pages.some(p=>p[0]===page));
 const params=()=>[...(section().team&&page!=='matchup'?[TEAM]:[]),...(PARAMS[page]||[])];
@@ -289,4 +289,5 @@ function addPage(id,{group,label,draw:fn,first,params:p}){const g=NAV.find(x=>x.
   g.pages[first?'unshift':'push']([id,label]);listPages();DRAW[id]=fn;if(p)PARAMS[id]=p;
   if(D)location.hash.slice(1).startsWith(id)?route():menu()}
 self.WR={S,$,esc,nm,last,pct,ord,opts,room,real,need,ranked,openings,faFit,wants,there,mv,SLOTS,POS,dt,m0,m1,save,draw,addPage,get F(){return F},get D(){return D},get page(){return page}};
+Object.assign(self.WR,{starterQB,usable,tight,rec,cl,bars,range,after:f=>AFTER.push(f)});
 }
