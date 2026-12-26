@@ -51,7 +51,8 @@ manager's row in `gms.csv` stay until that team changes general managers.
 | `scout/market.py` | Realistic price: adds star extensions and next year's cap |
 | `scout/gm.py` | How each general manager spends, trades, extends and overpays |
 | `scout/cap.py` | Cap room, big hits, void charges, possible cuts and option years |
-| `scout/plan.py` | Each team's best direction, veterans to sell, coach odds and who stays in free agency |
+| `scout/plan.py` | Each team's best direction, and how sure it is; veterans to sell, coach odds and who stays in free agency |
+| `site/advice.js` | Fit, realistic tags, the league-wide free agent market and the words of each plan. `node test_advice.mjs` checks it on the real data |
 | `scout/form.py` | Hot streaks, new starters and who keeps the quarterback job |
 | `scout/nfl.py` | Grades position groups and players, and projects next year's impact |
 | `scout/college.py` | Rates draft prospects, adjusted for opponents, with games against top-30 teams |
