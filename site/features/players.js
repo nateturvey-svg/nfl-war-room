@@ -52,7 +52,7 @@ function draw(el){
 page('players',{group:'bar',label:'Players'},draw);
 
 const flip=id=>{const W=mine().watch;if(W[id])delete W[id];else{const x=everyone().get(id);if(!x)return;W[id]={name:x.name,at:new Date().toISOString().slice(0,10),was:facts(x)}}keep()};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-star]');if(!b)return;const id=b.dataset.star;flip(id);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-star]');if(!b)return;e.preventDefault();const id=b.dataset.star;flip(id); // preventDefault keeps the card from opening
   if(WR.page==='players'){WR.draw();$('p-players').querySelector(`[data-star="${CSS.escape(id)}"]`)?.focus({preventScroll:true})}else{const n=document.createElement('template');n.innerHTML=star(id,mine().watch[id]?.name||everyone().get(id)?.name||'');b.replaceWith(n.content.firstChild)}});
 $('p-players').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const M=mine();
   if('clear' in b.dataset)M.cmp=[];else if(b.dataset.cmp){const id=b.dataset.cmp;M.cmp=M.cmp.includes(id)?M.cmp.filter(x=>x!==id):[...M.cmp,id].slice(-2)}else return;
@@ -60,5 +60,5 @@ $('p-players').addEventListener('click',e=>{const b=e.target.closest('button');i
 // Put a star on every player card the other pages draw, whenever they redraw.
 let queued;const main=document.querySelector('main');
 new MutationObserver(()=>{if(queued||!WR.D||!['free-agents','draft','team','plan'].includes(WR.page))return;queued=requestAnimationFrame(()=>{queued=0;everyone();
-  for(const s of $('p-'+WR.page).querySelectorAll('.card strong:not([data-s])')){s.dataset.s=1;const n=s.textContent.trim(),id=s.closest('.card').querySelector('img')&&all.has('c:'+n)&&!WR.D.free_agents.some(p=>p.name===n)?'c:'+n:names.get(n);if(id){const t=document.createElement('template');t.innerHTML=star(id,n);s.after(t.content)}}})}).observe(main,{childList:true,subtree:true});
+  for(const s of $('p-'+WR.page).querySelectorAll('.player>summary strong:not([data-s])')){s.dataset.s=1;const n=s.textContent.trim(),id=all.has('c:'+n)&&!WR.D.free_agents.some(p=>p.name===n)?'c:'+n:names.get(n);if(id){const t=document.createElement('template');t.innerHTML=star(id,n);s.after(t.content)}}})}).observe(main,{childList:true,subtree:true});
 }

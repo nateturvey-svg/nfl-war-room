@@ -34,12 +34,13 @@ function changed(){
   const why=res.length?` after ${FX.and(res.map(r=>`${r.m>0?'beating':r.m<0?'losing to':'tying'} the ${short(r.o)}`))}`:'';
   const swing=(k,l)=>{const a=old[k],b=now[k],d=pt(b)-pt(a);if(d)L.push([Math.abs(d)*(k==='champion'?1.5:1),`${l} ${d>0?'up':'down'} ${Math.abs(d)} ${Math.abs(d)===1?'point':'points'}, from ${pct(a)} to ${pct(b)}`])};
   swing('playoffs','Playoff odds');swing('champion','Super Bowl odds');swing('division','Division title odds');
-  if(old.playoffs>0&&now.playoffs===0)L.splice(0,9,[99,`Out of the playoff race. The odds were ${pct(old.playoffs)}`]);
+  if(old.playoffs>0&&now.playoffs===0)L.splice(0,9,[99,`Out of the playoff race. The odds were ${pct(old.playoffs)} a week ago`,true]);
   const same=JSON.stringify(picks)===JSON.stringify(old.picks);
   if(!same&&picks.length)L.push([old.picks.length!==picks.length?50:Math.max(...picks.map((p,i)=>Math.abs(p-old.picks[i])))*2,old.picks.length===picks.length?`First-round ${picks.length>1?'picks':'pick'} moved from ${FX.and(old.picks)} to ${FX.and(picks)}`:`First-round picks are now ${FX.and(picks)}. They were ${FX.and(old.picks)||'none'}`]);
   const dw=now.wins-old.wins;if(Math.abs(dw)>=.3)L.push([Math.abs(dw)*3,`Expected wins ${dw>0?'up':'down'} to ${now.wins.toFixed(1)} from ${old.wins.toFixed(1)}`]);
-  L.sort((a,b)=>b[0]-a[0]);const top=L.slice(0,3).map(x=>x[1]);
-  if(res.length&&top.length)top[0]+=why;else if(res.length)top.push(`${FX.and(res.map(r=>`${r.m>0?'Beat':r.m<0?'Lost to':'Tied'} the ${short(r.o)}`))}, and the odds barely moved`);
+  L.sort((a,b)=>b[0]-a[0]);const top=L.slice(0,3).map(x=>x[1]),out=L[0]?.[2];
+  const net=FX.sum(res.map(r=>Math.sign(r.m))),fell=now.playoffs<old.playoffs||now.playoffs===old.playoffs&&now.champion<old.champion;
+  if(out)top[0]=top[0].replace('Out of the playoff race',m=>m+(net>0?why.replace(' after ',' despite '):why));else if(res.length&&top.length)top[0]+=fell&&net>0?why.replace(' after ',', despite '):!fell&&net<0?why.replace(' after ',', even after '):why;else if(res.length)top.push(`${FX.and(res.map(r=>`${r.m>0?'Beat':r.m<0?'Lost to':'Tied'} the ${short(r.o)}`))}, and the odds barely moved`);
   if(same&&picks.length&&top.length<3)top.push(`First-round ${picks.length>1?'picks are':'pick is'} still ${FX.and(picks)}`);
   el.innerHTML=`<div class="fx-new"><h3>What changed this week</h3><ul class="todo">${top.map(x=>`<li>${x}.</li>`).join('')||'<li>Nothing moved.</li>'}</ul><p class="small dim">Since ${when(X.before.date)}, before Week ${X.before.week}.${X.before.rebuilt?' That earlier forecast was worked out again afterwards, using only what was known then.':''}</p></div>`}
 WR.after(changed);

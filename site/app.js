@@ -289,5 +289,5 @@ function addPage(id,{group,label,draw:fn,first,params:p}){const g=NAV.find(x=>x.
   g.pages[first?'unshift':'push']([id,label]);listPages();DRAW[id]=fn;if(p)PARAMS[id]=p;
   if(D)location.hash.slice(1).startsWith(id)?route():menu()}
 self.WR={S,$,esc,nm,last,pct,ord,opts,room,real,need,ranked,openings,faFit,wants,there,mv,SLOTS,POS,dt,m0,m1,save,draw,addPage,get F(){return F},get D(){return D},get page(){return page}};
-Object.assign(self.WR,{starterQB,usable,tight,rec,cl,bars,range,after:f=>AFTER.push(f)});
+Object.assign(self.WR,{starterQB,usable,tight,rec,cl,after:f=>AFTER.push(f)});
 }
