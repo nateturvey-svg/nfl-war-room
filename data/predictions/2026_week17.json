@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 17,
- "locked_at": "2026-12-26T20:18Z",
+ "locked_at": "2026-12-26T23:41Z",
  "games": [
   {
    "game_id": "2026_17_BAL_CIN",
@@ -23,7 +23,7 @@
    "odds": {
     "CIN": {
      "playoffs": 0.953,
-     "champion": 0.0445
+     "champion": 0.0444
     },
     "BAL": {
      "playoffs": 0.0,
@@ -46,7 +46,50 @@
     ]
    },
    "kickoff": "2027-01-01T01:15Z",
-   "saved_at": "2026-12-26T20:16Z"
+   "saved_at": "2026-12-26T23:41Z"
+  },
+  {
+   "game_id": "2026_17_WAS_JAX",
+   "type": "REG",
+   "home": "JAX",
+   "away": "WAS",
+   "date": "2027-01-02",
+   "time": "16:30",
+   "neutral": false,
+   "home_prob": 0.7007,
+   "extra_prob": 0.7081,
+   "home_qb": "Trevor Lawrence",
+   "away_qb": "Jayden Daniels",
+   "inactives": false,
+   "lists": [],
+   "home_score": 25,
+   "away_score": 19,
+   "margin": 5.9434,
+   "odds": {
+    "JAX": {
+     "playoffs": 1.0,
+     "champion": 0.0693
+    },
+    "WAS": {
+     "playoffs": 0.0753,
+     "champion": 0.0017
+    }
+   },
+   "out": {
+    "JAX": [
+     "Walker Little",
+     "Cole Van Lanen",
+     "LeQuint Allen",
+     "Jarrian Jones"
+    ],
+    "WAS": [
+     "Treylon Burks",
+     "Charles Omenihu",
+     "Quan Martin"
+    ]
+   },
+   "kickoff": "2027-01-02T21:30Z",
+   "saved_at": "2026-12-26T23:41Z"
   }
  ],
  "missed": []

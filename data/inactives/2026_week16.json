@@ -89,6 +89,90 @@
      "name": "Young"
     }
    ]
+  },
+  "MIN": {
+   "game_id": "2026_16_WAS_MIN",
+   "seen_at": "2026-12-26T23:41Z",
+   "out": [
+    {
+     "espn_id": 16772,
+     "name": "Van Noy"
+    },
+    {
+     "espn_id": 2573079,
+     "name": "Wentz"
+    },
+    {
+     "espn_id": 3917315,
+     "name": "Murray"
+    },
+    {
+     "espn_id": 4258198,
+     "name": "Ross"
+    },
+    {
+     "espn_id": 4259252,
+     "name": "Pierre"
+    },
+    {
+     "espn_id": 4360637,
+     "name": "J. Jones"
+    },
+    {
+     "espn_id": 4573398,
+     "name": "Brosmer"
+    },
+    {
+     "espn_id": 4574008,
+     "name": "Dyson Jr."
+    },
+    {
+     "espn_id": 4710865,
+     "name": "Jak. Thomas"
+    }
+   ]
+  },
+  "WAS": {
+   "game_id": "2026_16_WAS_MIN",
+   "seen_at": "2026-12-26T23:41Z",
+   "out": [
+    {
+     "espn_id": 2971586,
+     "name": "Moreau"
+    },
+    {
+     "espn_id": 3929865,
+     "name": "Omenihu"
+    },
+    {
+     "espn_id": 4360378,
+     "name": "Martin"
+    },
+    {
+     "espn_id": 4432722,
+     "name": "Kaliakmanis"
+    },
+    {
+     "espn_id": 4567156,
+     "name": "Burks"
+    },
+    {
+     "espn_id": 4605488,
+     "name": "Togiai"
+    },
+    {
+     "espn_id": 4683463,
+     "name": "Gulbin"
+    },
+    {
+     "espn_id": 5151317,
+     "name": "Henry Jr."
+    },
+    {
+     "espn_id": 5153070,
+     "name": "Pole"
+    }
+   ]
   }
  }
 }
