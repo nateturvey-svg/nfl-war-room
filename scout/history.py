@@ -47,7 +47,7 @@ def season_rows(season, players, tables, info):
 
 
 def build(log=print):
-    last = base.current_season() - 1
+    last = base.board_season() - 1
     tables = base.load()
     info = sources.load("players").drop_duplicates("gsis_id").set_index("gsis_id")
     s, out = tables["snaps"], []
@@ -59,5 +59,5 @@ def build(log=print):
 
 
 if __name__ == "__main__":
-    download(base.current_season() - 1)
+    download(base.board_season() - 1)
     build()

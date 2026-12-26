@@ -80,7 +80,13 @@ const there=(p,k)=>1-phi((Math.log(k-.5)-Math.log(p.rank*1.1))/.5);
 const faCard=(p,fit,extra='')=>`<div class="card">${PX.helmet(p.team)}<div><strong>${esc(p.name)}</strong> ${p.team===S.team?'<span class="tag">Your own</span>':''}${p.type==='Restricted'?' <span class="tag">Restricted</span>':''}${taggable(p)?' <span class="tag warn">Tag candidate</span>':''}${tags(p)}<div class="small dim">${esc(line(p))}${p.ir?', on injured reserve':''}</div>${prices(p,S.team)}${vtag(p,S.team)}${rates(p)}${extra}</div>${p.pos==='OL'?`<div class="olcol"><div class="small dim">Played ${pct(p.share)} of offensive snaps</div>${bars(p.skills,D.line_skills)}</div>`:bars(p.skills,D.skills[p.pos])}<div class="num fit" title="Fit score">${fit}</div></div>`;
 const drCard=(p,fit,t)=>`<div class="card">${PX.helmet('prospect')}<div><strong>${esc(p.name)}</strong>${p.declared?' <span class="tag">Declared</span>':''}${p.big?.change>=8?' <span class="tag hot">Big-game player</span>':p.big?.change<=-12?' <span class="tag cold">Quieter in big games</span>':''}<div class="small dim">${esc([p.spot,p.school,p.ht&&`${Math.floor(p.ht/12)}'${p.ht%12}"`,p.wt&&p.wt+' lb'].filter(Boolean).join(', '))}</div><div class="small">Consensus ${ord(p.rank)}. ${t?esc(range(p,t)):''}</div>${p.line?`<div class="small dim">${esc(p.line)}</div>`:''}${p.big?.line?`<div class="small">Against top-30 teams, ${p.big.games} ${p.big.games===1?'game':'games'}: ${esc(p.big.line)}</div>`:''}</div>${p.pos==='OL'?'<div class="small dim">No public stats for linemen</div>':bars(p.skills,D.college_skills[p.pos])}<div class="num fit" title="${fit==null?'':'Fit score'}">${fit??''}</div></div>`;
 // ---- pages ----
+function stale(now=new Date()){ // says so when nobody has refreshed the numbers for a while
+  const old=Math.min(new Date(F.updated),new Date(D.updated+'T12:00Z')),days=Math.floor((now-old)/864e5),m=now.getMonth(),e=$('stale');
+  e.hidden=days<(m>3&&m<8?5:2); // refreshed twice a week in summer, daily the rest of the year
+  e.innerHTML=`<b>These numbers are ${days} days old.</b> They were last updated ${new Date(old).toLocaleDateString('en-US',{month:'long',day:'numeric'})}, so newer scores, injuries and moves aren’t included.`;
+}
 function hero(){
+  stale();
   const t=F.teams[S.team],g=F.predictions.find(p=>p.home===S.team||p.away===S.team),P=D.order.filter(o=>o.round===1&&o.owner===S.team).map(o=>o.pick);
   const next=g&&(()=>{const h=g.home===S.team;return [pct(h?g.home_prob:1-g.home_prob),`to win ${h?'vs':'at'} ${nm(h?g.away:g.home).split(' ').pop()}`]})();
   $('pick-helm').innerHTML=$('bar-helm').innerHTML=PX.helmet(S.team);$('team-pick').value=$('bar-pick').value=S.team;PX.scene(S.team,g&&(g.home===S.team?g.away:g.home));

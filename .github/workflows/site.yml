@@ -1,43 +1,69 @@
 name: Update website
 on:
-  schedule:
-    - cron: "17 14 * 9-12 2,3,6"     # season: Tuesday, Wednesday (ESPN posts win rates Tuesday afternoon) and Saturday, 14:17 UTC
-    - cron: "17 14 * 1-4 *"          # January to April, every day: GM changes, cap news, free agency, the draft
+  schedule:                          # times are UTC
+    - cron: "17 14 * 9-12 *"         # season: every morning (9 or 10 AM Eastern), before that day's games
+    - cron: "17 20 * 9-12,1 4"       # Thursdays, 3 or 4 PM Eastern: last injury news before the night game
+    - cron: "17 14 * 1-4 *"          # January to April, every day: playoffs, GM changes, free agency, the draft
     - cron: "17 14 1-7 5 *"          # first week of May: the draft's end and fifth-year option deadlines
-    - cron: "41 14 * 5-8 1"          # offseason: Mondays, boards only until the new schedule and rosters are out
+    - cron: "41 14 * 5-8 1,4"        # summer, Mondays and Thursdays: late signings, trades and camp injuries
   workflow_dispatch:
   push:
     branches: [main, master]
 concurrency:
-  group: site
+  group: site-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
-      contents: write     # saves refreshed boards and site data back to the repository
+      contents: write     # saves refreshed data back to the repository
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements.txt pytest
+      - name: Test the code first, and stop here if anything fails
+        run: python -m pytest -q
       - name: Refresh draft boards and traded picks
         run: python -m scout.draft_update
         continue-on-error: true       # the site still builds on the last good boards
       - name: Refresh cap numbers, general managers and win rates
         run: python -m scout.league_update
         continue-on-error: true
-      - run: python build_site.py
-        continue-on-error: ${{ github.event.schedule == '41 14 * 5-8 1' }}
+      - name: Rebuild the forecast and the targeting board
+        id: build
+        run: python build_site.py
+        continue-on-error: true       # whichever half worked is still saved; the run turns red at the end
+      - name: Check the new numbers, and put the old ones back if they look wrong
+        id: numbers
+        run: python check_site.py
+        continue-on-error: true
+      - name: Check the advice for all 32 teams
+        id: advice
+        if: ${{ hashFiles('test_advice.mjs') != '' }}
+        run: node test_advice.mjs || { git checkout -- site/data; exit 1; }
+        continue-on-error: true
+      - name: Lock predictions for games that haven't kicked off
+        run: python -m engine.locks
       - name: Save refreshed data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/boards site/data
-          git diff --cached --quiet || (git commit -m "Refresh boards and site data" && git push)
-        continue-on-error: true
+          mkdir -p data/snapshots
+          git add data/boards data/predictions data/snapshots site/data
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh boards, predictions and site data"
+          git stash --include-untracked --quiet     # downloads that aren't saved would block the pull
+          for try in 1 2 3; do
+            git push && exit 0
+            git pull --rebase -X theirs             # someone else saved first, so go on top of theirs
+          done
+          exit 1
+      - name: Report anything that failed
+        if: ${{ steps.build.outcome == 'failure' || steps.numbers.outcome == 'failure' || steps.advice.outcome == 'failure' }}
+        run: echo "Some numbers were not updated. The last good copy is still in place; see the red steps above." && exit 1
       - uses: actions/upload-pages-artifact@v3
         if: ${{ !github.event.repository.private }}
         with:

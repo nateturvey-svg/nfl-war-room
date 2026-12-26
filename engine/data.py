@@ -22,9 +22,25 @@ FRANCHISE = {"OAK": "LV", "SD": "LAC", "STL": "LA", "SL": "LA", "LAR": "LA",
 BETTING = ("moneyline", "spread", "odds", "total_line")
 
 
-def current_season(today=None):
+def calendar_season(today=None):
     today = today or date.today()
     return today.year if (today.month, today.day) >= (5, 8) else today.year - 1  # the old season runs through the draft
+
+
+def _published(table, today):
+    """This year if the season's file is out, otherwise last year, so the site keeps working through the summer."""
+    y = calendar_season(today)
+    return y if (CACHE / f"{table}_{y}.parquet").exists() else y - 1
+
+
+def current_season(today=None):
+    """The season being predicted: moves on once the new weekly rosters are published."""
+    return _published("roster", today)
+
+
+def board_season(today=None):
+    """The season players are graded on: moves on once there are games to grade."""
+    return _published("qb", today)
 
 
 def _download(path, first_bytes=None):
@@ -114,7 +130,7 @@ def _depth_chart(season):
 
 def refresh(season=None, log=print):
     """Bring the cache up to date. Finished seasons are only downloaded once."""
-    season = season or current_season()
+    season = season or calendar_season()
     CACHE.mkdir(parents=True, exist_ok=True)
     log("Downloading schedule and scores (betting columns removed)")
     _slim_games(_csv("schedules/games.csv")).to_parquet(CACHE / "games.parquet", index=False)
@@ -133,7 +149,7 @@ def refresh(season=None, log=print):
                     continue
                 raise
     log("Downloading current QB depth charts")
-    _depth_chart(season).to_parquet(CACHE / "depth_qb.parquet", index=False)
+    _depth_chart(current_season()).to_parquet(CACHE / "depth_qb.parquet", index=False)
 
 
 def load():

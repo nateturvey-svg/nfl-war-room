@@ -108,7 +108,7 @@ def draft(season, now):
 
 
 def run():
-    season = base.current_season()
+    season = base.board_season()
     tables = base.load()
     info = sources.load("players").drop_duplicates("gsis_id").set_index("gsis_id")
     n = nfl.run(season, tables)
