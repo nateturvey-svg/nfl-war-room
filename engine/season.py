@@ -1,8 +1,11 @@
 """Play out the rest of the season thousands of times: standings, seeds, playoffs."""
 from collections import Counter, defaultdict
 from functools import lru_cache
+from math import exp
 
 import numpy as np
+
+from .outlook import amp, logit
 
 DIVISIONS = {
     "AFC East": ["BUF", "MIA", "NE", "NYJ"], "AFC North": ["BAL", "CIN", "CLE", "PIT"],
@@ -128,9 +131,15 @@ class Standings:
         return out
 
 
-def simulate(games, week_prob, playoff_prob, sims=10_000, seed=2026):
+def last_week(season):
+    return 18 if season >= 2021 else 17
+
+
+def simulate(games, week_prob, playoff_prob, sims=10_000, seed=2026, wobble=0.0):
     """games: this season's schedule. week_prob: {game_id: P(home wins)} for unplayed games.
-    playoff_prob(home, away, neutral, home_bye): model probability."""
+    playoff_prob(home, away, neutral, home_bye, round): model probability; round is one of ROUNDS.
+    wobble: how far a team's true strength may sit from its rating. Each simulated season draws one
+    shift per team and keeps it, so a team that is better than it looks stays better all the way."""
     rng = np.random.default_rng(seed)
     reg = games[games.game_type == "REG"]
     done = reg[reg.home_score.notna()]
@@ -140,20 +149,29 @@ def simulate(games, week_prob, playoff_prob, sims=10_000, seed=2026):
     # Playoff games already played are facts, not simulations.
     known = {frozenset((g.home_team, g.away_team)): g.home_team if g.home_score > g.away_score else g.away_team
              for g in games[(games.game_type != "REG") & games.home_score.notna()].itertuples()}
-    prob = lru_cache(None)(playoff_prob)
+    stretch = amp(wobble)
+    push = lru_cache(None)(lambda *k: stretch * float(logit(playoff_prob(*k))))
+    spot = {t: i for i, t in enumerate(TEAMS)}
+    shift = rng.normal(0, wobble, (sims, len(TEAMS))) if wobble else np.zeros((sims, len(TEAMS)))
 
-    def play(home, away, neutral=False, bye=False):
+    def play(home, away, rnd, neutral=False, bye=False):
         k = known.get(frozenset((home, away)))
         if k:
             return k
-        return home if rng.random() < prob(home, away, neutral, bye) else away
+        z = push(home, away, neutral, bye, rnd) + now[spot[home]] - now[spot[away]]
+        return home if rng.random() < 1 / (1 + exp(-z)) else away
 
     count = {k: Counter() for k in ("playoffs", "division", "seed1", "conf_game", "super_bowl", "champion")}
     wins, seeds_seen, finals = defaultdict(float), defaultdict(Counter), Counter()
     draws = rng.random((sims, len(todo)))
+    if todo:
+        h, a = ([spot[g[i]] for g in todo] for i in (0, 1))
+        chance = 1 / (1 + np.exp(-(stretch * logit(np.array([p for *_, p in todo])) + shift[:, h] - shift[:, a])))
+        home_won = (draws < chance).astype(float)
     fixed_seeds = {c: Standings(fixed, rng).seeds(c) for c in ("AFC", "NFC")} if not todo else None
     for i in range(sims):
-        results = fixed + [(h, a, float(draws[i, j] < p)) for j, (h, a, p) in enumerate(todo)]
+        now = shift[i]
+        results = fixed + [(h, a, home_won[i, j]) for j, (h, a, _) in enumerate(todo)]
         for h, a, w in results:
             wins[h] += w
             wins[a] += 1 - w
@@ -167,14 +185,14 @@ def simulate(games, week_prob, playoff_prob, sims=10_000, seed=2026):
             count["playoffs"].update(s)
             count["division"].update(s[:4])
             count["seed1"][s[0]] += 1
-            left = sorted([s[0], play(s[1], s[6]), play(s[2], s[5]), play(s[3], s[4])], key=rank.get)
+            left = sorted([s[0], *(play(s[j], s[7 - j], "WC") for j in (1, 2, 3))], key=rank.get)
             # The NFL reseeds: the top seed always hosts the lowest seed left.
-            two = sorted([play(left[0], left[3], bye=True), play(left[1], left[2])], key=rank.get)
+            two = sorted([play(left[0], left[3], "DIV", bye=True), play(left[1], left[2], "DIV")], key=rank.get)
             count["conf_game"].update(two)
-            champs.append(play(*two))
+            champs.append(play(*two, "CON"))
         count["super_bowl"].update(champs)
         finals[tuple(champs)] += 1
-        count["champion"][play(*champs, neutral=True)] += 1
+        count["champion"][play(*champs, "SB", neutral=True)] += 1
     table = {t: {"wins": wins[t] / sims, **{k: c[t] / sims for k, c in count.items()},
                  "seed": seeds_seen[t].most_common(1)[0][0] if seeds_seen[t] else None} for t in TEAMS}
     return table, finals.most_common(10)

@@ -91,15 +91,22 @@ each by a learned weight, adds them up and converts the total to a win probabili
 (logistic regression). The rest of the season is then played out 10,000 times using
 those probabilities, the NFL's tiebreakers and playoff reseeding.
 
+Two things keep distant games honest. The strength gap between the teams shrinks 5.3% for every
+week ahead, and each simulated season makes every team a bit better or worse than its ratings,
+for the whole season. Both sizes were measured on past seasons.
+
 | File | Job |
 |---|---|
 | `engine/data.py` | Downloads and trims the data; deletes betting columns |
 | `engine/features.py` | Replays past games in order to rate every team before each kickoff |
 | `engine/model.py` | Learns the weights, tests them on past seasons, ranks the factors |
 | `engine/season.py` | Standings, tiebreakers, seeding and season simulation |
+| `engine/outlook.py` | Trims confidence in distant games, and turns a win chance into a margin and score |
 | `engine/gameday.py` | Adjusts a prediction when you enter the real lineups |
 | `engine/stakes.py` | Finds teams whose playoff seed is already locked |
 | `engine/situations.py` | Recent form, head-to-head, byes, travel, games abroad (optional) |
+| `backtests/win_model.py` | Checks forecasts made weeks ahead, season odds and scores (`python -m backtests.win_model`) |
+| `backtests/outside_check.py` | Grades the finished forecast against betting favorites. The model never reads its output |
 | `experiments.py` | Tests whether an extra factor improves predictions |
 | `update.py` | Runs all of the above and writes `output/latest.json` |
 | `app.py` | Shows the results |
@@ -114,6 +121,10 @@ Every season is predicted by a model trained only on earlier seasons.
 
 - 66% of 1,361 games since 2022 (always picking the home team: 55%)
 - 66% of 100 playoff games from the 2018-2025 seasons
+- From what is known on a Tuesday (last week's roster and quarterback): 65.1% of 2,445 games since 2018, against 65.7% with the real starters
+- Favorites given 70% or more in games 9+ weeks away were given 78% and won 66%. With the trim it is 74% and 75%
+- Predicted margins miss by 10.0 points on average, total points by 10.6
+- Outside check only: betting favorites won 66.3% of the same 2,445 games. In the 323 where the model disagreed, it was right 48% of the time
 - Seeding logic matches all 36 wild-card matchups from 2020 to 2025
 
 ## Recent form and fatigue
@@ -129,6 +140,10 @@ Player quality (expected pay, from contracts signed in earlier years) and presea
 (from each year's opening roster) didn't improve predictions, so they are not in the model.
 Real inactive lists helped a little and are. Season-by-season results are on the app's
 Tested ideas page. The code for those two rejected ideas is not included here.
+
+These didn't clearly help either, so the 12 factors stay as they were: weighting injuries by position,
+dropping the three weakest factors, better defensive numbers, division games, domes and weather, and late-season
+motivation. Results are in `data/boards/win_tests.json` and on the site's Track record page.
 
 ## What changed from the original
 

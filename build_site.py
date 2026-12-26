@@ -42,4 +42,11 @@ if __name__ == "__main__":
         sources.refresh()
     build.run()
     write()
+    if not a.offline:
+        from backtests import outside_check   # after the forecast is written, so a betting line can't touch it
+        try:
+            outside_check.run()
+        except Exception as e:                # the site works without it
+            outside_check.clear()
+            print(f"Betting favorite check skipped: {e}")
     print("Site data written to site/data")
