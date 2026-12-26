@@ -301,6 +301,7 @@ def last_ok(label):
 
 SECTIONS = [(r"pass rush win rate", "pass_rush"), (r"pass block win rate", "pass_block"), (r"run stop win rate", "run_stop"), (r"run block win rate", "run_block")]
 CODES = {"WSH": "WAS", "AZ": "ARI"}
+STORY = "https://content.core.api.espn.com/v1/sports/news/{id}?enable=inlines"
 SEARCH = "https://site.web.api.espn.com/apis/search/v2?query={y}%20NFL%20pass%20rush%20run%20stop%20blocking%20win%20rate%20rankings&limit=20&type=article"
 
 
@@ -315,34 +316,35 @@ def find_story(raw, season):
 
 
 def parse_win_rates(raw, season):
-    s = BeautifulSoup(raw, "lxml")
-    text = s.get_text(" ")
-    title = s.title.text if s.title else ""
-    if str(season) not in title or "win rate" not in title:
+    """The article as ESPN's public news feed gives it, tables included -> (through, date changed, ratings)."""
+    h = json.loads(raw)["headlines"][0]
+    if not h["headline"].startswith(str(season)) or "win rate" not in h["headline"]:
         raise ValueError(f"not the {season} win-rate page")
-    through = re.search(r"Last updated:\s*Through (Week \d+|[^,.]{3,40}?)(?: games)?,", text)
+    through = re.search(r"Last updated:\s*Through (Week \d+|[^,.]{3,40}?)(?: games)?,", BeautifulSoup(h["story"], "lxml").get_text(" "))
     out = {k: [] for _, k in SECTIONS} | {"team_pass_block": [], "team_run_block": []}
-    for t in s("table"):
-        rows, head = cells(t), t.find_previous(["h2", "h3"])
-        head = head.get_text(" ", strip=True).lower() if head else ""
-        if rows[0][0].lower() == "team":
-            col = {c: i for i, c in enumerate(rows[0])}
-            for r in rows[1:]:
+    plain = lambda x: re.sub(r"\s+", " ", BeautifulSoup(str(x), "lxml").get_text()).strip()
+    rate = lambda x: int(x.split("%")[0])
+    for t in h.get("inlines", []):
+        if t.get("moduleType") != "table":
+            continue
+        cols, rows = t["json"]["header"], [[plain(c) for c in r] for r in t["json"]["body"]]
+        if cols[0].lower() == "team":
+            for r in rows:
                 team = next((v for k, v in FULL.items() if r[0].startswith(k)), None)
                 if team:
-                    out["team_pass_block"].append(f"{team} {int(r[col['PBWR']].split('%')[0])}")
-                    out["team_run_block"].append(f"{team} {int(r[col['RBWR']].split('%')[0])}")
+                    out["team_pass_block"].append(f"{team} {rate(r[cols.index('PBWR')])}")
+                    out["team_run_block"].append(f"{team} {rate(r[cols.index('RBWR')])}")
             continue
-        key = next((k for rule, k in SECTIONS if rule in head), None)
-        col = next((i for i, c in enumerate(rows[0]) if c.endswith("WR") and len(c) == 4), None)
+        key = next((k for rule, k in SECTIONS if rule in t["headline"].lower()), None)
+        col = next((i for i, c in enumerate(cols) if c.endswith("WR") and len(c) == 4), None)
         if key and col is not None:
-            for r in rows[1:]:
+            for r in rows:
                 if len(r) > col and "%" in r[col]:
                     team = r[2].split("/")[-1].strip()
-                    out[key].append(f"{r[1].replace(' .', '.')} {base.FRANCHISE.get(team, CODES.get(team, team))} {int(r[col].split('%')[0])}")
+                    out[key].append(f"{r[1]} {base.FRANCHISE.get(team, CODES.get(team, team))} {rate(r[col])}")
     if not through or any(len(out[k]) < 15 for _, k in SECTIONS) or any(len(out[k]) != 32 for k in ("team_pass_block", "team_run_block")):
         raise ValueError(f"tables look wrong ({', '.join(f'{k} {len(v)}' for k, v in out.items())})")
-    return through[1], {k: ";".join(v) for k, v in out.items()}
+    return through[1], h["lastModified"][:10], {k: ";".join(v) for k, v in out.items()}
 
 
 def update_win_rates(season, today, status):
@@ -358,12 +360,11 @@ def update_win_rates(season, today, status):
                 status.append({"name": label, "updated": None, "ok": True, "note": f"ESPN hasn't started its {season} page yet"})
                 return
             raise ValueError(f"no {season} page found")
-        through, d = parse_win_rates(get(url), season)
+        through, day, d = parse_win_rates(get(STORY.format(id=re.search(r"/id/(\d+)", url)[1])), season)
         week = lambda x: int(re.search(r"\d+", x)[0]) if re.search(r"\d+", x or "") else 99
         if week(through) < week(old.get("through")) and old.get("through"):
             raise ValueError(f"page went back to {through}")
-        moved = any(old.get(k) != v for k, v in d.items()) or old.get("through") != through
-        new = {"source": "ESPN win rates (tracking data from NFL Next Gen Stats)", "through": through, "updated": today if moved else old["updated"], "url": url,
+        new = {"source": "ESPN win rates (tracking data from NFL Next Gen Stats)", "through": through, "updated": day, "url": url,
                "note": "ESPN publishes only the leaders at each position, so a missing player is unrated, not bad.", **d}
         f.write_text(json.dumps(new, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         status.append({"name": label, "updated": new["updated"], "ok": True, "note": f"Through {through}"})

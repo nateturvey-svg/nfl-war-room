@@ -62,16 +62,20 @@ def test_calendar():
     assert "Super Bowl (expected)" not in d and "Last day for restricted free agents to sign offer sheets (expected)" in d
 
 
-def story(week, season=2026):
-    p = lambda col, n: table([["Rank", "Name", "Team", "Wins", "Plays", col]] + [[i, f"Player {i}", "LAR", 1, 2, f"{60 + i}%"] for i in range(n)])
-    heads = [("Edge pass rush win rate rankings", "PRWR"), ("OT pass block win rate rankings", "PBWR"), ("DT run stop win rate rankings", "RSWR"), ("OT run block win rate rankings", "RBWR")]
-    teams = table([["team", "PRWR", "RSWR", "PBWR", "RBWR"]] + [[next(k for k, v in u.FULL.items() if v == t) + " " + n, "48% (18)", "29% (15)", "39% (31)", "72% (27)"] for t, n in u.NICK.items()])
-    return f"<html><title>{season} NFL win rate rankings</title>Last updated: Through Week {week} games, Dec. 22" + "".join(f"<h2>{h}</h2>{p(c, 20)}" for h, c in heads) + "<h2>NFL team win rate rankings</h2>" + teams
-
-
 def test_win_rates():
-    through, d = u.parse_win_rates(story(16), 2026)
-    assert through == "Week 16" and d["pass_block"].startswith("Player 0 LA 60;") and "NYJ 39" in d["team_pass_block"] and "NYJ 72" in d["team_run_block"]
+    def grid(name, header, body):
+        return {"moduleType": "table", "headline": name, "json": {"header": header, "body": body}}
+
+    heads = [("Edge pass rush win rate rankings", "PRWR"), ("OT pass block win rate rankings", "PBWR"), ("DT run stop win rate rankings", "RSWR"), ("OT run block win rate rankings", "RBWR")]
+    tables = [grid(h, ["Rank", "Name", "Team", "Wins", "Plays", c], [[str(i), f"<a href='x'>Player {i} Jr.</a>", "LAR", "1", "2", f"{60 + i}%"] for i in range(20)]) for h, c in heads]
+    city = {v: k for k, v in u.FULL.items()}
+    tables.append(grid("NFL team win rate rankings", ["team", "PRWR", "RSWR", "PBWR", "RBWR"], [[f"{city[t]} {n}", "48% (18)", "29% (15)", "39% (31)", "72% (27)"] for t, n in u.NICK.items()]))
+    page = {"headline": "2026 NFL pass rush, run stop, blocking win rate rankings", "story": "<em>Last updated: Through Week 16 games, Dec. 29</em>", "lastModified": "2026-12-29T18:00:00Z", "inlines": tables}
+    through, day, d = u.parse_win_rates(json.dumps({"headlines": [page]}), 2026)
+    assert (through, day) == ("Week 16", "2026-12-29") and d["pass_block"].startswith("Player 0 Jr. LA 60;")
+    assert "NYJ 39" in d["team_pass_block"] and "LA 72" in d["team_run_block"]
+    with pytest.raises(ValueError):
+        u.parse_win_rates(json.dumps({"headlines": [page]}), 2027)
 
 
 def test_broken_pages_change_nothing(tmp_path, monkeypatch):

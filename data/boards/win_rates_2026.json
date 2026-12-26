@@ -1,7 +1,7 @@
 {
  "source": "ESPN win rates (tracking data from NFL Next Gen Stats)",
  "through": "Week 15",
- "updated": "2026-12-26",
+ "updated": "2026-12-22",
  "url": "https://www.espn.com/nfl/story/_/id/49742016/2026-win-rates-team-player-rankings-pass-rush-run-stop-blocking",
  "note": "ESPN publishes only the leaders at each position, so a missing player is unrated, not bad.",
  "pass_rush": "Chop Robinson MIA 30;Abdul Carter NYG 27;Boye Mafe CIN 27;David Bailey NYJ 27;Nik Bonitto DEN 27;Nick Bosa SF 26;Aidan Hutchinson DET 25;Kingsley Enagbare NYJ 25;Will Anderson Jr. HOU 25;Trey Hendrickson BAL 24;George Karlaftis KC 24;K'Lavon Chaisson WAS 23;Dallas Turner MIN 23;Romello Height SF 23;R Mason Thomas KC 22;Josh Hines-Allen JAX 22;Danielle Hunter HOU 22;Lukas Van Ness GB 21;Travon Walker JAX 21;Maxx Crosby LV 21;Alim McNeill DET 24;Aaron Donald LA 23;Maason Smith ATL 22;Brandon Dorlus ATL 21;Jeffery Simmons CHI 20;Walter Nolen III ARI 19;Moro Ojomo PHI 19;DJ Reader NYG 19;Quinnen Williams DAL 19;Chris Jones KC 18;Arik Armstead JAX 18;Milton Williams NE 18;Adetomiwa Adebawore IND 17;Levi Drake Rodriguez MIN 17;Osa Odighizuwa SF 17;Calijah Kancey TB 17;Dexter Lawrence II CIN 16;Zach Allen DEN 16;Ruke Orhorhoro JAX 16;Sheldon Rankins HOU 16;Jalen Redmond MIN 16",
