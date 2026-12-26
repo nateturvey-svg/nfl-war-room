@@ -2,7 +2,27 @@
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const POS={QB:'Quarterback',RB:'Running back',WR:'Wide receiver',TE:'Tight end',OL:'Offensive line',IDL:'Defensive tackle',EDGE:'Edge rusher',LB:'Linebacker',CB:'Cornerback',S:'Safety'};
 const FACT={elo:'Overall strength',pass_off:'Passing offense',pass_def:'Pass defense',rush_off:'Rushing offense',rush_def:'Run defense',turnovers:'Turnovers',qb_change:'QB change',avail_off:'Offense health',avail_def:'Defense health',rest:'Rest',locked:'Seed locked up',home:'Home field'};
-const PAGES=['team','plan','free-agents','draft','cap','games','season','matchup','record','about'];
+// The menu. Each section lists its pages as [address, label]. To add a page: add it here, add <section id="p-address"> to index.html and its function to DRAW.
+const NAV=[
+  {id:'team',label:'My team',team:true,pages:[['plan','Plan'],['team','Needs'],['free-agents','Free agents'],['draft','Draft'],['cap','Cap']]},
+  {id:'league',label:'League',team:true,pages:[['league','Cap and GMs'],['order','Draft order']]},
+  {id:'pred',label:'Predictions',team:true,pages:[['games','This week'],['season','Season odds'],['matchup','Matchup']]},
+  {id:'how',label:'How good is it?',team:false,pages:[['record','Track record'],['about','How it works']]},
+  {id:'bar',team:true,pages:[]}]; // small links in the top bar, not a tab
+let PAGES;const listPages=()=>{PAGES=NAV.flatMap(g=>g.pages.map(p=>p[0]))};listPages();
+// What each page keeps in its address, so a view can be shared or bookmarked, such as #free-agents-NYJ-DT. claude.ai only passes letters, digits and hyphens.
+// Each entry is [read, write]. read gives '' for the default. write takes one word of the address and returns true if it was meant for it; with no word it goes back to the default.
+const up=p=>p==='IDL'?'DT':p,down=p=>p==='DT'?'IDL':p,isPos=p=>D.positions.includes(down(p)),plain=s=>s.replace(/[^a-z0-9]/gi,'');
+const posIn=(o,none)=>[()=>o().pos===none?'':up(o().pos),v=>{if(v&&!isPos(v))return;o().pos=v?down(v):none;return !!v}];
+const TEAM=[()=>S.team,v=>{if(!F.teams[v])return;if(v!==S.team)pickTeam(v);return true}];
+const PARAMS={
+  plan:[[()=>S.plan==='will'?'will':'',v=>{S.plan=v==='will'?v:'do';return v==='will'}]],
+  team:[posIn(()=>S,null),[()=>S.skill==='auto'?'':plain(S.skill),v=>{S.skill=v&&Object.keys(D.skills[S.pos]||{}).find(k=>plain(k)===v)||'auto';return S.skill!=='auto'}]],
+  'free-agents':[posIn(()=>S.fa,null)],
+  draft:[posIn(()=>S.dr,'All')],
+  games:[[()=>S.week===F.week?'':'week'+S.week,v=>{const w=v?+v.replace('week',''):F.week;if(!F.predictions.some(p=>p.week===w))return;S.week=w;return !!v}]],
+  season:[[()=>S.conf==='NFC'?'NFC':'',v=>{S.conf=v==='NFC'?v:'AFC';return v==='NFC'}]],
+  matchup:['home','away'].map(k=>[()=>S.mu[k],v=>{if(v&&!F.teams[v])return;if(v)S.mu[k]=v;return !!v}])};
 const S={team:'NYJ',pos:null,skill:'auto',exp:35,cap:null,week:null,conf:'AFC',plan:'do',fa:{pos:null,skill:'fit',price:80,age:40,hot:false,all:false},dr:{pos:'All',skill:'rank'},lines:{},mu:{},neutral:true,open:{}};
 let F,D;
 const save=()=>{try{localStorage.setItem('war-room',JSON.stringify({team:S.team,exp:S.exp,cap:S.cap===D.room.cap?null:S.cap}))}catch{}};
@@ -63,7 +83,7 @@ const drCard=(p,fit,t)=>`<div class="card">${PX.helmet('prospect')}<div><strong>
 function hero(){
   const t=F.teams[S.team],g=F.predictions.find(p=>p.home===S.team||p.away===S.team),P=D.order.filter(o=>o.round===1&&o.owner===S.team).map(o=>o.pick);
   const next=g&&(()=>{const h=g.home===S.team;return [pct(h?g.home_prob:1-g.home_prob),`to win ${h?'vs':'at'} ${nm(h?g.away:g.home).split(' ').pop()}`]})();
-  $('pick-helm').innerHTML=PX.helmet(S.team);PX.scene(S.team,g&&(g.home===S.team?g.away:g.home));
+  $('pick-helm').innerHTML=$('bar-helm').innerHTML=PX.helmet(S.team);$('team-pick').value=$('bar-pick').value=S.team;PX.scene(S.team,g&&(g.home===S.team?g.away:g.home));
   $('stats').innerHTML=[[rec(S.team),'record'],next,[pct(t.playoffs),'to make playoffs'],[pct(t.champion),'to win Super Bowl'],[m0(room(S.team)),'projected 2027 cap room'],[P.length?P.join(', '):'None',P.length>1?'projected first-round picks':'projected first-round pick']].filter(Boolean).map(([a,b])=>`<div><span class="num">${esc(a)}</span>${esc(b)}</div>`).join('');
 }
 function team(){
@@ -105,7 +125,8 @@ function draft(){const s=S.dr,defs=s.pos==='All'?{}:D.college_skills[s.pos];if(s
   $('dr-tools').innerHTML=posBtns(['All',...D.positions],s.pos)+(Object.keys(defs).length?`<label class="row small">Rank by <select id="dr-skill"><option value="rank">Consensus</option>${Object.entries(defs).map(([k,d])=>`<option value="${k}"${k===s.skill?' selected':''}>${esc(d.label)}</option>`).join('')}</select></label>`:'');
   const L=D.prospects.filter(p=>s.pos==='All'||p.pos===s.pos).filter(p=>s.skill==='rank'||p.skills[s.skill]!=null).sort((a,b)=>s.skill==='rank'?a.rank-b.rank:b.skills[s.skill]-a.skills[s.skill]).slice(0,60);
   $('dr-list').innerHTML=`<div class="cards">${L.map(p=>drCard(p,s.skill==='rank'?p.rank:Math.round(p.skills[s.skill]),S.team).replace('<strong>',s.pos==='All'?`<span class="tag">${p.pos==='IDL'?'DT':p.pos}</span> <strong>`:'<strong>')).join('')}</div>`;
-  const mine=D.order.filter(o=>o.owner===S.team),official=D.order.length>224;$('order').innerHTML=`<h3>All ${esc(last(S.team))} picks</h3>${mine.length?`<div class="scroll" style="margin:8px 0 22px"><table><thead><tr><th>Round<th class="n">Pick<th>From<th>Note</tr></thead><tbody>${mine.map(o=>`<tr><td>${o.round}<td class="n">${o.round>4&&!official?'about ':''}${o.pick}<td>${o.from===S.team?'Own pick':esc(nm(o.from))}<td class="dim small">${esc(o.note)}</tr>`).join('')}</tbody></table></div>`:'<p>No picks this year.</p>'}${official?'':'<p class="small dim" style="margin-bottom:22px">Rounds 5 to 7 are approximate until the league sets the official order, which adds compensatory picks.</p>'}<h3>First round</h3><div class="scroll"><table><thead><tr><th class="n">Pick<th>Team<th>Top needs<th>Best value at a need</tr></thead><tbody>${D.order.filter(o=>o.round===1).map(o=>{const N=D.positions.map(p=>[p,need(o.owner,p)]).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]),c=D.prospects.filter(p=>N.includes(p.pos)&&p.rank>=o.pick-3).slice(0,2);return `<tr class="${o.owner===S.team?'mine':''}"><td class="n">${o.pick}<td>${PX.helmet(o.owner)}${esc(nm(o.owner))}${o.owner!==o.from?` <span class="dim">(from ${esc(nm(o.from).split(' ').pop())})</span>`:''}<td>${N.map(x=>x==='IDL'?'DT':x).join(', ')}<td>${c.map(p=>`${esc(p.name)}, ${p.pos==='IDL'?'DT':p.pos}`).join('; ')}</tr>`}).join('')}</tbody></table></div>`}
+  const mine=D.order.filter(o=>o.owner===S.team),official=D.order.length>224;$('order').innerHTML=`<h3>All ${esc(last(S.team))} picks</h3>${mine.length?`<div class="scroll" style="margin:8px 0 22px"><table><thead><tr><th>Round<th class="n">Pick<th>From<th>Note</tr></thead><tbody>${mine.map(o=>`<tr><td>${o.round}<td class="n">${o.round>4&&!official?'about ':''}${o.pick}<td>${o.from===S.team?'Own pick':esc(nm(o.from))}<td class="dim small">${esc(o.note)}</tr>`).join('')}</tbody></table></div>`:'<p>No picks this year.</p>'}${official?'':'<p class="small dim" style="margin-bottom:22px">Rounds 5 to 7 are approximate until the league sets the official order, which adds compensatory picks.</p>'}<p><a href="#order">See the whole first round</a></p>`}
+function order(){$('order-out').innerHTML=`<div class="scroll"><table><thead><tr><th class="n">Pick<th>Team<th>Top needs<th>Best value at a need</tr></thead><tbody>${D.order.filter(o=>o.round===1).map(o=>{const N=D.positions.map(p=>[p,need(o.owner,p)]).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]),c=D.prospects.filter(p=>N.includes(p.pos)&&p.rank>=o.pick-3).slice(0,2);return `<tr class="${o.owner===S.team?'mine':''}"><td class="n">${o.pick}<td>${PX.helmet(o.owner)}${esc(nm(o.owner))}${o.owner!==o.from?` <span class="dim">(from ${esc(nm(o.from).split(' ').pop())})</span>`:''}<td>${N.map(x=>x==='IDL'?'DT':x).join(', ')}<td>${c.map(p=>`${esc(p.name)}, ${p.pos==='IDL'?'DT':p.pos}`).join('; ')}</tr>`}).join('')}</tbody></table></div>`}
 const checked=(st,label)=>{if(!st)return '';const bad=st.sources.filter(x=>!x.ok).length;return `<details><summary>${label} last checked ${md(st.updated)}${bad?`. ${bad} couldn’t be read, so older copies are in use`:''}</summary><div class="scroll"><table><tbody>${st.sources.map(x=>`<tr><td>${esc(x.name)}<td class="n">${x.updated?md(x.updated):''}<td class="${x.ok?'dim':'bad'} small">${esc(x.note)}</tr>`).join('')}</tbody></table></div></details>`};
 const gmOpen=g=>g.gm==='Position open',gmName=g=>gmOpen(g)?'the next GM':esc(g.gm); // a GM with 0 years hasn't run an offseason here yet
 function cap(){const T=S.team,R=D.room,t=R.teams[T],g=D.gms[T],N=Object.keys(R.teams).map(k=>[k,room(k)]).sort((a,b)=>b[1]-a[1]),top=Math.max(...N.map(x=>Math.abs(x[1])));
@@ -121,10 +142,12 @@ function cap(){const T=S.team,R=D.room,t=R.teams[T],g=D.gms[T],N=Object.keys(R.t
   <div><h3>Contracts to settle next</h3>${tab(['Player','Pos','Worth','2027 cap hit'],t.last_year.map(p=>[esc(p.name),dt(p.pos),m1(p.worth),m1(p.cap)]),'No major contracts end after 2027.')}${t.options.length?`<p class="small" style="margin-top:8px">Fifth-year option decisions due this spring: ${t.options.map(o=>`${esc(o.name)} at ${m1(o.option)}`).join(', ')}.</p>`:''}</div></div>
   ${t.void.length?`<p style="margin-top:14px">Charges left by contracts that end or void: ${t.void.map(v=>`${esc(v.name)}, ${m1(v.cap)} on the 2027 cap`).join('; ')}.</p>`:''}
   <h2 style="margin:44px 4px 14px">Deadlines</h2><ul class="tl">${R.dates.map(([a,b])=>`<li${a<today?' class="dim"':''}><b>${d(a)}</b><span>${esc(b)}</span></li>`).join('')}</ul>
-  <h2 style="margin:44px 4px 14px">Cap room by team</h2><div class="odds">${N.map(([k,v])=>`<div class="${k===T?'mine':''}">${PX.helmet(k)}<span>${esc(nm(k))}</span><span class="meter"><i style="width:${Math.abs(v)/top*100}%${v<0?';background:var(--bad)':''}"></i></span><b class="${v<0?'bad':''}">${m0(v)}</b></div>`).join('')}</div>
-  <p class="small dim" style="margin-top:10px">Red means over the cap today. Teams can create room by cutting, trading or restructuring players. Baseline from Over The Cap, ${d(R.space_date)}, adjusted as new contracts appear.</p>
-  <h2 style="margin:44px 4px 14px">What each GM tends to do</h2><div class="scroll"><table><thead><tr><th>GM<th class="n">Outside free agents<th class="n">Big extensions a year<th class="n">Player trades a year<th class="n">Pays vs estimate</tr></thead><tbody>${Object.entries(D.gms).sort((a,b)=>b[1].outside-a[1].outside).map(([k,x])=>`<tr class="${k===T?'mine':''}"><td>${PX.helmet(k)}${esc(x.gm)}${x.years?'':' <span class="small dim">(no record yet)</span>'}<td class="n">${x.outside.toFixed(0)}%<td class="n">${x.extensions.toFixed(1)}<td class="n">${x.trades.toFixed(1)}<td class="n">${x.premium>=0?'+':'−'}${Math.abs(100*(Math.exp(x.premium)-1)).toFixed(0)}%`).join('')}</tbody></table></div><p class="small dim" style="margin-top:10px">Outside free agents is yearly pay handed to players from other teams, as a share of the cap. Habits only partly repeat, so each number is pulled toward league average, more so for newer GMs.</p>`;
+  <p style="margin-top:22px"><a href="#league">Compare all 32 teams</a></p>`;
   $('cap-in').oninput=e=>{S.cap=+e.target.value;$('cap-v').textContent=m0(S.cap)};$('cap-in').onchange=()=>{save();draw();$('cap-in').focus()}}
+function league(){const T=S.team,R=D.room,N=Object.keys(R.teams).map(k=>[k,room(k)]).sort((a,b)=>b[1]-a[1]),top=Math.max(...N.map(x=>Math.abs(x[1]))),d=md;
+  $('p-league').innerHTML=`<h2>2027 cap room by team</h2><div class="odds">${N.map(([k,v])=>`<div class="${k===T?'mine':''}">${PX.helmet(k)}<span>${esc(nm(k))}</span><span class="meter"><i style="width:${Math.abs(v)/top*100}%${v<0?';background:var(--bad)':''}"></i></span><b class="${v<0?'bad':''}">${m0(v)}</b></div>`).join('')}</div>
+  <p class="small dim" style="margin-top:10px">Red means over the cap today. Teams can create room by cutting, trading or restructuring players. Baseline from Over The Cap, ${d(R.space_date)}, adjusted as new contracts appear.</p>
+  <h2 style="margin:44px 4px 14px">What each GM tends to do</h2><div class="scroll"><table><thead><tr><th>GM<th class="n">Outside free agents<th class="n">Big extensions a year<th class="n">Player trades a year<th class="n">Pays vs estimate</tr></thead><tbody>${Object.entries(D.gms).sort((a,b)=>b[1].outside-a[1].outside).map(([k,x])=>`<tr class="${k===T?'mine':''}"><td>${PX.helmet(k)}${esc(x.gm)}${x.years?'':' <span class="small dim">(no record yet)</span>'}<td class="n">${x.outside.toFixed(0)}%<td class="n">${x.extensions.toFixed(1)}<td class="n">${x.trades.toFixed(1)}<td class="n">${x.premium>=0?'+':'−'}${Math.abs(100*(Math.exp(x.premium)-1)).toFixed(0)}%`).join('')}</tbody></table></div><p class="small dim" style="margin-top:10px">Outside free agents is yearly pay handed to players from other teams, as a share of the cap. Habits only partly repeat, so each number is pulled toward league average, more so for newer GMs.</p>`;}
 const realish=(p,t)=>m1(real(p,t));
 function record(){const R=D.record,M=R.moves,P=R.prices,d=R.draft,A=M.signing_all,L=M.signing_latest,TR=M.trade_all;
   const third=(n,z)=>`<tr><td>${n}<td class="n">${z.moves.toLocaleString()}${[0,1,2].map(i=>`<td class="n">${pct(z.new.thirds[i])}`).join('')}<td class="n">${z.old.fit.toFixed(2)}<td class="n">${z.new.fit.toFixed(2)}</tr>`;
@@ -253,11 +276,28 @@ function about(){const a=F.accuracy;$('about').innerHTML=`<h2>How it works</h2>
 <p>Stars coming off an injury or a short season can land well above both prices.</p>
 <p class="small dim">Data: nflverse, ESPN, Pro Football Reference, Next Gen Stats, OverTheCap, sportsdataverse. Through week ${D.week} of ${D.season}. Built on Tejas Naik’s NFL-Predictor.</p>`;
   const m=F.factors[0].share;$('factors').innerHTML=F.factors.map(f=>`<div><span>${esc(FACT[f.factor])}</span><span class="meter"><i style="width:${f.share/m*100}%"></i></span><b>${Math.round(f.share)}%</b></div>`).join('')}
-const DRAW={team,plan,'free-agents':freeAgents,draft,cap,record,games,season,matchup,about};
-let page='team';const draw=()=>{hero();DRAW[page]()};
-function route(){const h=location.hash.slice(1);page=PAGES.includes(h)?h:'team';for(const p of PAGES)$('p-'+p).hidden=p!==page;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+page?(a.setAttribute('aria-current','page'),a.parentNode.scrollLeft=a.offsetLeft-60):a.removeAttribute('aria-current'));draw()}
+const DRAW={team,plan,'free-agents':freeAgents,draft,cap,league,order,record,games,season,matchup,about};
+let page='plan';const draw=()=>{hero();DRAW[page]()};
+const pickTeam=t=>{S.team=t;S.pos=null;S.fa.pos=null;S.skill='auto';S.mu={}};
+const section=()=>NAV.find(g=>g.pages.some(p=>p[0]===page));
+const params=()=>[...(section().team&&page!=='matchup'?[TEAM]:[]),...(PARAMS[page]||[])];
+const address=()=>'#'+[page,...params().map(([get])=>get()).filter(Boolean)].join('-');
+let routed;function sync(){if(!D||location.hash!==routed||address()===routed)return;try{history.replaceState(null,'',address());routed=location.hash}catch{}}
+function menu(){const g=section(),link=(h,l,on)=>`<a href="#${h}"${on?' aria-current="page"':''}>${l}</a>`;
+  $('extra').innerHTML=NAV.at(-1).pages.map(([h,l])=>link(h,l,h===page)).join('');$('tabs').innerHTML=NAV.slice(0,-1).map(x=>link(x.pages[0][0],x.label,x===g)).join('');$('subtabs').innerHTML=g.pages.map(([h,l])=>link(h,l,h===page)).join('');
+  document.body.dataset.section=g.id;document.body.classList.toggle('front',page==='plan');document.body.classList.toggle('no-team',!g.team);
+  const s=$('subtabs'),c=s.querySelector('[aria-current]');s.scrollLeft=c.offsetLeft-s.clientWidth/2+c.offsetWidth/2}
+function route(){const h=(routed=location.hash).slice(1),was=page;
+  page=PAGES.filter(p=>h===p||h.startsWith(p+'-')).sort((x,y)=>y.length-x.length)[0]||'plan';
+  const words=h.startsWith(page+'-')?h.slice(page.length+1).split('-').filter(Boolean):[];let left=params();
+  if(words.length)for(const [,set] of left.slice(section().team&&page!=='matchup'?1:0))set();
+  for(const w of words){const hit=left.find(([,set])=>set(w));left=left.filter(x=>x!==hit)}
+  for(const p of PAGES)$('p-'+p).hidden=p!==page;menu();draw();sync();
+  if(page!==was){const y=page==='plan'?0:$('hero').offsetTop-$('bar').offsetHeight;if(scrollY>y)scrollTo(0,Math.max(0,y))}}
 // ---- events ----
-$('team-pick').onchange=e=>{S.team=e.target.value;S.pos=null;S.fa.pos=null;S.skill='auto';S.mu={};save();draw()};
+for(const i of ['team-pick','bar-pick'])$(i).onchange=e=>{pickTeam(e.target.value);save();draw()};
+for(const k of ['click','change','input'])document.addEventListener(k,()=>setTimeout(sync));
+new IntersectionObserver(([x])=>document.body.classList.toggle('stuck',!x.isIntersecting),{rootMargin:'-70px 0px 0px'}).observe($('team-pick'));
 $('w-exp').oninput=e=>{S.exp=+e.target.value;save();team()};
 $('needs').onclick=e=>{const b=e.target.closest('[data-pos]');if(b){S.pos=b.dataset.pos;S.skill='auto';team();if(innerWidth<861)$('hunt').scrollIntoView();else $('needs').querySelector('[aria-pressed=true]').focus()}};
 $('hunt').onclick=e=>{const b=e.target.closest('[data-skill]');if(b){S.skill=b.dataset.skill;team();$('hunt').querySelector(`[data-skill="${S.skill}"]`).focus()}};
@@ -280,6 +320,14 @@ async function boot(old){
   try{[F,D]=await Promise.all(['forecast','scouting'].map(async f=>{const r=await fetch(`data/${f}.json`);if(!r.ok)throw Error(r.status);return r.json()}))}
   catch(e){$('status').textContent='The numbers didn’t load. Refresh the page to try again.';return}
   if(!F.teams[S.team])S.team='NYJ';if(!(S.cap>=D.room.cap-15&&S.cap<=D.room.cap+10))S.cap=D.room.cap;
-  $('team-pick').innerHTML=opts(Object.keys(F.teams).sort((a,b)=>nm(a)<nm(b)?-1:1),S.team,nm);$('status').remove();route()}
+  $('team-pick').innerHTML=$('bar-pick').innerHTML=opts(Object.keys(F.teams).sort((a,b)=>nm(a)<nm(b)?-1:1),S.team,nm);$('status').remove();route()}
 const hot=self.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot();
+// ---- hook for pages kept in their own files ----
+// WR.addPage('mock',{group:'team',label:'Mock draft',draw,first,params}) makes <section id="p-mock">, its menu entry and its address.
+// group: team, league, pred, proof or bar (a small link in the top bar). params: like PARAMS above. Works before or after the numbers load.
+function addPage(id,{group,label,draw:fn,first,params:p}){const g=NAV.find(x=>x.id===(group==='proof'?'how':group));
+  if(!$('p-'+id)){const s=document.createElement('section');s.id='p-'+id;s.hidden=true;document.querySelector('main .in').append(s)}
+  g.pages[first?'unshift':'push']([id,label]);listPages();DRAW[id]=fn;if(p)PARAMS[id]=p;
+  if(D)location.hash.slice(1).startsWith(id)?route():menu()}
+self.WR={S,$,esc,nm,last,pct,ord,opts,room,real,need,ranked,openings,faFit,wants,there,mv,SLOTS,POS,dt,m0,m1,save,draw,addPage,get F(){return F},get D(){return D},get page(){return page}};
 }
