@@ -8,13 +8,9 @@ import numpy as np
 import pandas as pd
 
 from .data import CACHE
-from .season import TEAMS, Standings
+from .season import TEAMS, Standings, last_week
 
 SIMS = 500
-
-
-def last_week(season):
-    return 18 if season >= 2021 else 17
 
 
 def locked_teams(games, season, week):

@@ -11,11 +11,12 @@ from pathlib import Path
 
 import numpy as np
 
-from engine import data, features, model
-from engine.season import NAMES, TEAMS, simulate
+from engine import data, features, model, outlook
+from engine.season import NAMES, TEAMS, last_week, simulate
 from engine.situations import SUPER_BOWL
 
 OUT = Path(__file__).parent / "output"
+TESTS = Path(__file__).parent / "data" / "boards" / "win_tests.json"   # written by backtests/win_model.py
 
 
 def choose_qb(team, listed, available, depth):
@@ -49,6 +50,8 @@ def run(sims=10_000, download=True, log=print):
     extra = model.train(history, model.EXTRA_COLS)  # optional version with form and fatigue
     bt = model.backtest(history, range(model.TEST_FROM, season + 1))
     factors = model.importance(history, win, bt)
+    # Margins are learned from games the model had not seen; each needs two earlier seasons to train on.
+    scores = outlook.ScoreModel().fit(history, model.backtest(history, range(2018, season + 1)))
 
     # ---- who is available ----
     ros = tables["roster"]
@@ -76,6 +79,11 @@ def run(sims=10_000, download=True, log=print):
         chance = {p: features.QUESTIONABLE if this_week and p in doubt else 1.0 for p in avail}
         return ratings.team_features(team, qb, chance), qb
 
+    def softened(m, x, ahead):
+        """Factor pushes and the win chance for a game `ahead` weeks from now."""
+        push = outlook.soften(m.explain(x), ahead)
+        return push, float(outlook.sigmoid(sum(push.values())))
+
     # ---- remaining scheduled games ----
     preds, last_qb = [], {}
     for g in todo.itertuples():
@@ -85,15 +93,19 @@ def run(sims=10_000, download=True, log=print):
         x = features.matchup(fh, fa, g.home_rest, g.away_rest, g.location == "Neutral", ratings.is_locked(g))
         x |= ratings.situations.gaps(g)
         ratings.situations.schedule(g)
-        p = float(win.prob([[x[c] for c in win.cols]])[0])
+        ahead = int(g.week) - week
+        push, p = softened(win, x, ahead)
+        extra_push, extra_p = softened(extra, x, ahead)
+        both = outlook.both({**fh, **ratings.scoring(g.home_team)}, {**fa, **ratings.scoring(g.away_team)})
         last_qb.setdefault(g.home_team, qh)
         last_qb.setdefault(g.away_team, qa)
         preds.append({"game_id": g.game_id, "week": int(g.week), "type": g.game_type, "date": g.gameday, "time": g.gametime,
                       "home": g.home_team, "away": g.away_team, "home_prob": p, "neutral": g.location == "Neutral",
-                      "home_qb": names.get(qh, "Unknown"), "away_qb": names.get(qa, "Unknown"), "push": win.explain(x),
+                      "home_qb": names.get(qh, "Unknown"), "away_qb": names.get(qa, "Unknown"), "push": push,
+                      **scores.predict(push, both, outlook.fade(ahead)),
                       "lineup": {side: {"off": f["avail_off"], "def": f["avail_def"], "qb": ratings.qb_rating(q)}
                                  for side, f, q in (("home", fh, qh), ("away", fa, qa))}, "locked": [t for t, l in zip((g.home_team, g.away_team), ratings.is_locked(g)) if l],
-                      "extra_prob": float(extra.prob([[x[c] for c in extra.cols]])[0]), "extra_push": extra.explain(x)})
+                      "extra_prob": extra_p, "extra_push": extra_push})
     for g in now[now.home_score.notna()].itertuples():
         last_qb.setdefault(g.home_team, None)
         last_qb.setdefault(g.away_team, None)
@@ -104,22 +116,24 @@ def run(sims=10_000, download=True, log=print):
     # ---- season simulation ----
     base = {t: feats(t, last_qb.get(t) or recent.get(t), False) for t in TEAMS}
 
-    def playoff_prob(home, away, neutral, home_bye):
+    ahead = {r: max(last_week(season) + 1 + i - week, 0) for i, r in enumerate(outlook.ROUNDS)}
+
+    def playoff_prob(home, away, neutral, home_bye, rnd):
         x = features.matchup(base[home][0], base[away][0], 14 if home_bye else 7, 7, neutral)
-        return float(win.prob([[x[c] for c in model.COLS]])[0])
+        return softened(win, x, ahead[rnd])[1]
 
     Game = namedtuple("Game", "season week home_team away_team home_rest away_rest location stadium stadium_id")
 
-    def playoff_prob_extra(home, away, neutral, home_bye):
+    def playoff_prob_extra(home, away, neutral, home_bye, rnd):
         place = SUPER_BOWL.get(season, "NOR00") if neutral else ratings.situations.home[(season, home)]
         g = Game(season, 19, home, away, 14 if home_bye else 7, 7, "Neutral" if neutral else "Home", "", place)
         x = features.matchup(base[home][0], base[away][0], g.home_rest, 7, neutral) | ratings.situations.gaps(g)
-        return float(extra.prob([[x[c] for c in extra.cols]])[0])
+        return softened(extra, x, ahead[rnd])[1]
 
     log(f"Playing out the rest of the season {sims:,} times")
-    table, finals = simulate(now, {p["game_id"]: p["home_prob"] for p in preds}, playoff_prob, sims)
+    table, finals = simulate(now, {p["game_id"]: p["home_prob"] for p in preds}, playoff_prob, sims, wobble=outlook.WOBBLE)
     log("Playing it out again with form and fatigue included")
-    table_x, finals_x = simulate(now, {p["game_id"]: p["extra_prob"] for p in preds}, playoff_prob_extra, sims)
+    table_x, finals_x = simulate(now, {p["game_id"]: p["extra_prob"] for p in preds}, playoff_prob_extra, sims, wobble=outlook.WOBBLE)
 
     # ---- per-team detail for the app ----
     done = now[(now.game_type == "REG") & now.home_score.notna()]
@@ -164,6 +178,13 @@ def run(sims=10_000, download=True, log=print):
                     "avail_off": ao, "avail_def": ad, "missing": sorted(missing, key=lambda m: -m["usual_snaps"]), **table[t],
                     "extra": table_x[t]}
 
+    # Everything a browser needs to replay the season the same way (see engine/outlook.py and simulate).
+    # `spread` is the wobble in team strength, not a point spread.
+    w = dict(zip(win.cols, win.coef))
+    sim = {"spread": outlook.WOBBLE, "amp": outlook.amp(), "home": w["home"], "bye": 7 * w["rest"],
+           "fade": {r: outlook.fade(k) for r, k in ahead.items()},
+           "strength": {t: float(sum(w[c] * base[t][0][c] for c in outlook.STRENGTH)) for t in TEAMS}}
+
     mine = bt[bt.season == season]
     results = [{"week": int(r.week), "home": r.home_team, "away": r.away_team, "home_prob": float(r.prob),
                 "margin": int(r.margin)} for r in mine.itertuples()]
@@ -172,10 +193,11 @@ def run(sims=10_000, download=True, log=print):
     calib = [{"said": float(g.fav.mean()), "happened": float(g.right.mean()), "games": len(g)}
              for _, g in bins.groupby("bucket") if len(g) >= 20]
     result = {"season": season, "week": week, "updated": datetime.now(timezone.utc).isoformat(timespec="minutes"),
-              "sims": sims, "training_games": int((history.margin != 0).sum()), "predictions": preds, "teams": teams,
+              "sims": sims, "sim": sim, "points_per_logodds": scores.points, "training_games": int((history.margin != 0).sum()), "predictions": preds, "teams": teams,
               "finals": [{"afc": a, "nfc": n, "prob": c / sims} for (a, n), c in finals],
               "extra_finals": [{"afc": a, "nfc": n, "prob": c / sims} for (a, n), c in finals_x],
               "factors": factors.to_dict("records"), "results": results, "calibration": calib,
+              "tests": json.loads(TESTS.read_text(encoding="utf-8")) if TESTS.exists() else None,
               "accuracy": {"all": model.score(bt), "this_season": model.score(mine) if len(mine) else None,
                            "home_always": float(bt.home_won.mean())}}
     text = json.dumps(result, indent=1)

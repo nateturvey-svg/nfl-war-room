@@ -8,7 +8,7 @@ import subprocess
 from pathlib import Path
 
 DATA = Path(__file__).parent / "site" / "data"
-BETTING = ("moneyline", "spread", "total_line", "odds")
+BETTING = ("moneyline", "spread", "total_line", "_odds")   # "odds" alone also names our own title-odds test
 
 
 def keys(x):

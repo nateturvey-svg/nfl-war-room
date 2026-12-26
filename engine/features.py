@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from . import stakes
+from .outlook import both
 from .situations import Situations
 
 # name -> (label, plain-English meaning)
@@ -32,6 +33,7 @@ PLAYING = {"ACT", "INA", "DEV"}   # on the team
 DRESSED = {"ACT", "DEV"}          # INA = on the inactive list, announced 90 minutes before kickoff (recorded since 2019)
 QUESTIONABLE = 0.69               # share of "Questionable" players who dressed, 2019-2026
 OUT = {"Out", "Doubtful"}
+AVERAGE_POINTS = 22.5             # a typical team's score; only the starting point for the scoring ratings
 
 
 class Ratings:
@@ -110,6 +112,10 @@ class Ratings:
                 "turnovers": self.rate(team, "turnovers"), "qb_change": self.qb_change(team, starter),
                 "avail_off": ao, "avail_def": ad}
 
+    def scoring(self, team):
+        """Points scored and allowed per game against average, adjusted for opponent. Used only for expected scores."""
+        return {"points_for": self.rate(team, "points_for"), "points_against": self.rate(team, "points_against")}
+
     # ---- updating ratings ----
     def start_season(self, season):
         if self.season is not None and season != self.season:
@@ -145,6 +151,12 @@ class Ratings:
         shift = self.p["elo_k"] * blowout * (won - expected)
         self.elo[h] += shift
         self.elo[a] -= shift
+
+        usual = {t: self.scoring(t) for t in (h, a)}
+        edge = 0 if g.location == "Neutral" else 1   # home teams score about a point more, and allow a point less
+        for t, o, pts in ((h, a, g.home_score - edge), (a, h, g.away_score + edge)):
+            self._add(t, "points_for", pts - AVERAGE_POINTS - usual[o]["points_against"])
+            self._add(o, "points_against", pts - AVERAGE_POINTS - usual[t]["points_for"])
 
         rows = {t: self.team_rows.get((g.season, g.week, t)) for t in (h, a)}
         if all(rows.values()):
@@ -206,8 +218,11 @@ def build_history(tables, params=None):
                 feats.append(r.team_features(t, qb, None if on is None else on - r.ruled_out.get(k, set())))
             x = matchup(*feats, g.home_rest, g.away_rest, g.location == "Neutral",
                         r.is_locked(g))
+            sums = both(*({**f, **r.scoring(t)} for f, t in zip(feats, (g.home_team, g.away_team))))
+            sums = {f"both_{k}": v for k, v in sums.items()}
             out.append({"game_id": g.game_id, "season": g.season, "week": g.week, "game_type": g.game_type,
-                        "home_team": g.home_team, "away_team": g.away_team, "margin": g.home_score - g.away_score, **x, **sit.gaps(g)})
+                        "home_team": g.home_team, "away_team": g.away_team, "margin": g.home_score - g.away_score, "total": g.home_score + g.away_score,
+                        **x, **sums, **sit.gaps(g)})
         if g.season >= 2015:
             sit.update(g, r.win_chance(g))
         r.update(g)

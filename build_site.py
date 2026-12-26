@@ -64,6 +64,13 @@ if __name__ == "__main__":
         except Exception:
             traceback.print_exc()
             failed.append(step.__name__)
+    if not a.offline and "forecast" not in failed:
+        from backtests import outside_check   # after the forecast is written, so a betting line can't touch it
+        try:
+            outside_check.run()
+        except Exception as e:                # the site works without it
+            outside_check.clear()
+            print(f"Betting favorite check skipped: {e}")
     if failed:
         raise SystemExit(f"Not updated: {' and '.join(failed)}. The last good copy stays.")
     print("Site data written to site/data")
