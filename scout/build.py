@@ -94,7 +94,6 @@ def run(season=None, log=print):
     recent = form.players(season, tables, N["positions"], N["week"])
     qbs = form.quarterbacks(season, tables, sources.load("players"), con)
     rates, line_rates, rate_info = win_rates(season, team, names)
-    now_pay = {i: v / 100 * cap for i, v in N["pay"].items()}
     next_cap = json.loads((ROOT / "data" / "boards" / f"cap_{season + 1}.json").read_text(encoding="utf-8"))["cap"]
 
     def tag_role(i):
@@ -150,14 +149,16 @@ def run(season=None, log=print):
     if missing:
         log(f"  No college stats found for: {', '.join(missing)}")
     f = ROOT / "output" / "latest.json"
-    order = draft_order(season, json.loads(f.read_text(encoding="utf-8"))) if f.exists() else []
-    room = caps.run(season, names, team, now_pay, end, N["positions"], sources.load("players"))
+    forecast = json.loads(f.read_text(encoding="utf-8"))
+    order = draft_order(season, forecast)
+    worth = {i: real[i] / 100 * next_cap for i in pl.index if i in real.index}   # one value per player everywhere on the site
+    room = caps.run(season, names, team, worth, end, N["positions"], sources.load("players"))
     log("Weighing each team's options")
     h = sources.load("cap_hits")
     hits = {r.gsis_id: (r.cap, r.bonus_left) for r in h[h.year == season + 1].itertuples()}
     ages = {i: (start - born[i]).days / 365.25 for i in pl.index if born.get(i) == born.get(i)}
-    worth = {i: real[i] / 100 * next_cap for i in pl.index if i in real.index}
-    plans = plan.run(season, pl, team, end, names, worth, ages, impact, order, hits, {t: x["space"] for t, x in room["teams"].items()}, {t: max([q["chance"] for q in x["qbs"]] or [0]) for t, x in qbs.items()})
+    likely = {t: sorted(x["qbs"], key=lambda q: -q["chance"]) for t, x in qbs.items()}
+    plans = plan.run(season, pl, team, end, names, worth, ages, impact, order, hits, {t: x["space"] for t, x in room["teams"].items()}, likely, {t: x["playoffs"] for t, x in forecast["teams"].items()}, tables, next_cap, panel)
     out = {"season": season, "week": N["week"], "updated": date.today().isoformat(), "cap": r1(cap), "pay_check": N["pay_check"], "positions": POSITIONS,
            "skills": {p: {k: {"label": a, "how": b} for k, (a, b) in s.items()} for p, s in nfl.SKILLS.items()},
            "carry": nfl.CARRY, "line_skills": {"discipline": dict(zip(("label", "how"), nfl.DISCIPLINE))}, "college_skills": {p: {k: {"label": a, "how": b} for k, (a, b) in s.items()} for p, s in college.SKILLS.items()},

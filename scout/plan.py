@@ -16,7 +16,6 @@ from . import sources
 
 YEARS = range(1, 6)
 POINTS = {"title": 1_000_000, "final": 100_000, "playoffs": 10_000}   # a Super Bowl win outweighs everything else
-PER_POINT = 25                 # $M of player value for one point a game: a full cap buys about 13 points over a replacement team
 FRESH = .95                    # a title this year is worth slightly more than one next year
 OLD = 28
 PFR = {"GNB": "GB", "KAN": "KC", "LVR": "LV", "RAI": "LV", "NOR": "NO", "NWE": "NE", "PHO": "ARI", "RAM": "LA", "SDG": "LAC", "SFO": "SF", "TAM": "TB"}
@@ -112,25 +111,83 @@ def expiring(panel, season, check=False):
 
 # ---- directions ----
 
+def _ahead(S, season, h):
+    ix = S.set_index(["team", "season"]).s
+    return pd.Series([ix.get((t, y + h), np.nan) if y + h < season else np.nan for t, y in zip(S.team, S.season)], index=S.index)
+
+
 def outlook(S, season, draft):
-    """How this year's strength, draft capital and a young quarterback carried into later seasons since 1999."""
+    """How this year's strength and draft capital carried into later seasons since 1999."""
     value = pick_value(draft)
     d = draft.assign(t=draft.team.replace(PFR | base.FRANCHISE), v=value(draft.pick)).groupby(["t", "season"]).v.sum()
     S = S.copy()
     S["draft"] = [d.get((t, y + 1), np.nan) for t, y in zip(S.team, S.season)]
-    ix = S.set_index(["team", "season"]).s
     fits = {}
     for h in YEARS:
-        k = S[S.season < season].assign(next=[ix.get((t, y + h), np.nan) if y + h < season else np.nan for t, y in zip(S[S.season < season].team, S[S.season < season].season)]).dropna(subset=["next", "draft"])
+        k = S.assign(next=_ahead(S, season, h)).dropna(subset=["next", "draft"])
         m = sm.OLS(k.next, sm.add_constant(k[["s", "draft"]])).fit()
-        fits[h] = {"keep": m.params["s"], "draft": max(0, m.params["draft"]), "sd": float(np.sqrt(m.scale)), "avg": k.draft.mean(), "n": len(k), "t": m.tvalues["draft"]}
+        fits[h] = {"const": m.params["const"], "keep": m.params["s"], "draft": max(0, m.params["draft"]), "sd": float(np.sqrt(m.scale)), "avg": k.draft.mean(), "n": len(k), "t": m.tvalues["draft"]}
     past = S[S.season < season]
     odds = {k: LogisticRegression(C=1e6).fit(past[["s"]], past[k]) for k in POINTS}
     return S, value, fits, odds
 
 
+def _residual(S, season, fits, h):
+    """How much better or worse a team did than its strength and picks said it would."""
+    f = fits[h]
+    return _ahead(S, season, h) - f["const"] - f["keep"] * S.s - f["draft"] * S.draft
+
+
+def quarterback(S, season, fits, tables, players):
+    """What a returning quarterback's last four years add beyond team strength. Returns (points a year for one standard deviation, rating by player)."""
+    q = tables["qb"].groupby(["player_id", "season"])[["epa", "plays"]].sum().reset_index()
+    def rate(y):
+        z = q[(q.season <= y) & (q.season > y - 4)].groupby("player_id")[["epa", "plays"]].sum()
+        return z.epa / (z.plays + 300)          # 300 empty plays pull short records to average
+    G = tables["games"]
+    G = G[G.game_type == "REG"]
+    r = pd.concat([G[["season", f"{s}_team", f"{s}_qb_id"]].set_axis(["season", "team", "id"], axis=1) for s in ("home", "away")]).dropna()
+    main = r.groupby(["team", "season"]).id.agg(lambda x: x.mode().iloc[0])
+    k = S[S.season.between(q.season.min() + 3, season)].copy()
+    k["id"] = [main.get((t, y)) for t, y in zip(k.team, k.season)]
+    k["r"] = np.nan
+    for y in k.season.unique():
+        k.loc[k.season == y, "r"] = k[k.season == y].id.map(rate(y))
+    mid, sd = k[k.season < season].r.mean(), k[k.season < season].r.std()
+    k["c"] = (k.r - mid) / sd * [float(main.get((t, y + 1)) == i) for t, y, i in zip(k.team, k.season, k.id)]
+    gain = {}
+    for h in YEARS:
+        z = k.assign(v=_residual(k, season, fits, h)).dropna(subset=["v", "c"])
+        m = sm.OLS(z.v, sm.add_constant(z[["c"]])).fit()
+        gain[h] = {"gain": float(max(0, m.params["c"])), "t": float(m.tvalues["c"]), "n": len(z)}
+    return gain, (rate(season) - mid) / sd
+
+
+def veterans(S, season, fits, panel, players, trades):
+    """What selling and buying a veteran did to later seasons, per 1% of the cap, and how many teams really sell."""
+    x = trades[trades.pfr_id.notna()].copy()
+    x["id"] = x.pfr_id.map(players.dropna(subset=["pfr_id"]).drop_duplicates("pfr_id").set_index("pfr_id").gsis_id)
+    p = panel.drop_duplicates(["id", "season"]).assign(season=lambda d: d.season + 1)[["id", "season", "pay", "age", "pos"]]
+    x = x.merge(p, on=["id", "season"])
+    x = x[(x.pay >= 3) & (x.age >= 27) & (x.pos != "QB")]
+    side = lambda c: x.assign(t=x[c].replace(PFR | base.FRANCHISE)).groupby(["t", "season"]).pay.agg(["sum", "size"])
+    gave, got = side("gave"), side("received")
+    k = S[(S.season >= x.season.min() - 1) & (S.season < season)].copy()
+    k["sold"], k["bought"] = ([v["sum"].get((t, y + 1), 0) for t, y in zip(k.team, k.season)] for v in (gave, got))
+    out = {}
+    for h in YEARS:
+        z = k.assign(v=_residual(k, season, fits, h)).dropna(subset=["v"])
+        m = sm.OLS(z.v, sm.add_constant(z[["sold", "bought"]])).fit()
+        out[h] = {"sold": float(m.params["sold"]), "sold_t": float(m.tvalues["sold"]), "bought": float(m.params["bought"]), "bought_t": float(m.tvalues["bought"]), "n": len(z)}
+    return out, {"sellers": len(gave), "sold_three": int((gave["size"] >= 3).sum())}
+
+
 _Z, _W = np.polynomial.hermite_e.hermegauss(21)
-BASE = {"point": PER_POINT, "waste": .5, "back": 1.0, "draft": 1.0}
+BASE = {"loss": .75, "gain": .2, "back": 1.0, "draft": 1.0, "qb": 1.0}
+# Points a year lost for each 1% of the cap in veterans sold, from what followed 88 selling teams since 2019, smoothed over the years.
+# "loss" trims it, because some of those teams were already on the way down when they sold.
+LOSS = (.21, .14, .11, .06, 0)
+BACK = ((9.5, 45), (8, 17), (5, 13), (0, 6))   # share of the cap a veteran 27 or older is worth -> median pick value teams really got since 2019
 
 
 def chance(model, mean, sd):
@@ -139,46 +196,55 @@ def chance(model, mean, sd):
     return float((_W / (1 + np.exp(-x))).sum() / _W.sum())
 
 
-def path(s, capital, fits, odds, shift=(0,) * 5, picks=(0,) * 5, draft=1.0):
-    """Odds over five years. shift: points added each year. picks: extra draft value landing before each year."""
+def path(s, capital, qb, fits, odds, shift=(0,) * 5, picks=(0,) * 5, a=BASE):
+    """Odds over five years. qb: points a year from a returning quarterback. shift: points added each year. picks: extra draft value landing before each year."""
     out = []
     for h in YEARS:
         f = fits[h]
-        m = f["keep"] * s + f["draft"] * (capital - f["avg"]) + shift[h - 1] + draft * sum(fits[h - j]["draft"] * picks[j] for j in range(h))
+        m = f["keep"] * s + f["draft"] * (capital - f["avg"]) + a["qb"] * qb[h - 1] + shift[h - 1] + a["draft"] * sum(fits[h - j]["draft"] * picks[j] for j in range(h))
         out.append({k: chance(odds[k], m, f["sd"]) for k in POINTS})
     return out
 
 
-def directions(s, capital, sell, room, fits, odds, a=BASE):
-    """Four ways to go. Sold veterans cost points now and bring picks. Going all in does the reverse, with cap room as its limit."""
-    fade = (1, .6, .3, 0, 0)                 # a veteran's help fades within three years
-    def drop(xs):                            # talent lost, less what the freed cap money buys back
-        return sum(x["worth"] - (1 - a["waste"]) * min(max(x["saves"], 0), x["worth"]) for x in xs) / a["point"]
-    # Free agent spending has shown no link to later results (2012-2025), so bought talent counts for only part of its price.
-    buy = min(55, max(20, 20 + .6 * room))   # $M of talent a team can take on; past a small amount it needs real room
-    late = -.5 if room < 20 else 0           # pushing cap charges back to pay for it hurts later
-    lost = drop(sell)
-    back = lambda xs: a["back"] * sum(v["back"] for v in xs)
+def directions(s, capital, qb, sell, room, fits, odds, a=BASE):
+    """Four ways to go. Selling veterans costs points and brings picks. Going all in does the reverse, with cap room as its limit."""
+    lost = lambda xs: [a["loss"] * v * sum(x["pct"] for x in xs) for v in LOSS]
+    back = lambda xs: a["back"] * sum(x["back"] for x in xs)
+    buy = min(16, max(6, 6 + .18 * room))     # % of the cap in veterans a team can take on
+    late = -.5 if room < 20 else 0            # pushing cap charges back to pay for it hurts later
     ways = {
-        "allin": (tuple(x * (1 - a["waste"]) * buy / a["point"] + y for x, y in zip(fade, (0, 0, late, late, 0))), (-a["back"] * buy * .7, 0, 0, 0, 0)),
-        "build": ((0,) * 5, (0,) * 5),
-        "retool": (tuple(-x * drop(sell[:2]) for x in fade), (back(sell[:2]), 0, 0, 0, 0)),
+        # Teams that traded for veterans got almost nothing measurable back, so bought talent counts for far less than sold talent.
+        "allin": ([a["gain"] * v * buy + y for v, y in zip(LOSS, (0, 0, late, late, 0))], (-a["back"] * 2 * buy, 0, 0, 0, 0)),
+        "build": ([0] * 5, [0] * 5),
+        "retool": ([-x for x in lost(sell[:1])], (back(sell[:1]), 0, 0, 0, 0)),
         # a worse record also moves next year's pick up, about two points of draft value for each point lost
-        "tear": (tuple(-x * lost for x in fade), (back(sell), 2 * lost, 0, 0, 0)),
+        "tear": ([-x for x in lost(sell)], (back(sell), 2 * lost(sell)[0], 0, 0, 0)),
     }
-    return {k: path(s, capital, fits, odds, shift, picks, a["draft"]) for k, (shift, picks) in ways.items()}
+    return {k: path(s, capital, qb, fits, odds, shift, picks, a) for k, (shift, picks) in ways.items()}
 
 
 def score(years):
     return sum(FRESH ** h * (POINTS["title"] * y["title"] + POINTS["final"] * max(0, y["final"] - y["title"]) + POINTS["playoffs"] * y["playoffs"]) for h, y in enumerate(years))
 
 
-def run(season, players, team, end, names, pay_next, ages, impact, order, hits, room, qb):
+def odds_of(years):
+    return 1 - float(np.prod([1 - y["title"] for y in years]))
+
+
+def ruled_out(playoffs, sell):
+    """The few things no formula should be allowed to say. A team headed to the playoffs doesn't tear down."""
+    return [k for k, no in (("tear", playoffs >= .5 or len(sell) < 2), ("retool", not sell)) if no]
+
+
+def run(season, players, team, end, names, pay_next, ages, impact, order, hits, room, qbs, playoffs, tables, next_cap, panel):
+    """qbs: team -> [{id, name, chance}], likeliest starter first. playoffs: team -> chance of making them this year."""
     g = games()
     S, value, fits, odds = outlook(seasons(g), season, sources.load("draft"))
+    info = sources.load("players")
+    gain, rating = quarterback(S, season, fits, tables, info)
     now = S[S.season == season].set_index("team")
     heat = coaches(S, season)
-    out = {}
+    out, inputs = {}, {}
     for t in now.index:
         mine = [o for o in order if o["owner"] == t]
         sell = []
@@ -188,24 +254,30 @@ def run(season, players, team, end, names, pay_next, ages, impact, order, hits, 
                 cap = hits.get(i, (0, 0))
                 if cap[0] - cap[1] < -8:   # too much bonus money left behind to move him
                     continue
-                back = 22 if worth >= 24 else 13 if worth >= 16 else 7   # typical pick value teams got for veterans 28 and over since 2019
-                sell.append({"id": i, "name": names.get(i, i), "pos": p.pos, "age": round(ages[i], 1), "worth": round(worth, 1), "back": back, "end": int(end[i]), "saves": round(cap[0] - cap[1], 1)})
-        sell = sorted(sell, key=lambda x: -x["worth"])[:5]
+                pct = worth / next_cap * 100
+                sell.append({"id": i, "name": names.get(i, i), "pos": p.pos, "age": round(ages[i], 1), "worth": round(worth, 1), "pct": round(pct, 1), "back": next(b for least, b in BACK if pct >= least), "end": int(end[i]), "saves": round(cap[0] - cap[1], 1)})
+        # Best return for what is lost first. Even teams that sell move one or two such players; three is the most in all but a couple of cases.
+        sell = sorted(sell, key=lambda x: (-x["back"] / x["pct"], -x["age"]))[:3]
         capital = float(sum(value(o["pick"]) for o in mine))
-        d = directions(float(now.s[t]), capital, sell, room[t], fits, odds)
-        z = S[(S.team == t) & (S.season <= season)].sort_values("season")
-        won = z[z.pwin == 1].season.max()
-        ring = z[z.title == 1].season.max()
-        # Judgment calls the averages can't make: don't blow up a winner, or a team with its quarterback, or a roster with little to sell.
-        strong, settled = now.s[t], qb.get(t, 0) >= .6
-        allowed = [k for k in d if not (k == "tear" and (strong > 1 or settled and strong > -5 or len(sell) < 3) or k == "retool" and not sell or k == "allin" and (strong < 0 or not settled))]
+        q = (qbs.get(t) or [{"id": None, "name": None, "chance": 0.0}])[0]
+        star = float(np.nan_to_num(rating.get(q["id"], 0)))
+        lift = [gain[h]["gain"] * star * q["chance"] for h in YEARS]
+        no = ruled_out(playoffs.get(t, 0), sell)
+        inputs[t] = (float(now.s[t]), capital, lift, sell, room[t])
         rng = np.random.default_rng(1)
+        d = directions(*inputs[t], fits, odds)
+        allowed = [k for k in d if k not in no]
         wins = dict.fromkeys(d, 0)
         for _ in range(300):                 # the sizes above are rough, so vary them and see which way keeps winning
-            a = {"point": rng.uniform(20, 33), "waste": rng.uniform(.2, .8), "back": rng.uniform(.6, 1.5), "draft": max(0, rng.normal(1, .35))}
-            r = directions(float(now.s[t]), capital, sell, room[t], fits, odds, a)
+            a = {"loss": max(0, rng.normal(.75, .3)), "gain": rng.uniform(0, .4), "back": rng.uniform(.6, 1.5), "draft": max(0, rng.normal(1, .35)), "qb": max(0, rng.normal(1, .35))}
+            r = directions(*inputs[t], fits, odds, a)
             wins[max(allowed, key=lambda k: score(r[k]))] += 1 / 300
-        out[t] = {"best": max(wins, key=wins.get), "sure": {k: round(v, 2) for k, v in wins.items()}, "settled": bool(settled), "ruled_out": [k for k in d if k not in allowed], "strength": round(float(now.s[t]), 1), "place": int(now.s.rank(ascending=False)[t]), "capital": round(capital), "sell": sell, "ways": d,
+        z = S[(S.team == t) & (S.season <= season)].sort_values("season")
+        won, ring = z[z.pwin == 1].season.max(), z[z.title == 1].season.max()
+        f1 = fits[1]
+        out[t] = {"sure": {k: round(v, 2) for k, v in wins.items()}, "ruled_out": no, "strength": round(float(now.s[t]), 1), "place": int(now.s.rank(ascending=False)[t]), "playoffs": round(float(playoffs.get(t, 0)), 2),
+                  "next": round(f1["keep"] * float(now.s[t]) + f1["draft"] * (capital - f1["avg"]) + lift[0], 1), "qb": {"name": q["name"], "chance": round(q["chance"], 2), "rating": round(star, 1)}, "settled": bool(q["chance"] >= .6),
+                  "capital": round(capital), "sell": sell, "ways": d,
                   "coach": {"name": heat.coach[t], "years": int(heat.years[t]), "win": round(float(heat.win[t]), 3), "p": round(float(heat.p[t]), 2)},
                   "history": {"playoff_win": None if won != won else int(won), "title": None if ring != ring else int(ring), "coaches": int(z[z.season > season - 10].coach.nunique())}}
     # Exactly one team wins each year, so scale every team's odds until the staying-the-course league adds up.
@@ -214,5 +286,20 @@ def run(season, players, team, end, names, pay_next, ages, impact, order, hits, 
     for x in out.values():
         for k, years in x["ways"].items():
             p = [{o: min(.97, y[o] * f[o]) for o in POINTS} for y, f in zip(years, scale)]
-            x["ways"][k] = {"points": round(score(p)), "title": round(1 - float(np.prod([1 - y["title"] for y in p])), 4), "playoffs": round(float(np.mean([y["playoffs"] for y in p])), 3), "by_year": [round(y["title"], 4) for y in p]}
-    return {"teams": out, "fits": {h: {k: round(float(v), 4) for k, v in f.items()} for h, f in fits.items()}}
+            x["ways"][k] = {"points": round(score(p)), "title": round(odds_of(p), 4), "playoffs": round(float(np.mean([y["playoffs"] for y in p])), 3), "by_year": [round(y["title"], 4) for y in p]}
+        x.update(choose(x))
+    sold, count = veterans(S, season, fits, panel, info, sources.load("trades"))
+    return {"teams": out, "fits": {h: {k: round(float(v), 4) for k, v in f.items()} for h, f in fits.items()}, "quarterback": gain, "veterans": sold, "sellers": count}
+
+
+CLOSE = .005   # half a point of five-year title odds
+
+
+def choose(x):
+    """The direction, and whether it is a real choice. On a tie, a team keeps its players: selling needs a reason."""
+    order = sorted((k for k in x["ways"] if k not in x["ruled_out"]), key=lambda k: -x["ways"][k]["points"])
+    top, second = order[0], order[1] if len(order) > 1 else None
+    close = second is not None and (x["ways"][top]["title"] - x["ways"][second]["title"] < CLOSE or x["sure"][top] < .6)
+    if close and "build" in (top, second):
+        top, second = "build", second if top == "build" else top
+    return {"best": top, "close": bool(close), "other": second}

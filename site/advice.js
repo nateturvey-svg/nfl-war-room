@@ -1,0 +1,156 @@
+// The advice: who fits, who is realistic, where each free agent lands and what each team should do.
+// Nothing here touches the page, so test_advice.mjs can run it on the real data. app.js calls Advice.use(F,D,S) once the numbers load.
+globalThis.Advice=(()=>{
+let F,D,S,cache={};
+const use=(f,d,s)=>{F=f;D=d;S=s;cache={}};
+const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+const POS={QB:'Quarterback',RB:'Running back',WR:'Wide receiver',TE:'Tight end',OL:'Offensive line',IDL:'Defensive tackle',EDGE:'Edge rusher',LB:'Linebacker',CB:'Cornerback',S:'Safety'};
+const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'),pct=(p,d=0)=>p>0&&p<.005?'<1%':p<1&&p>.995?'>99%':(100*p).toFixed(d)+'%',cl=(x,a,b)=>Math.min(b,Math.max(a,x));
+const nm=t=>F.teams[t].name,rec=t=>{const r=F.teams[t].record;return r[2]?r.join('-'):r[0]+'-'+r[1]},day=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+const last=t=>nm(t).split(' ').pop(),m1=x=>(x<0?'−$':'$')+Math.abs(x).toFixed(1)+'M',m0=x=>(x<0?'−$':'$')+Math.abs(Math.round(x))+'M',dt=p=>p==='IDL'?'DT':p;
+const room=t=>D.room.teams[t].space+S.cap-D.room.cap;
+const real=(p,t)=>p.real*Math.exp(D.gms[t].premium)*S.cap/D.room.cap; // what this team's GM would likely pay under the chosen cap
+const usable=t=>Math.max(room(t),Math.min(room(t)+60,20)); // teams over the cap usually free up money by reworking contracts
+const tight=(p,t)=>cl(1-Math.max(0,usable(t))/Math.max(1,.5*real(p,t)),0,1); // a first-year cap hit is roughly half the yearly price
+const taggable=p=>p.type==='Unrestricted'&&p.real>=.85*D.room.tags[p.pos];
+const need=(t,p)=>{const u=D.teams[t][p],bad=100/(1+Math.exp(1.7*u.z));if(p==='QB'){const gone=100*(1-D.qbs[t].chance);return (1-S.exp/100)*(.4*bad+.6*gone)+S.exp/100*gone}return (1-S.exp/100)*bad+S.exp*Math.min(1,u.expiring)};
+function wants(t,p,skill){ // how much each skill matters for this team
+  const u=D.teams[t][p].skills,k=Object.keys(u);
+  if(skill!=='auto'&&k.includes(skill))return Object.fromEntries(k.map(x=>[x,x===skill?.85:.15/(k.length-1)]));
+  const w=k.map(x=>Math.max(.15,.6-u[x].z)),s=w.reduce((a,b)=>a+b,0);return Object.fromEntries(k.map((x,i)=>[x,w[i]/s]));
+}
+function skillFit(sk,w){let a=0,b=0;for(const k in w)if(sk[k]!=null){a+=w[k]*sk[k];b+=w[k]}return b>=.3?a/b*b+40*(1-b):null}
+const steady=(w,p)=>Object.fromEntries(Object.entries(w).map(([k,v])=>[k,v*(D.carry[p]?.[k]??.3)])); // trust a skill as much as it has carried over from year to year
+const drFit=(p,w,hunting)=>{const k=hunting?.4:.15;const b=cl(100-(p.rank-1)*.5,5,100),s=skillFit(p.skills,w);return Math.round(s==null?b:k*s+(1-k)*b)};
+const picks=t=>D.order.filter(o=>o.owner===t).map(o=>o.pick).sort((a,b)=>a-b);
+const SLOTS={QB:1,RB:1,WR:3,TE:1,OL:5,IDL:2,EDGE:2,LB:2,CB:3,S:2};
+const starterQB=t=>D.qbs[t].qbs.reduce((a,b)=>b.chance>a.chance?b:a,{chance:0});
+const openings=(t,p)=>p==='QB'?(starterQB(t).chance>=.6?0:1):Math.max(0,SLOTS[p]-D.teams[t][p].players.filter(x=>(x.end||0)>D.season&&(x.impact??0)>=60).length);
+const ranked=t=>D.positions.map(p=>[p,need(t,p)]).sort((a,b)=>b[1]-a[1]).filter(([p])=>p!=='QB'||openings(t,p)).map(x=>x[0]);
+const top4=t=>ranked(t).slice(0,4);
+const phi=x=>{const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2)*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-d:d};
+const there=(p,k)=>1-phi((Math.log(k-.5)-Math.log(p.rank*1.1))/.5);
+const mv=k=>Math.exp(-.0658*Math.pow(k-1,.8146)); // what teams have paid for picks in 422 trades since 2006
+function draftPlan(t){const P=D.order.filter(o=>o.owner===t&&o.round<=3).sort((a,b)=>a.pick-b.pick),used=new Set(),spots={},out=[];
+  for(const o of P){const c=D.prospects.filter(x=>!used.has(x.name)&&(x.pos!=='QB'||openings(t,'QB'))&&!(x.pos==='QB'&&spots.QB)).map(x=>[x,there(x,o.pick),100-(x.rank-1)*.5+.3*need(t,x.pos)-(spots[x.pos]?18:0)-(openings(t,x.pos)?0:12)+(x.pos==='QB'&&starterQB(t).chance<.45?10:0)]);
+    const L=c.filter(x=>x[1]>=.5).sort((a,b)=>b[2]-a[2]);if(!L.length)continue;const [x]=L[0];used.add(x.name);spots[x.pos]=1;out.push({o,x,p:L[0][1],alt:L.slice(1,3)})}
+  return out}
+function moveUp(t){const P=D.order.filter(o=>o.owner===t).sort((a,b)=>a.pick-b.pick),f=P[0];if(!f||openings(t,'QB')===0||starterQB(t).chance>=.45)return null;
+  const q=D.prospects.filter(x=>x.pos==='QB'&&x.rank<=12&&there(x,f.pick)<.5).sort((a,b)=>a.rank-b.rank)[0];if(!q||f.pick>14)return null;let k=f.pick;while(k>1&&there(q,k)<.6)k--;const gap=mv(k)-mv(f.pick),pay=P.slice(1).filter(o=>mv(o.pick)>=gap*.75&&mv(o.pick)<=gap*1.6).sort((a,b)=>Math.abs(mv(a.pick)-gap)-Math.abs(mv(b.pick)-gap))[0];
+  return k<f.pick?{q,k,from:f.pick,p:there(q,f.pick),pay}:null}
+const MOVE={CB:-1.61,EDGE:-1.35,IDL:-1.5,LB:-2.25,OL:-1.12,RB:-2.6,S:-1.98,TE:-2.65,WR:-1.46}; // learned from 2,560 team and position offseasons, 2019-2026
+const likely=(t,p)=>{const u=D.teams[t][p];if(p==='QB')return 1-starterQB(t).chance;return 1/(1+Math.exp(-(MOVE[p]+2.18*(.65/(1+Math.exp(1.7*u.z))+.35*Math.min(1,u.expiring)))))};
+function pickOdds(t,k){const L=D.prospects.filter(x=>x.pos!=='QB'||openings(t,'QB')).map(x=>{const z=(Math.log(k)-Math.log(x.rank*1.1))/.5;return [x,Math.exp(-z*z/2)/x.rank*Math.exp(.86*need(t,x.pos)/100)]}),n=L.reduce((a,b)=>a+b[1],0);return L.sort((a,b)=>b[1]-a[1]).slice(0,3).map(([x,v])=>[x,v/n])}
+// ---- how good a player is ----
+const USUAL={QB:.84,RB:.42,WR:.61,TE:.5,IDL:.49,EDGE:.54,LB:.68,CB:.66,S:.79,OL:.9}; // snap share of a typical starter, 2019-2025
+// Few snaps say little, so pull those skill numbers toward average. This ranked 7,981 player seasons slightly better, most of all part-time players.
+const trust=p=>{const r=Math.min(1,(p.share||0)/USUAL[p.pos]);return r/(r+.8)*1.8};
+const thin=p=>(p.share||0)<.4*USUAL[p.pos];
+const HURT=8;
+function faFit(p,w,t,hunting){const c=steady(w,p.pos),n=sum(c)||1,z=trust(p),sk=Object.fromEntries(Object.entries(p.skills).map(([k,v])=>[k,v==null?v:45+(v-45)*z])),s=p.pos==='OL'?sk.discipline??null:skillFit(sk,Object.fromEntries(Object.entries(c).map(([k,v])=>[k,v/n]))),k=p.pos==='OL'?.1:hunting?.5:.35,v=p.impact??p.pay_pct??0;
+  return Math.round(cl((s==null?v:(1-k)*v+k*s)-(p.ir?HURT:0)-(t===p.team?0:20*tight(p,t)),1,99))}
+const scoreName=p=>p==='OL'?'Player quality':'Fit'; // public stats can't tell one line's needs from another's
+const quality=p=>faFit(p,Object.fromEntries(Object.keys(D.teams[p.team||'NYJ'][p.pos].skills).map(k=>[k,1])),p.team);
+const poorPasser=p=>p.pos==='QB'&&(p.skills.passing??50)<20&&!thin(p);
+// ---- who is really in play ----
+function verdict(p,t){ // [2 realistic, 1 possible, 0 no; why]
+  if(p.team===t)return [2,'Your own free agent'];
+  if(p.pos==='QB'&&!openings(t,'QB'))return [0,`${starterQB(t).name} has the job`];
+  if(!openings(t,p.pos))return [0,`no starting spot open at ${POS[p.pos].toLowerCase()}`];
+  if(tight(p,t)>.5)return [0,'too expensive for the cap room'];
+  const q=quality(p);if(poorPasser(p))return [0,'one of the least productive passers in the league this year'];if(q<40)return [0,'hasn’t played well enough to start'];
+  const go=1-(p.stay??.4),why=[];if(q<60||(p.impact??0)<45)why.push('more of a stopgap than an answer');if(p.ir)why.push('on injured reserve');if(thin(p))why.push('barely played this year');if(p.type==='Restricted')why.push(`the ${last(p.team)} can match any offer`);if(taggable(p))why.push('may be tagged first');if(go<.5)why.push(`${pct(1-go)} chance he stays with the ${last(p.team)}`);if(tight(p,t)>0)why.push('tight under the cap');if(!ranked(t).slice(0,6).includes(p.pos))why.push('not a top need');
+  return why.length?[1,why.join(', ')]:[2,`${pct(go)} chance he leaves the ${last(p.team)}, and the ${last(t)} have a spot and the money`]}
+// ---- the direction ----
+const SHORT={allin:'going all in',build:'keeping the core and the picks',retool:'selling a veteran for picks',tear:'tearing it down'};
+function stance(k,P){const q=P.qb,star=q.chance>=.6&&q.rating>=.5,set=q.chance>=.6;
+  if(k==='allin')return ['Go all in','Trade for help now. This is the group’s best shot, and waiting won’t improve it.'];
+  if(k==='tear')return ['Tear it down','Trade the older stars, take the picks and aim for two years from now.'];
+  if(k==='retool')return star||P.next>=0?['Sell one veteran and stay in the race','Move a veteran while he still brings a pick, and put the money into younger players.']:['Sell a veteran for picks','Move one who won’t be here for the next good team, and build with the picks.'];
+  if(P.next>=2)return ['Contend and keep your picks','The team can win now. Hold the core, fill holes at fair prices and don’t trade the future away.'];
+  if(star)return [`Reload around ${q.name}`,'The hardest piece is in place. Keep every pick and spend them on the players around him.'];
+  if(!set&&P.playoffs>=.5)return ['Stay in the race and find a quarterback','The season is worth chasing, but there’s no quarterback for next year. Keep the picks that can fix that.'];
+  if(!set)return ['Find a quarterback and keep every pick','Nothing else moves the title odds as much. Don’t chase stars until he’s here.'];
+  return P.next>=0?['Stay in the race and keep your picks','Good enough to be in it, not good enough to buy a title. Let the draft close the gap.']:[`Build around ${q.name}`,'Give him real help and a fair look. Keep every pick, sign young players and don’t chase stars.']}
+function way(t){const P=D.plans.teams[t],[lean,why]=stance(P.best,P),gap=P.other?100*Math.abs(P.ways[P.best].title-P.ways[P.other].title):null;
+  return P.close?{key:P.best,close:true,other:SHORT[P.other],lean,name:'Too close to call',why:`${SHORT[P.best][0].toUpperCase()+SHORT[P.best].slice(1)} and ${SHORT[P.other]} come out ${gap<.05?'even':`${gap.toFixed(1)} points of title odds apart`}. We lean toward the first, because trading players or picks needs a clear reason.`}:{key:P.best,close:false,other:P.other&&SHORT[P.other],lean,name:lean,why}}
+const contending=t=>D.plans.teams[t].next>=2||D.plans.teams[t].playoffs>=.5&&D.plans.teams[t].next>=0;
+const style=t=>({allin:{age:32,spend:.9,n:4},retool:{age:28,spend:.5,n:3},tear:{age:26,spend:.25,n:2}})[way(t).key]||(contending(t)?{age:33,spend:.6,n:usable(t)>50?4:3}:{age:29,spend:.5,n:usable(t)>50?5:3});
+const bridge=(p,t)=>faFit(p,wants(t,'QB','auto'),t)-.6*real(p,t)-(contending(t)?0:3*Math.max(0,(p.age||27)-33)); // same rule for a team's own quarterback and everyone else's
+// ---- one market for all 32 teams ----
+// First each team decides on its own free agents. Then every team bids for the players it wants most, a player takes his best offer,
+// and a team that loses out moves to its next choice. So each player lands once. opts: skip (teams that don't bid), taken (ids off the market), cut (extra players).
+function market(opts={}){const key=JSON.stringify([S.cap,S.exp,opts]);if(cache.key!==key)cache={key,out:run(opts)};return cache.out}
+function run({skip=[],taken=[],cut=[]}){
+  const gone=new Set(taken),pool=[...D.free_agents,...cut].filter(p=>!gone.has(p.id)),bids=Object.keys(D.teams).filter(t=>!skip.includes(t)),land={},T={},cost=(p,t)=>.5*real(p,t);
+  const set=(p,team,others=[])=>land[p.id]={team,stays:team===p.team,price:team?real(p,team):null,others};
+  for(const t of bids){const s=style(t);let left=usable(t)*.75,tagged=false;const own=[];
+    for(const p of pool.filter(p=>p.team===t).sort((a,b)=>b.real-a.real)){const c=real(p,t),age=Math.floor(p.age||27),v=quality(p),limit=s.age+(s.age<30?1:0),say=(call,why)=>{own.push({p,call,why});if(call!=='Let him go'){left-=call.startsWith('Tag')?D.room.tags[p.pos]:.5*c;set(p,t)}};
+      if(p.pos==='QB')continue; // settled in the bidding below, by the same rules as any other quarterback
+      if(p.type==='Restricted'&&v>=50)say('Keep on a tender','a one-year tender is cheap and lets them match any offer');
+      else if(v<60)say('Let him go',p.ir?'too much to pay for a player coming off an injury':'replaceable at the price');
+      else if(age>limit)say('Let him go',`age ${age} doesn’t fit the plan`);
+      else if(!tagged&&taggable(p)&&v>=70&&left>D.room.tags[p.pos]){tagged=true;say('Tag or extend',`the tag costs ${m1(D.room.tags[p.pos])} and buys time for a long deal`)}
+      else if(taggable(p)&&v<70)say('Let him go',`${m0(c)} a year is star money, and he hasn’t played like one`);
+      else if(.5*c<=left)say('Re-sign',`${m0(c)} a year is fair for age ${age}`);
+      else say('Let him go','the money runs out before his turn')}
+    T[t]={own,sign:[],money:Math.max(0,(left+usable(t)*.25)*s.spend),s}}
+  // what each team would like, best first
+  const open=pool.filter(p=>!land[p.id]),wish={};
+  for(const t of bids){const s=T[t].s,tops=ranked(t).slice(0,usable(t)>50?8:6),L=[];
+    const wantsQB=openings(t,'QB')&&starterQB(t).chance<.45;
+    for(const p of open){if(!verdict(p,t)[0]||p.ir||thin(p))continue;
+      if(p.pos==='QB'){if(wantsQB&&real(p,t)<=30&&quality(p)>=45)L.push([p,200+bridge(p,t)]);continue}
+      if(p.team===t||p.type!=='Unrestricted'||(p.age||27)>=s.age+1||!tops.includes(p.pos)||quality(p)<50)continue;
+      L.push([p,faFit(p,wants(t,p.pos,'auto'),t)*(.45+.55*need(t,p.pos)/100)])}
+    wish[t]=L.sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+  const offer=(p,t)=>real(p,t)*(1+.3*need(t,p.pos)/100)*(1+.015*cl(D.plans.teams[t].next,-5,6))*(p.team===t?1.1:1); // money first, then a job that's open and a team that wins
+  const no=Object.fromEntries(bids.map(t=>[t,new Set()])),held={},tried={};let moved=true;
+  while(moved){moved=false;
+    for(const t of bids){const mine=open.filter(p=>held[p.id]===t);let money=T[t].money-mine.reduce((a,p)=>a+cost(p,t),0);
+      for(const p of wish[t]){if(no[t].has(p.id)||mine.includes(p)||mine.length>=T[t].s.n||mine.some(x=>x.pos===p.pos)||cost(p,t)>money&&p.pos!=='QB')continue;
+        (tried[p.id]??=[]).push(t);const was=held[p.id];
+        if(was&&offer(p,was)>=offer(p,t)){no[t].add(p.id);continue}
+        if(was)no[was].add(p.id);held[p.id]=t;mine.push(p);money-=cost(p,t);moved=true}}}
+  const suitors=(p,win)=>[...new Set([...(tried[p.id]||[]).sort((a,b)=>offer(p,b)-offer(p,a)),...bids.filter(t=>wish[t].slice(0,12).includes(p)).sort((a,b)=>offer(p,b)-offer(p,a))])].filter(t=>t!==win&&t!==p.team).slice(0,3);
+  for(const p of open){const t=held[p.id];if(t){set(p,t,suitors(p,t));if(t!==p.team)T[t].sign.push(p)}
+    else if(bids.includes(p.team)&&p.pos!=='QB'&&openings(p.team,p.pos)&&quality(p)>=50&&(p.age||27)<33)set(p,p.team,suitors(p,p.team)); // nobody bid enough, so he goes back
+    else set(p,null,suitors(p,null))}
+  for(const t of bids){T[t].sign=wish[t].filter(p=>T[t].sign.includes(p));
+    for(const p of pool.filter(p=>p.team===t&&p.pos==='QB').sort((a,b)=>b.real-a.real)){const age=Math.floor(p.age||27),l=land[p.id];
+      T[t].own.push({p,call:l.stays?'Re-sign':'Let him go',why:l.stays?`the best bridge they can get, at about ${m0(l.price)} a year`:!openings(t,'QB')?`${starterQB(t).name} has the job`:poorPasser(p)?'one of the least productive passers in the league':T[t].sign.some(x=>x.pos==='QB')?`${T[t].sign.find(x=>x.pos==='QB').name} is the better buy`:l.team?`the ${last(l.team)} can offer more`:p.ir||thin(p)?'too little to go on this year':'not good enough to start'})}
+    T[t].own.sort((a,b)=>b.p.real-a.p.real)}
+  return {land,teams:Object.fromEntries(bids.map(t=>[t,{sign:T[t].sign,own:T[t].own}]))}}
+const landing=p=>market().land[p.id]||null,signings=t=>market().teams[t].sign,ownCall=p=>market().teams[p.team]?.own.find(x=>x.p.id===p.id)||null;
+const ownCalls=t=>market().teams[t].own.filter(x=>real(x.p,t)>=3).slice(0,8).map(x=>[x.p,x.call,x.why]);
+// The prediction: chance each outside free agent ends up here, from who needs him, who can pay and who usually spends.
+function arrivals(t){if(!cache.go||cache.gokey!==S.cap+' '+S.exp){const avg=sum(Object.fromEntries(Object.entries(D.gms).map(([k,g])=>[k,g.outside])))/32;cache.gokey=S.cap+' '+S.exp;cache.go=D.free_agents.map(p=>{const w=Object.keys(D.teams).filter(x=>x!==p.team).map(x=>[x,openings(x,p.pos)?likely(x,p.pos)*(1-tight(p,x))*Math.sqrt(D.gms[x].outside/avg):0]),n=w.reduce((a,x)=>a+x[1],0)||1;return [p,Object.fromEntries(w.map(([x,v])=>[x,(1-(p.stay??.4))*v/n]))]})}
+  return cache.go.map(([p,w])=>[p,w[t]||0]).filter(([p,v])=>v>0&&p.real>=5).sort((a,b)=>b[1]*b[0].real-a[1]*a[0].real).filter(([p],i,L)=>L.findIndex(x=>x[0].pos===p.pos)===i)}
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+function landText(p){const l=landing(p);if(!l)return '';const o=l.others.map(t=>'the '+last(t)),also=o.length?` Also in on him: ${list(o)}.`:'';
+  return l.stays?`In our league-wide market he stays with the ${last(p.team)}.${also}`:l.team?`In our league-wide market he signs with the ${last(l.team)} for about ${m0(l.price)} a year.${also}`:`In our league-wide market nobody signs him as a starter in the first wave.${also}`}
+// ---- trades: each veteran goes to one team ----
+const AVPICK=[[40,'a first-round pick'],[16,'about a fourth-round pick'],[11,'about a fifth-round pick'],[0,'a sixth- or seventh-round pick']],costPick=b=>AVPICK.find(([v])=>b>=v)[1];
+const sells=t=>['tear','retool'].includes(way(t).key),listens=t=>!sells(t)&&D.plans.teams[t].next<0&&D.plans.teams[t].playoffs<.5&&!(D.plans.teams[t].qb.chance>=.6&&D.plans.teams[t].qb.rating>=.5);
+function trades(){if(cache.trades&&cache.tkey===S.cap+' '+S.exp)return cache.trades;const out=Object.fromEntries(Object.keys(D.teams).map(t=>[t,{sell:[],buy:[]}]));
+  const deals=[];for(const t in out){if(!sells(t)&&!listens(t))continue;const P=D.plans.teams[t];for(const v of P.sell.slice(0,way(t).key==='tear'?3:1)){const row={...v,team:t,to:null,calls:[]};out[t].sell.push(row);deals.push(row)}}
+  const ask=(v,t)=>t!==v.team&&contending(t)&&openings(t,v.pos)&&ranked(t).slice(0,5).includes(v.pos)&&v.age<33&&usable(t)>.5*v.worth;
+  for(const v of deals.sort((a,b)=>b.worth-a.worth)){v.calls=Object.keys(out).filter(t=>ask(v,t)).sort((a,b)=>need(b,v.pos)-need(a,v.pos)).slice(0,3);v.to=v.calls.find(t=>!out[t].buy.length)||null;if(v.to)out[v.to].buy.push(v)}
+  cache.trades=out;cache.tkey=S.cap+' '+S.exp;return out}
+// ---- the plan in words ----
+function advise(t){const P=D.plans.teams[t],w=way(t),N=last(t),q=starterQB(t),fa=signings(t),first=draftPlan(t)[0],tr=trades()[t],R=D.room.teams[t],hard=sells(t),dot=n=>n+(n.endsWith('.')?'':'.');
+  const cuts=R.cuts.filter(c=>!tr.sell.some(v=>v.id===c.id)&&c.name!==q.name),steps=[];
+  if(room(t)<0)steps.push(`Get under the cap first. The ${N} are ${m0(-room(t))} over a ${m0(S.cap)} cap.${cuts.length?` Cutting ${cuts[0].name} saves ${m1(cuts[0].save)}.`:' That means reworking big contracts.'}`);
+  steps.push(openings(t,'QB')?q.chance>=.4?`Decide on ${dot(q.name)} The odds say ${pct(q.chance)} to start next year, so bring in real competition.`:contending(t)?'Sort out quarterback first. The rest of the team is ready.':'Find a quarterback. Nothing else on this list matters as much.':`Build around ${dot(q.name)} Quarterback is settled.`);
+  const own=market().teams[t].own.find(x=>x.p.pos==='QB'&&x.call==='Re-sign');if(own&&openings(t,'QB'))steps.push(`Bring ${own.p.name} back as the bridge, unless something better turns up.`);
+  if(hard&&tr.sell.length)steps.push(`Shop ${list(tr.sell.slice(0,2).map(v=>v.name))} before the draft.`);
+  if(fa.length)steps.push(fa[0].pos==='QB'?`Sign ${fa[0].name} to start until the long-term answer is ready.`:`Make ${fa[0].name} the first call in free agency.`);
+  if(first)steps.push(`Take ${first.x.name} at pick ${first.o.pick} if he’s there. There’s a ${pct(first.p)} chance he is.`);
+  const other=P.other&&P.ways[P.other],gap=other?100*(P.ways[P.best].title-other.title):null;
+  const why={tear:P.playoffs>=.5?`they have a ${pct(P.playoffs)} chance to make the playoffs`:'there are too few veterans worth selling',retool:'there’s no veteran who would bring back a real pick'};
+  return {name:w.name,lean:w.close?w.lean:null,why:w.why,close:w.close,steps,cuts,sell:tr.sell,buy:tr.buy,hard,
+    confidence:w.close?`Too close to call. When we varied the assumptions 300 ways, ${SHORT[P.best]} came out on top ${pct(P.sure[P.best])} of the time.`:`We varied the assumptions 300 ways, and this came out on top ${pct(P.sure[P.best])} of the time.${other?` The next best choice, ${SHORT[P.other]}, trails by ${gap.toFixed(1)} points.`:''}`,
+    ruled:P.ruled_out.map(k=>`We ruled out ${SHORT[k]} because ${why[k]}.`),nameOf:k=>k===P.best?w.lean:SHORT[k][0].toUpperCase()+SHORT[k].slice(1),
+    tank:`No. Since 1999, the worst teams won a title within five years 9% of the time, about the same as mediocre teams. Teams that were already good did it 27% of the time.`,
+    trade:hard?'':tr.buy.length?'':tr.sell.length?`Don’t shop anyone, but listen on ${tr.sell[0].name}. Since 2019, teams that sold a veteran got worse for about three years, and the usual return was only ${costPick(tr.sell[0].back)}.`:'Hold the veterans. Since 2019, teams that sold one got worse for about three years, and the picks they got back rarely made up for it.'}}
+return {use,POS,SLOTS,ord,pct,cl,nm,rec,day,last,m0,m1,dt,sum,room,real,usable,tight,taggable,need,wants,skillFit,steady,faFit,scoreName,quality,thin,drFit,picks,starterQB,openings,ranked,top4,verdict,phi,there,costPick,mv,draftPlan,moveUp,likely,pickOdds,way,stance,style,contending,market,landing,landText,signings,arrivals,ownCall,ownCalls,trades,advise}})();

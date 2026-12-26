@@ -97,8 +97,22 @@ def test_every_team_has_a_plan():
         assert x["best"] not in x["ruled_out"], t
         assert 0.97 < sum(x["sure"].values()) < 1.03, t
         assert all(0 < w["title"] < 1 for w in x["ways"].values()), t
+        assert not (x["playoffs"] >= .5 and x["best"] == "tear"), f"{t} told to tear down in a playoff race"
+        assert len(x["sell"]) <= 3, t
     for year in range(5):   # one champion a year across the league
         assert abs(sum(x["ways"]["build"]["by_year"][year] for x in plans.values()) - 1) < .02
+    # The formula should not need the rules above to talk teams out of a teardown.
+    assert sum(max(x["ways"], key=lambda k: x["ways"][k]["points"]) == "tear" for x in plans.values()) <= 3
+
+
+def test_direction_ties_keep_the_core():
+    from scout.plan import choose, ruled_out
+    way = lambda title: {"title": title, "points": title * 1e6}
+    x = {"ways": {"build": way(.10), "retool": way(.103), "tear": way(.09), "allin": way(.08)}, "sure": {"build": .4, "retool": .6, "tear": 0, "allin": 0}, "ruled_out": []}
+    assert choose(x) == {"best": "build", "close": True, "other": "retool"}
+    x["ways"]["retool"], x["sure"] = way(.15), {"build": .1, "retool": .9, "tear": 0, "allin": 0}
+    assert choose(x)["best"] == "retool" and not choose(x)["close"]
+    assert "tear" in ruled_out(.84, [1, 2, 3]) and "tear" not in ruled_out(.1, [1, 2, 3])
 
 
 if __name__ == "__main__":

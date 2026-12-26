@@ -572,7 +572,15 @@
   ],
   [
    "Picking a direction",
-   "The gaps between contending, retooling and tearing down are small, often a point or two of title odds. Trade returns are based on 36 real trades of veterans 28 and over since 2019. How much a veteran is worth in points is my estimate."
+   "The first version got this wrong. It scored a teardown best for 24 teams, because it assumed veterans bring back more than they do. Since 2019, 88 teams sold a veteran making 3% of the cap or more. They played worse than expected for about three years, and only two sold three or more at once. With real returns built in, a teardown no longer comes out ahead. Most directions are still close, so the plan says when it can\u2019t separate them."
+  ],
+  [
+   "Does the quarterback change the plan?",
+   "Yes. A returning quarterback who had played well over four seasons made his team better than its record and picks predicted, by about a point a game for each step above average, and the effect lasted five years. The plans now count it."
+  ],
+  [
+   "Players with few snaps",
+   "Pulling their skill numbers toward average ranked 7,981 player seasons slightly better (.635 against .626, where 1 is perfect), and helped most for part-time players. The 8 points taken off for an injury are my estimate and weren\u2019t tested."
   ],
   [
    "Hot streaks",
