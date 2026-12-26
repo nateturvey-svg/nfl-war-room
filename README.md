@@ -34,10 +34,12 @@ anything, so if a source fails, the last good copy stays and the status files sa
 
 | When | How often | Why |
 |---|---|---|
-| September to December | Tuesday, Wednesday, Saturday | Results, then ESPN's win rates, then final injury reports |
-| January to April | Daily | General manager changes, cap news, tags, free agency, the draft |
+| Game days | Every 15 minutes, from up to two hours before kickoff | Looks for new inactive lists. A new one redoes that game's prediction and the season odds |
+| September to April | Daily | Results, injuries, rosters |
+| Thursdays in season | Afternoon too | Last injury news before the night game |
+| January to April | Same daily run | General manager changes, cap news, tags, free agency, the draft |
 | First week of May | Daily | End of the draft, fifth-year option deadline |
-| Rest of May to August | Mondays | Boards only, until the new schedule and rosters are out |
+| Rest of May to August | Mondays and Thursdays | Late signings, trades and camp injuries |
 
 The projected cap itself only moves when Over The Cap changes its own number. Notes you add to a general
 manager's row in `gms.csv` stay until that team changes general managers.
@@ -98,8 +100,9 @@ streamlit run app.py
 
 Press **Update now** in the app, or run `python update.py`. It takes about a
 minute. Good times are Tuesday (all results in) and Saturday (final injury reports).
-For the best forecast, open **Set lineups** on a game about an hour before kickoff and
-enter the quarterbacks and inactives. The data source only posts inactives after games start.
+On GitHub this runs by itself. `python -m engine.inactives` reads the inactive lists ESPN shows about
+90 minutes before kickoff, and `python build_site.py --forecast` redoes the predictions with them.
+The last prediction before each kickoff is kept in `data/predictions/` and never changed afterwards.
 Each week's forecast is kept in `output/`, so you can see how the odds moved.
 
 ## How it works
@@ -156,7 +159,8 @@ reliably improved predictions on 2,443 games since 2018 (accuracy moved by about
 
 Player quality (expected pay, from contracts signed in earlier years) and preseason ratings
 (from each year's opening roster) didn't improve predictions, so they are not in the model.
-Real inactive lists helped a little and are. Season-by-season results are on the app's
+Real inactive lists helped a little and are: on 2,180 games since 2019, they picked 65.7% of winners against
+65.3% with the injury report alone. That gap is small enough that some of it could be luck. Season-by-season results are on the app's
 Tested ideas page. The code for those two rejected ideas is not included here.
 
 These didn't clearly help either, so the 12 factors stay as they were: weighting injuries by position,

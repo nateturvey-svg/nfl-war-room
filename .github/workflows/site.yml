@@ -6,35 +6,71 @@ on:
     - cron: "17 14 * 1-4 *"          # January to April, every day: playoffs, GM changes, free agency, the draft
     - cron: "17 14 1-7 5 *"          # first week of May: the draft's end and fifth-year option deadlines
     - cron: "41 14 * 5-8 1,4"        # summer, Mondays and Thursdays: late signings, trades and camp injuries
+    # Game days, every 15 minutes from two hours before the first kickoff to the last one: look for new inactive lists.
+    # The job below tells these apart from the others by the "5,20,35,50" at the start.
+    - cron: "5,20,35,50 12-23 * 9-12,1,2 0"
+    - cron: "5,20,35,50 15-23 * 9-12,1,2 4,5,6"
+    - cron: "5,20,35,50 15-23 * 9,12 3"
+    - cron: "5,20,35,50 21-23 * 9-12,1 1"
+    - cron: "5,20,35,50 0-1 * 9-12,1,2 0,1,2,4,5,6"
   workflow_dispatch:
+    inputs:
+      gameday:
+        description: Only look for new inactive lists
+        type: boolean
+        default: false
   push:
     branches: [main, master]
-concurrency:
-  group: site-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
+  look:                               # needs no installs, so it takes seconds when there is nothing new
+    runs-on: ubuntu-latest
+    outputs:
+      new: ${{ steps.lists.outputs.new }}
+      gameday: ${{ startsWith(github.event.schedule, '5,20,35,50') || inputs.gameday == true }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - id: lists
+        run: python3 -m engine.inactives
+        continue-on-error: ${{ !startsWith(github.event.schedule, '5,20,35,50') && inputs.gameday != true }}
   build:
+    needs: look
+    if: ${{ needs.look.outputs.gameday == 'false' || needs.look.outputs.new == 'true' }}
+    concurrency:                      # one at a time, so two runs never save different numbers at once
+      group: site-${{ github.ref }}
+      cancel-in-progress: false
+    env:
+      GAMEDAY: ${{ needs.look.outputs.gameday }}
     runs-on: ubuntu-latest
     permissions:
       contents: write     # saves refreshed data back to the repository
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}      # the newest copy, in case this run had to wait its turn
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt pytest
       - name: Test the code first, and stop here if anything fails
+        if: ${{ env.GAMEDAY == 'false' }}         # every push and every morning; game-day runs go straight to the numbers
         run: python -m pytest -q
       - name: Refresh draft boards and traded picks
+        if: ${{ env.GAMEDAY == 'false' }}
         run: python -m scout.draft_update
         continue-on-error: true       # the site still builds on the last good boards
       - name: Refresh cap numbers, general managers and win rates
+        if: ${{ env.GAMEDAY == 'false' }}
         run: python -m scout.league_update
         continue-on-error: true
-      - name: Rebuild the forecast and the targeting board
+      - name: Read the latest inactive lists
+        run: python -m engine.inactives
+        continue-on-error: true
+      - name: Rebuild the forecast and the targeting board (on game day, only the forecast)
         id: build
-        run: python build_site.py
+        run: python build_site.py ${{ env.GAMEDAY == 'true' && '--forecast' || '' }}
         continue-on-error: true       # whichever half worked is still saved; the run turns red at the end
       - name: Check the new numbers, and put the old ones back if they look wrong
         id: numbers
@@ -51,8 +87,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p data/snapshots
-          git add data/boards data/predictions data/snapshots site/data
+          mkdir -p data/snapshots data/inactives
+          git add data/boards data/inactives data/predictions data/snapshots site/data
           git diff --cached --quiet && exit 0
           git commit -m "Refresh boards, predictions and site data"
           git stash --include-untracked --quiet     # downloads that aren't saved would block the pull

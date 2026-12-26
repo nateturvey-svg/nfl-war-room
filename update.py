@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from engine import data, features, model, outlook
+from engine import data, features, inactives, model, outlook
 from engine.season import NAMES, TEAMS, last_week, simulate
 from engine.situations import SUPER_BOWL
 
@@ -70,6 +70,14 @@ def run(sims=10_000, download=True, log=print):
     where = dict(zip(ros.gsis_id, ros.team))
     names = {**dict(zip(tables["qb"].player_id, tables["qb"].player_display_name)), **dict(zip(ros.gsis_id, ros.full_name))}
     injury = {r.gsis_id: (r.report_status, r.report_primary_injury) for r in inj.itertuples()}
+    # Inactive lists read from ESPN on game day. Once a team has posted one, everyone else on its roster plays.
+    lists = inactives.read(season, week)["teams"]
+    for t, x in lists.items():
+        out = {tables["ids"].get(p["espn_id"]) for p in x["out"]} - {None}
+        plays = on_team.get(t, set()) - out - {i for i in out_now if injury.get(i, ("",))[0] == "Out"}
+        out_now = (out_now | out) - plays
+        doubt -= plays | out
+        injury = {i: v for i, v in injury.items() if i not in plays} | {i: ("Inactive", injury.get(i, ("", ""))[1]) for i in out}
     depth = tables["depth"].groupby("team").gsis_id.apply(list).to_dict()
 
     def feats(team, listed, this_week):
@@ -105,7 +113,8 @@ def run(sims=10_000, download=True, log=print):
                       **scores.predict(push, both, outlook.fade(ahead)),
                       "lineup": {side: {"off": f["avail_off"], "def": f["avail_def"], "qb": ratings.qb_rating(q)}
                                  for side, f, q in (("home", fh, qh), ("away", fa, qa))}, "locked": [t for t, l in zip((g.home_team, g.away_team), ratings.is_locked(g)) if l],
-                      "extra_prob": extra_p, "extra_push": extra_push})
+                      "extra_prob": extra_p, "extra_push": extra_push,
+                      "inactives": this_week and g.home_team in lists and g.away_team in lists})
     for g in now[now.home_score.notna()].itertuples():
         last_qb.setdefault(g.home_team, None)
         last_qb.setdefault(g.away_team, None)

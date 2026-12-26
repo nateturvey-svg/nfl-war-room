@@ -56,9 +56,10 @@ def scouting(download):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--offline", action="store_true", help="use the data already downloaded")
+    ap.add_argument("--forecast", action="store_true", help="game day: only the predictions and season odds")
     a = ap.parse_args()
     failed = []
-    for step in (forecast, scouting):  # a problem with one still lets the other update
+    for step in (forecast,) if a.forecast else (forecast, scouting):  # a problem with one still lets the other update
         try:
             step(not a.offline)
         except Exception:
