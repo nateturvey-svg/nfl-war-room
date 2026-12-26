@@ -1,0 +1,30 @@
+name: Game-day watch
+# Stays awake while games are coming up and looks for new inactive lists every five minutes. When one is in, it starts
+# "Update website", which redoes the predictions. GitHub skips or delays many scheduled runs, so this has lots of
+# chances to start, only one copy runs at a time, and it hands over to a fresh one before the six-hour limit.
+on:
+  schedule:                          # times are UTC
+    - cron: "11,41 6-23 * 9-12,1,2 *"
+    - cron: "11,41 0-1 * 9-12,1,2 *"
+  workflow_run:                      # any refresh also starts it
+    workflows: [Update website]
+    types: [completed]
+  workflow_dispatch:
+concurrency:
+  group: gameday-watch
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    permissions:
+      contents: read
+      actions: write                 # to start "Update website" and its own replacement
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - run: python3 -u -m engine.inactives --watch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AHEAD: ${{ github.event.repository.private && 3 || 8 }}     # hours; private repositories have limited free minutes

@@ -6,17 +6,10 @@ on:
     - cron: "17 14 * 1-4 *"          # January to April, every day: playoffs, GM changes, free agency, the draft
     - cron: "17 14 1-7 5 *"          # first week of May: the draft's end and fifth-year option deadlines
     - cron: "41 14 * 5-8 1,4"        # summer, Mondays and Thursdays: late signings, trades and camp injuries
-    # Game days, every 15 minutes from two hours before the first kickoff to the last one: look for new inactive lists.
-    # The job below tells these apart from the others by the "5,20,35,50" at the start.
-    - cron: "5,20,35,50 12-23 * 9-12,1,2 0"
-    - cron: "5,20,35,50 15-23 * 9-12,1,2 4,5,6"
-    - cron: "5,20,35,50 15-23 * 9,12 3"
-    - cron: "5,20,35,50 21-23 * 9-12,1 1"
-    - cron: "5,20,35,50 0-1 * 9-12,1,2 0,1,2,4,5,6"
   workflow_dispatch:
     inputs:
       gameday:
-        description: Only look for new inactive lists
+        description: Only look for new inactive lists (gameday.yml presses this)
         type: boolean
         default: false
   push:
@@ -26,14 +19,14 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       new: ${{ steps.lists.outputs.new }}
-      gameday: ${{ startsWith(github.event.schedule, '5,20,35,50') || inputs.gameday == true }}
+      gameday: ${{ inputs.gameday == true }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
       - id: lists
         run: python3 -m engine.inactives
-        continue-on-error: ${{ !startsWith(github.event.schedule, '5,20,35,50') && inputs.gameday != true }}
+        continue-on-error: ${{ inputs.gameday != true }}
   build:
     needs: look
     if: ${{ needs.look.outputs.gameday == 'false' || needs.look.outputs.new == 'true' }}
