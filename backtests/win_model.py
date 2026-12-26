@@ -31,6 +31,7 @@ REJECTED = [
     ("Better defensive numbers", "Points allowed per play, with turnovers and blowouts toned down", 0.1, 0.3, "No difference."),
     ("Better defensive numbers", "Pressure rate, added", -0.6, 0.6, "No help."),
     ("Division games", "Less home edge in division games", -0.5, 0.2, "Slightly worse."),
+    ("Visiting fans", "Less home edge when the visitor is close, a rival, better, a big draw, or the home team is out of it", 0.0, 0.1, "No help. Since 2016 the edge barely moved."),
     ("Domes and weather", "Dome, cold and wind together, even using the actual weather", -1.0, 1.0, "No help."),
     ("Late season", "Teams already eliminated", -0.1, 0.1, "No help."),
     ("Late season", "Teams with something still to play for", -0.1, 0.4, "No help."),

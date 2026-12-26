@@ -184,6 +184,13 @@
    "result": "Slightly worse."
   },
   {
+   "idea": "Visiting fans",
+   "tried": "Less home edge when the visitor is close, a rival, better, a big draw, or the home team is out of it",
+   "gain": 0.0,
+   "se": 0.1,
+   "result": "No help. Since 2016 the edge barely moved."
+  },
+  {
    "idea": "Domes and weather",
    "tried": "Dome, cold and wind together, even using the actual weather",
    "gain": -1.0,
