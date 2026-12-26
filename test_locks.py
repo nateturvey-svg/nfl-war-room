@@ -75,3 +75,28 @@ def test_the_saved_files_are_honest():
     for f in locks.FOLDER.glob("*.json"):
         for g in json.loads(f.read_text(encoding="utf-8"))["games"]:
             assert g["saved_at"] < g["kickoff"], (f.name, g["game_id"])
+
+
+def listed(made, prob, lists, out):
+    f = forecast(made, prob)
+    for p in f["predictions"]:
+        p["lists"] = lists
+    f["teams"] = {t: {"playoffs": prob, "champion": prob / 10, "regulars": [
+        {"name": "Star", "out": out, "on_team": True, "off": .9, "def": 0}]} for t in "ABCD"}
+    return f
+
+
+def test_keeps_the_last_forecast_from_before_the_inactive_lists(tmp_path):
+    at = lambda h, m=0: datetime(2027, 1, 3, h, m, tzinfo=UTC)   # kickoff is 18:00
+    for made, prob, lists, out in ((at(12), .6, [], False), (at(14), .62, [], False), (at(16, 35), .55, ["D"], True),
+                                   (at(16, 50), .5, ["D", "C"], True)):
+        locks.save(listed(made, prob, lists, out), games(), made, tmp_path)
+    g = next(g for g in locks.changes(2026, tmp_path) if g["game_id"] == SUN)
+    assert g["home_prob"] == .5 and g["before"]["home_prob"] == .62 and g["before"]["saved_at"] == "2027-01-03T14:00Z"
+    assert g["out"]["D"] == ["Star"] and g["before"]["out"]["D"] == [] and g["before"]["odds"]["D"]["playoffs"] == .62
+
+
+def test_no_before_when_the_lists_were_already_in(tmp_path):
+    made = datetime(2027, 1, 3, 17, tzinfo=UTC)
+    locks.save(listed(made, .5, ["D"], True), games(), made, tmp_path)
+    assert locks.changes(2026, tmp_path) == []
