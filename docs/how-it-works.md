@@ -73,6 +73,8 @@ motivation. The code for rejected ideas isn't kept. Results are in `data/boards/
 | `scout/draft_update.py` | Refreshes the draft boards, declarations, traded picks and draft order |
 | `scout/league_update.py` | Refreshes cap numbers, deadlines, general managers and win rates |
 | `scout/history.py` | Rebuilds past seasons' player grades (`python -m scout.history`) |
+| `scout/coaches.py` | Head coach and GM market: joins the reports in `data/boards/coach_market.json` (kept by hand, each with a link) to today's job holders and head coaching records. `site/features/coaches.js` works out the fits |
+| `backtests/coaches.py` | Tests whether changing coaches helps, and whether experienced hires do better (`python -m backtests.coaches`) |
 | `scout/extras.py` | Scorecard, weekly changes, contracts and schedule for the extra pages, plus a snapshot each week in `data/snapshots/` |
 | `scout/build.py` | Combines needs, free agents, prospects and draft order |
 | `backtests/board.py` | Grades past signings, trades, prices and draft boards (`python -m backtests.board`) |

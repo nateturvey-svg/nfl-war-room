@@ -54,7 +54,7 @@ jobs:
         if: ${{ env.GAMEDAY == 'false' }}
         run: python -m scout.draft_update
         continue-on-error: true       # the site still builds on the last good boards
-      - name: Refresh cap numbers, general managers and win rates
+      - name: Refresh cap numbers, general managers, head coaches and win rates
         if: ${{ env.GAMEDAY == 'false' }}
         run: python -m scout.league_update
         continue-on-error: true

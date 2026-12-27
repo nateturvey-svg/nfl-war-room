@@ -1,0 +1,165 @@
+{
+ "updated": "2026-12-27",
+ "teams": {
+  "ARI": {
+   "name": "Mike LaFleur",
+   "since": 2026,
+   "interim": false
+  },
+  "ATL": {
+   "name": "Kevin Stefanski",
+   "since": 2026,
+   "interim": false
+  },
+  "BAL": {
+   "name": "Jesse Minter",
+   "since": 2026,
+   "interim": false
+  },
+  "BUF": {
+   "name": "Joe Brady",
+   "since": 2026,
+   "interim": false
+  },
+  "CAR": {
+   "name": "Dave Canales",
+   "since": 2024,
+   "interim": false
+  },
+  "CHI": {
+   "name": "Ben Johnson",
+   "since": 2025,
+   "interim": false
+  },
+  "CIN": {
+   "name": "Zac Taylor",
+   "since": 2019,
+   "interim": false
+  },
+  "CLE": {
+   "name": "Todd Monken",
+   "since": 2026,
+   "interim": false
+  },
+  "DAL": {
+   "name": "Brian Schottenheimer",
+   "since": 2025,
+   "interim": false
+  },
+  "DEN": {
+   "name": "Sean Payton",
+   "since": 2023,
+   "interim": false
+  },
+  "DET": {
+   "name": "Dan Campbell",
+   "since": 2021,
+   "interim": false
+  },
+  "GB": {
+   "name": "Matt LaFleur",
+   "since": 2019,
+   "interim": false
+  },
+  "HOU": {
+   "name": "DeMeco Ryans",
+   "since": 2023,
+   "interim": false
+  },
+  "IND": {
+   "name": "Shane Steichen",
+   "since": 2023,
+   "interim": false
+  },
+  "JAX": {
+   "name": "Liam Coen",
+   "since": 2025,
+   "interim": false
+  },
+  "KC": {
+   "name": "Andy Reid",
+   "since": 2013,
+   "interim": false
+  },
+  "LV": {
+   "name": "Klint Kubiak",
+   "since": 2026,
+   "interim": false
+  },
+  "LAC": {
+   "name": "Jim Harbaugh",
+   "since": 2024,
+   "interim": false
+  },
+  "LA": {
+   "name": "Sean McVay",
+   "since": 2017,
+   "interim": false
+  },
+  "MIA": {
+   "name": "Jeff Hafley",
+   "since": 2026,
+   "interim": false
+  },
+  "MIN": {
+   "name": "Kevin O'Connell",
+   "since": 2022,
+   "interim": false
+  },
+  "NE": {
+   "name": "Mike Vrabel",
+   "since": 2025,
+   "interim": false
+  },
+  "NO": {
+   "name": "Kellen Moore",
+   "since": 2025,
+   "interim": false
+  },
+  "NYG": {
+   "name": "John Harbaugh",
+   "since": 2026,
+   "interim": false
+  },
+  "NYJ": {
+   "name": "Aaron Glenn",
+   "since": 2025,
+   "interim": false
+  },
+  "PHI": {
+   "name": "Nick Sirianni",
+   "since": 2021,
+   "interim": false
+  },
+  "PIT": {
+   "name": "Mike McCarthy",
+   "since": 2026,
+   "interim": false
+  },
+  "SF": {
+   "name": "Kyle Shanahan",
+   "since": 2017,
+   "interim": false
+  },
+  "SEA": {
+   "name": "Mike Macdonald",
+   "since": 2024,
+   "interim": false
+  },
+  "TB": {
+   "name": "Todd Bowles",
+   "since": 2022,
+   "interim": false
+  },
+  "TEN": {
+   "name": "Robert Saleh",
+   "since": 2026,
+   "interim": false
+  },
+  "WAS": {
+   "name": "Dan Quinn",
+   "since": 2024,
+   "interim": false
+  }
+ }
+}

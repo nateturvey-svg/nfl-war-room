@@ -297,6 +297,44 @@ def last_ok(label):
     return next((s["updated"] for s in json.loads(f.read_text(encoding="utf-8"))["sources"] if s["name"] == label), None)
 
 
+# ---- head coaches ----
+
+COACH_PAGE = "https://en.wikipedia.org/wiki/List_of_current_NFL_head_coaches"
+
+
+def parse_coaches(raw):
+    """Wikipedia's table of current head coaches -> {team: {name, since, interim}}. An open job has no name."""
+    out = {}
+    for table in BeautifulSoup(raw, "lxml").select("table.wikitable"):
+        for r in table.find_all("tr"):
+            c = [re.sub(r"\s+", " ", re.sub(r"\[[^\]]*\]", "", x.get_text(" ", strip=True))).strip() for x in r.find_all(["td", "th"])]
+            team = next((v for k, v in FULL.items() if c and c[0].startswith(k)), None)
+            if not team or len(c) < 4:
+                continue
+            interim = bool(re.search(r"(?i)\b(interim|acting)\b", r.get_text(" ")))
+            name = re.sub(r"\s*\(?\b(?i:interim|acting)\b\)?", "", c[2]).strip(" *†‡")
+            year = re.search(r"(?:19|20)\d\d", c[3])
+            vacant = not name or re.match(r"(?i)(vacant|tbd|tba|none|open)\b", name)
+            out[team] = {"name": None if vacant else name, "since": int(year[0]) if year else None, "interim": interim and not vacant}
+    if set(out) != set(NICK):
+        raise ValueError(f"{len(out)} teams found")
+    return out
+
+
+def update_coaches(today, status):
+    f, label = DIR / "coaches_now.json", "Head coaches (Wikipedia)"
+    old = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
+    try:
+        now = parse_coaches(get(COACH_PAGE))
+        changed = [t for t in now if old and now[t]["name"] != old["teams"][t]["name"]]
+        if len(changed) > 12:
+            raise ValueError(f"{len(changed)} changes at once looks like a broken page")
+        f.write_text(json.dumps({"updated": today, "teams": now}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        status.append({"name": label, "updated": today, "ok": True, "note": "Changed: " + ", ".join(f"{t} {now[t]['name'] or 'open'}" for t in changed) if changed else "No changes"})
+    except Exception as e:
+        status.append({"name": label, "updated": old["updated"] if old else None, "ok": False, "note": f"Kept the last good copy: {e}" if old else f"Not available: {e}"})
+
+
 # ---- ESPN win rates ----
 
 SECTIONS = [(r"pass rush win rate", "pass_rush"), (r"pass block win rate", "pass_block"), (r"run stop win rate", "run_stop"), (r"run block win rate", "run_block")]
@@ -377,6 +415,7 @@ def run(season=None, today=None, log=print):
     log(f"Refreshing {season + 1} cap numbers, general managers and win rates")
     update_cap(season + 1, today, status)
     update_gms(today, status)
+    update_coaches(today, status)
     update_win_rates(season, today, status)
     for s in status:
         log(f"  {'ok  ' if s['ok'] else 'FAIL'} {s['name']} ({s['updated']}): {s['note']}")
