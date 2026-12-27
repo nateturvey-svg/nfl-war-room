@@ -1590,9 +1590,6 @@ a.to:hover {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.capbar .p:nth-child(even) {
-  background: #2a4f9c;
-}
 .capbar .e {
   background: #59607c;
 }
@@ -1948,5 +1945,41 @@ body[data-section='team']:not(.front) main section::before {
   }
   .calls td:nth-child(3) {
     grid-column: 1/-1;
+  }
+}
+.two:has(> div > #cap-in) {
+  margin-top: 18px;
+}
+/* the picks as two short lines each on a phone: who, then where the pick came from */
+@media (max-width: 600px) {
+  .taking thead {
+    display: none;
+  }
+  .taking tr {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    padding: 10px 0;
+    border-bottom: 2px solid var(--line);
+  }
+  .taking td {
+    padding: 0;
+    border: 0;
+  }
+  .taking td:first-child {
+    text-align: left;
+  }
+  .taking td:nth-child(3)::after {
+    content: ' there';
+    color: var(--dim);
+  }
+  .taking td:nth-child(4) {
+    grid-column: 2/-1;
+    font-size: 15px;
+  }
+  .taking td .small {
+    display: inline;
+  }
+  .taking td.own {
+    display: none;
   }
 }
