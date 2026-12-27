@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 16,
- "locked_at": "2026-12-27T18:53Z",
+ "locked_at": "2026-12-27T19:36Z",
  "games": [
   {
    "game_id": "2026_16_CIN_IND",
@@ -658,14 +658,17 @@
    "date": "2026-12-27",
    "time": "16:05",
    "neutral": false,
-   "home_prob": 0.5142,
+   "home_prob": 0.4923,
    "home_qb": "Fernando Mendoza",
    "away_qb": "Cam Ward",
-   "inactives": false,
-   "lists": [],
-   "home_score": 24,
-   "away_score": 23,
-   "margin": 0.397,
+   "inactives": true,
+   "lists": [
+    "LV",
+    "TEN"
+   ],
+   "home_score": 23,
+   "away_score": 24,
+   "margin": -0.2153,
    "wind": null,
    "odds": {
     "LV": {
@@ -682,7 +685,9 @@
      "Kirk Cousins",
      "Michael Mayer",
      "Jeremy Chinn",
-     "Tim Keenan"
+     "Maxx Crosby",
+     "Tim Keenan",
+     "Thomas Booker"
     ],
     "TEN": [
      "Chimere Dike",
@@ -692,7 +697,40 @@
     ]
    },
    "kickoff": "2026-12-27T21:05Z",
-   "saved_at": "2026-12-27T18:52Z"
+   "saved_at": "2026-12-27T19:35Z",
+   "before": {
+    "home_prob": 0.5142,
+    "home_score": 24,
+    "away_score": 23,
+    "margin": 0.397,
+    "home_qb": "Fernando Mendoza",
+    "away_qb": "Cam Ward",
+    "odds": {
+     "LV": {
+      "playoffs": 0.0,
+      "champion": 0.0
+     },
+     "TEN": {
+      "playoffs": 0.0,
+      "champion": 0.0
+     }
+    },
+    "out": {
+     "LV": [
+      "Kirk Cousins",
+      "Michael Mayer",
+      "Jeremy Chinn",
+      "Tim Keenan"
+     ],
+     "TEN": [
+      "Chimere Dike",
+      "Timmy Horne",
+      "John Franklin-Myers",
+      "Carnell Tate"
+     ]
+    },
+    "saved_at": "2026-12-27T18:52Z"
+   }
   },
   {
    "game_id": "2026_16_SF_KC",
@@ -735,7 +773,7 @@
     ]
    },
    "kickoff": "2026-12-27T21:25Z",
-   "saved_at": "2026-12-27T18:52Z"
+   "saved_at": "2026-12-27T19:35Z"
   },
   {
    "game_id": "2026_16_JAX_DAL",
@@ -779,7 +817,7 @@
     ]
    },
    "kickoff": "2026-12-28T01:20Z",
-   "saved_at": "2026-12-27T18:52Z"
+   "saved_at": "2026-12-27T19:35Z"
   },
   {
    "game_id": "2026_16_NYG_DET",
@@ -825,7 +863,7 @@
     ]
    },
    "kickoff": "2026-12-29T01:15Z",
-   "saved_at": "2026-12-27T18:52Z"
+   "saved_at": "2026-12-27T19:35Z"
   }
  ],
  "missed": [
