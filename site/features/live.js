@@ -321,7 +321,7 @@ self.LIVE = (() => {
             : `${QUARTER[g.q]} quarter, ${clock(g.clock)} left`,
       ball =
         g.ball && !over && !g.half
-          ? `${last(g[g.ball])} ball, ${QUARTER[g.down]} and ${g.yards <= g.togo ? 'goal' : g.togo} at ${g.spot}`
+          ? `${last(g[g.ball])} ball, ${QUARTER[g.down]} and ${g.yards <= g.togo ? 'goal' : g.togo} at ${g.spot.replace(' ', '\u00a0')}`
           : '';
     return {
       p: over ? g.p : Math.min(0.99, Math.max(0.01, g.p)),
