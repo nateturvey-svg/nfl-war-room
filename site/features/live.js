@@ -469,7 +469,7 @@ self.LIVE = (() => {
             : `${QUARTER[g.q]} quarter, ${clock(g.clock)} left`,
       ball =
         g.ball && !over && !g.half
-          ? `${last(g[g.ball])} ball, ${QUARTER[g.down]} and ${g.yards <= g.togo ? 'goal' : g.togo} at ${g.spot}`
+          ? `${last(g[g.ball])} ball, ${QUARTER[g.down]} and ${g.yards <= g.togo ? 'goal' : g.togo} at ${g.spot.replace(' ', '\u00a0')}`
           : '';
     const h = over ? null : hurt.get(id);
     return {

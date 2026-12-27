@@ -787,8 +787,8 @@
   },
   "LV": {
    "game_id": "2026_16_TEN_LV",
-   "seen_at": "2026-12-27T19:35Z",
-   "final": false,
+   "seen_at": "2026-12-27T20:31Z",
+   "final": true,
    "qbs": [
     4837248,
     4260394
@@ -809,9 +809,7 @@
     {
      "espn_id": 4429086,
      "name": "Mayer"
-    }
-   ],
-   "unsure": [
+    },
     {
      "espn_id": 4430896,
      "name": "Pegues"
@@ -821,16 +819,18 @@
      "name": "Thornton Jr."
     },
     {
+     "espn_id": 4685978,
+     "name": "Luter Jr."
+    }
+   ],
+   "unsure": [
+    {
      "espn_id": 4603186,
      "name": "Bech"
     },
     {
      "espn_id": 4682488,
      "name": "D. Johnson"
-    },
-    {
-     "espn_id": 4685978,
-     "name": "Luter Jr."
     },
     {
      "espn_id": 5155825,
@@ -840,8 +840,8 @@
   },
   "TEN": {
    "game_id": "2026_16_TEN_LV",
-   "seen_at": "2026-12-27T19:35Z",
-   "final": false,
+   "seen_at": "2026-12-27T20:31Z",
+   "final": true,
    "qbs": [
     4688380,
     3039707
@@ -858,6 +858,14 @@
     {
      "espn_id": 4426987,
      "name": "Crenshaw-Dickson"
+    },
+    {
+     "espn_id": 4431426,
+     "name": "Thornton"
+    },
+    {
+     "espn_id": 4710661,
+     "name": "Zavala"
     },
     {
      "espn_id": 4871023,
@@ -880,14 +888,110 @@
     {
      "espn_id": 4429007,
      "name": "Capehart"
+    }
+   ]
+  },
+  "KC": {
+   "game_id": "2026_16_SF_KC",
+   "seen_at": "2026-12-27T20:51Z",
+   "final": true,
+   "qbs": [
+    3139477,
+    4362887,
+    4567747
+   ],
+   "out": [
+    {
+     "espn_id": 3055899,
+     "name": "Butker"
     },
     {
-     "espn_id": 4431426,
-     "name": "Thornton"
+     "espn_id": 4567747,
+     "name": "Nussmeier"
     },
     {
-     "espn_id": 4710661,
-     "name": "Zavala"
+     "espn_id": 4573152,
+     "name": "Harris"
+    },
+    {
+     "espn_id": 4591008,
+     "name": "Norman-Lott"
+    },
+    {
+     "espn_id": 4602984,
+     "name": "Pounds"
+    },
+    {
+     "espn_id": 4612387,
+     "name": "Anudike-Uzomah"
+    }
+   ],
+   "unsure": [
+    {
+     "espn_id": 3915106,
+     "name": "F. Johnson"
+    },
+    {
+     "espn_id": 4043041,
+     "name": "Moore"
+    },
+    {
+     "espn_id": 4362887,
+     "name": "Fields"
+    },
+    {
+     "espn_id": 4431561,
+     "name": "Eason"
+    }
+   ]
+  },
+  "SF": {
+   "game_id": "2026_16_SF_KC",
+   "seen_at": "2026-12-27T20:51Z",
+   "final": true,
+   "qbs": [
+    4361741,
+    4241464,
+    4430431
+   ],
+   "out": [
+    {
+     "espn_id": 16737,
+     "name": "Evans"
+    },
+    {
+     "espn_id": 3126486,
+     "name": "Samuel Sr."
+    },
+    {
+     "espn_id": 4039029,
+     "name": "Kareem"
+    },
+    {
+     "espn_id": 4242488,
+     "name": "Lenoir"
+    },
+    {
+     "espn_id": 4430431,
+     "name": "Rourke"
+    },
+    {
+     "espn_id": 5092959,
+     "name": "Puni"
+    }
+   ],
+   "unsure": [
+    {
+     "espn_id": 16731,
+     "name": "Cooks"
+    },
+    {
+     "espn_id": 4575665,
+     "name": "Cowing"
+    },
+    {
+     "espn_id": 4691556,
+     "name": "Cruz Jr."
     }
    ]
   }
