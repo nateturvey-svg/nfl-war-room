@@ -16,7 +16,7 @@ import pandas as pd
 
 from engine import data as base
 
-from . import sources
+from . import coaches, sources
 from .gm import CODE
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -142,6 +142,15 @@ def either(season):
 
 # ---- put it together ----
 
+def coaching(old, log=print):
+    """The head coach and general manager market. A problem here keeps the last copy and never stops the other pages."""
+    try:
+        return coaches.run()
+    except Exception as e:
+        log(f"Coach market kept its last copy: {e}")
+        return (old or {}).get("coaching")
+
+
 def run(today=None, log=print):
     today = today or date.today()
     f, s = _read(SITE / "forecast.json"), _read(SITE / "scouting.json")
@@ -158,7 +167,8 @@ def run(today=None, log=print):
     out = {"season": season, "week": f["week"], "updated": datetime.now(timezone.utc).isoformat(timespec="minutes"), "today": today.isoformat(),
            "games": games, "scorecard": scorecard(games, f["results"], saved, lines(season, old)), "missed": sorted(missed), "first_saved": min((x["kickoff"] for x in saved.values()), default=None),
            "before": changes(now), "either": either(season), "contracts": contracts(season, hits),
-           "rookie_cap": rookie_cap(season, hits, sources.load("draft"), s["cap"], s["room"]["cap"])}
+           "rookie_cap": rookie_cap(season, hits, sources.load("draft"), s["cap"], s["room"]["cap"]),
+           "coaching": coaching(old, log)}
     OUT.write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     log(f"Extra pages: {len(out['scorecard'])} finished games, {sum(r['saved'] for r in out['scorecard'])} saved before kickoff")
     return out
