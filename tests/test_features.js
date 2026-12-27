@@ -484,6 +484,7 @@ setTimeout(() => {
     assert.equal(feed(undefined).ball, null);
   });
   test('injuries during a game: any position, back when announced or seen, trick plays ignored', () => {
+    let later = ''; // a play 15 minutes on
     const teams = {
         NYJ: {
           qbs: { 'Geno Smith': -0.016, 'Cade Klubnik': -0.056 },
@@ -523,7 +524,17 @@ setTimeout(() => {
               ],
             },
             drives: {
-              previous: [{ plays: texts.map((text, id) => ({ id, text, start: { team: { id: '20' } } })) }],
+              previous: [
+                {
+                  plays: [...texts, later].filter(Boolean).map((text, id) => ({
+                    id,
+                    text,
+                    start: { team: { id: '20' } },
+                    period: { number: text === later ? 2 : 1 },
+                    clock: { displayValue: '9:00' },
+                  })),
+                },
+              ],
             },
           },
           p,
@@ -544,7 +555,10 @@ setTimeout(() => {
     assert.equal(play('M.Taylor pass short right to G.Smith for 3 yards.').qb.home, 'Geno Smith');
     r = play('B.Hall left end for 2 yards (K.Hamilton). BLT-K.Hamilton was injured during the play.');
     assert.deepEqual([r.out[0].name, r.out[0].side], ['Kyle Hamilton Jr.', 'away']);
-    assert(Math.abs(r.push - 0.35) < 1e-9); // half his team's defensive snaps, at half weight, helps the home team
+    assert(Math.abs(r.push) < 1e-9); // listed, but not counted yet
+    later = 'END QUARTER';
+    r = play('B.Hall left end for 2 yards (K.Hamilton). BLT-K.Hamilton was injured during the play.');
+    assert(Math.abs(r.push - 0.7) < 1e-9); // half of his team's defensive snaps, which helps the home team
     const lineman = 'B.Hall up the middle for 1 yard. NYJ-J.Tippmann was injured during the play.';
     assert(play(lineman).push < 0);
     assert.equal(

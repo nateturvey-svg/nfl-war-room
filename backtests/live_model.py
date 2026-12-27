@@ -31,6 +31,7 @@ COLS = ["margin", "left", "pre", "yards", "down", "togo", "timeouts", "their_tim
 RISES = {"margin": 1, "pre": 1, "edge": 1, "timeouts": 1, "their_timeouts": -1, "yards": -1}   # directions the model may not get wrong
 KICKOFF = 68                        # yards to go for a team about to receive a kickoff
 KNEEL = .997                        # how often a team that can kneel out the clock with a lead has won (see report)
+STEPS = [round(-.4 + .1 * i, 1) for i in range(9)]   # log-odds around the pregame chance
 MOMENTS = [("After one quarter", 2700), ("At halftime", 1800), ("After three quarters", 900), ("Five minutes left", 300)]
 RAW = ["game_id", "season", "week", "qtr", "down", "ydstogo", "yardline_100", "half_seconds_remaining", "game_seconds_remaining",
        "posteam", "home_team", "away_team", "score_differential", "posteam_timeouts_remaining", "defteam_timeouts_remaining",
@@ -92,6 +93,13 @@ def fit(d):
         monotonic_cst=RISES, early_stopping=False, random_state=0).fit(d[COLS], d.won, sample_weight=d.weight)
 
 
+def predict(m, d):
+    """Trees move in steps, so a tiny change before kickoff could jump the live chance by several points or by none.
+    Averaging over nearby pregame chances makes it move smoothly."""
+    x = d[COLS]
+    return np.mean([m.predict_proba(x.assign(pre=x.pre + s))[:, 1] for s in STEPS], axis=0)
+
+
 def fit_overtime(d):
     """Overtime is a handful of plays a season, so it gets a small model: pregame forecast, score and field position."""
     x = np.c_[d.pre, d.margin, (50 - d.yards) / 50, np.ones(len(d))]
@@ -106,7 +114,7 @@ def can_kneel(d):
 def predict_season(y):
     q = PLAYS[(PLAYS.qtr <= 4)]
     now = q[q.season == y]
-    p = fit(q[q.season < y]).predict_proba(now[COLS])[:, 1]
+    p = predict(fit(q[q.season < y]), now)
     return pd.Series(np.where(can_kneel(now), KNEEL, p), now.index)
 
 
@@ -155,7 +163,7 @@ def main():
     some = reg.sample(40, random_state=1)
     r["samples"] = [{"x": [float(v) for v in x], "p": float(q)} for x, q in zip(some[COLS].values, m.predict_proba(some[COLS])[:, 1])]
     OUT.write_text(json.dumps({"cols": COLS, "base": float(np.ravel(m._baseline_prediction)[0]), "trees": trees(m),
-                               "overtime": [round(float(v), 4) for v in ot], "kickoff": KICKOFF, "kneel": KNEEL, "through": TEST[-1],
+                               "overtime": [round(float(v), 4) for v in ot], "kickoff": KICKOFF, "steps": STEPS, "kneel": KNEEL, "through": TEST[-1],
                                "games": int(PLAYS.game_id.nunique()),
                                "tested": {k: v for k, v in r.items() if k != "samples"}}, separators=(",", ":")), encoding="utf-8")
     TESTS.write_text(json.dumps(r, indent=1), encoding="utf-8")

@@ -101,7 +101,7 @@ self.LIVE = (() => {
         const margin = lead * s,
           kill = 42 * (4 - down) - 38 * g.timeouts[other]; // seconds the offense can burn by kneeling
         if (margin > 0 && g.ball && g.left <= Math.max(0, kill)) return s > 0 ? M.kneel : 1 - M.kneel;
-        p = run(M, [
+        const row = [
           margin,
           g.left,
           pre * s,
@@ -112,7 +112,14 @@ self.LIVE = (() => {
           g.timeouts[other],
           margin / Math.sqrt(g.left / 3600 + 0.0005),
           g.halfLeft,
-        ]);
+        ];
+        // averaged over nearby pregame chances, so a small change before kickoff makes a small change here
+        p =
+          M.steps.reduce((n, d) => {
+            const x = row.slice();
+            x[2] += d;
+            return n + run(M, x);
+          }, 0) / M.steps.length;
       }
       return s > 0 ? p : 1 - p;
     };
@@ -124,9 +131,9 @@ self.LIVE = (() => {
 
   // ---- injuries during the game ----
   // The play descriptions name who was hurt. A player counts as out until he's announced back or shows up in a later play.
-  // Another quarterback counts once he has thrown. The size of each move is the pregame model's own weight, halved for
-  // everyone but the quarterback, since many players come back without a word: see backtests/live_injuries.py.
-  const HALF = 0.5,
+  // A new quarterback counts once he has thrown, everyone else after missing ten minutes of game time, since most come
+  // back sooner. The size of each move is the pregame model's own weight: see backtests/live_injuries.py.
+  const WAIT = 600,
     BOOK = { ...CODES, ARZ: 'ARI', BLT: 'BAL', CLV: 'CLE', HST: 'HOU', JAC: 'JAX', SL: 'LA' }, // codes used inside descriptions
     NAME = "([A-Z]{2,3})-(?:\\d+-)?([A-Z][A-Za-z]{0,3}\\.\\s?[A-Z][A-Za-z'-]+)",
     parts = (n) => {
@@ -145,6 +152,11 @@ self.LIVE = (() => {
         b = parts(full);
       return a[1] === b[1] && b[0].replace(/[^a-z]/g, '').startsWith(a[0]);
     };
+  // seconds of game time gone by at a play
+  const played = (x) => {
+    const [m, s] = (x.clock?.displayValue || '15:00').split(':');
+    return x.period?.number * 900 - 60 * m - s || 0;
+  };
   // game: ESPN's page for one game. p: the forecast. teams, weights: from forecast.json. Returns what changed since kickoff.
   function injuries(game, p, teams, weights) {
     const plays = [...(game.drives?.previous || []), game.drives?.current].flatMap((d) => d?.plays || []),
@@ -179,6 +191,7 @@ self.LIVE = (() => {
         if (r || q)
           out.set(s + (r?.name || q), {
             said: n,
+            at: played(x),
             side: s,
             name: r?.name || q,
             pos: r?.pos || 'QB',
@@ -191,6 +204,7 @@ self.LIVE = (() => {
         for (const [k, o] of out) if (o.side === s && o.said === n) out.delete(k);
       }
     }
+    const end = plays.length ? played(plays.at(-1)) : 0;
     let push = 0;
     for (const [s, sign] of [
       ['home', 1],
@@ -198,9 +212,9 @@ self.LIVE = (() => {
     ]) {
       const T = teams[p[s]],
         sum = (L, k) => L.reduce((n, r) => n + (k === 'off' && r.pos === 'QB' ? 0 : r[k]), 0),
-        gone = [...out.values()].filter((o) => o.side === s);
+        gone = [...out.values()].filter((o) => o.side === s && end - o.at >= WAIT);
       for (const k of ['off', 'def'])
-        push -= (sign * HALF * weights['avail_' + k] * sum(gone, k)) / (sum(T.regulars, k) || 1);
+        push -= (sign * weights['avail_' + k] * sum(gone, k)) / (sum(T.regulars, k) || 1);
       if (qb[s] !== p[s + '_qb'] && p.lineup)
         push += sign * weights.qb_change * (T.qbs[qb[s]] - p.lineup[s].qb);
     }
@@ -413,7 +427,7 @@ self.LIVE = (() => {
   <div class="scroll"><table><thead><tr><th>When<th class="n">Live model<th class="n">Team ahead<th class="n">Pick before kickoff</tr></thead><tbody>${T.moments.map((m) => `<tr><td>${m.when}<td class="n">${n(m.live)}<td class="n">${n(m.leader)}<td class="n">${n(m.before)}</tr>`).join('')}</tbody></table></div>
   <p style="margin-top:10px">Early on, it beats going with whoever is ahead. From halftime the two are about even, and the small gaps could be luck. What it adds then is how safe the lead is. When it said about ${n(T.calibration.at(-1).said)}, teams won ${n(T.calibration.at(-1).happened)}. When it said about ${n(T.calibration.at(-2).said)}, they won ${n(T.calibration.at(-2).happened)}, so it runs a little too sure of big leads.</p>${
     M.injuries
-      ? `<p style="margin-top:10px"><b>Injuries during games.</b> I replayed ${M.injuries.all.games.toLocaleString()} games since 2018 with players taken out as they got hurt. The win chances came out very slightly better, but that could be luck. A new quarterback moves the number by about ${Math.round(M.injuries.moved.new_quarterback)} points on average, and most other injuries by less than 1.</p>`
+      ? `<p style="margin-top:10px"><b>Injuries during games.</b> I replayed ${M.injuries.all.games.toLocaleString()} games since 2018 with players taken out as they got hurt. The win chances came out about as accurate either way. A new quarterback moves the number by about ${Math.round(M.injuries.moved.new_quarterback)} points on average, and other injuries by less than 1.</p>`
       : ''
   }`,
     );

@@ -20,7 +20,9 @@ NAME = r"([A-Z]{2,3})-(?:\d+-)?([A-Z][A-Za-z]{0,3}\.\s?[A-Z][A-Za-z'\-]+)"
 HURT, BACK = re.compile(NAME + r"(?: (?:Jr|Sr|II|III|IV)\b\.?)? was injured"), re.compile(NAME + " has returned")
 FRANCHISE = data.FRANCHISE
 WHERE = ["game_id", "posteam", "qtr", "game_seconds_remaining", "yardline_100", "score_differential", "ydstogo"]
-TRIES = {"none": (0, 0), "quarterback": (1, 0), "others, half": (0, .5), "others, full": (0, 1), "used": (1, .5)}   # quarterback, everyone else
+WAIT = 600   # seconds of game time a player must miss before it counts; most who are hurt come back sooner, often unannounced
+# weights for a new quarterback, for everyone hurt, and for everyone hurt who has missed WAIT
+TRIES = {"none": (0, 0, 0), "quarterback": (1, 0, 0), "others at once": (0, 1, 0), "others after a wait": (0, 0, 1), "used": (1, 0, 1)}
 
 
 def key(name):
@@ -68,28 +70,28 @@ def follow(plays, kept):
     """For each play, how far each team is from its pregame lineup: quarterback rating, offense and defense lost."""
     rows, game = [], None
     now = lambda t: FRANCHISE.get(t, t)
-    for gid, team, passer, desc in plays[["game_id", "posteam", "passer_id", "desc"]].itertuples(index=False):
+    for gid, team, passer, desc, left in plays[["game_id", "posteam", "passer_id", "desc", "game_seconds_remaining"]].itertuples(index=False):
         if gid != game:
             game, away, home = gid, *(now(t) for t in gid.split("_")[2:])
             info = {t: kept[gid, t] for t in (home, away)}
             qb, out = {t: info[t]["starter"] for t in info}, {}
         q = [info[t]["rating"][qb[t]] - info[t]["rating"][info[t]["starter"]] for t in (home, away)]
-        lost = [sum(p[i] for (t, _), (_, p) in out.items() if t == side) for i in (1, 2) for side in (home, away)]
-        rows.append([q[0] - q[1], lost[0] - lost[1], lost[2] - lost[3], len(out), qb[home] != info[home]["starter"] or qb[away] != info[away]["starter"]])
+        lost = [sum((1 if t == home else -1) * p[i] for (t, _), (_, p, at) in out.items() if at - left >= wait) for wait in (0, WAIT) for i in (1, 2)]
+        rows.append([q[0] - q[1], *lost, len(out), qb[home] != info[home]["starter"] or qb[away] != info[away]["starter"]])
         team = now(team)
         if team in info and passer in info[team]["rating"]:   # quarterbacks only, so trick plays don't count
             qb[team] = passer
         if not isinstance(desc, str):
             continue
         said = desc.split("was injured")[0]
-        for k, (name, _) in list(out.items()):
+        for k, (name, *_) in list(out.items()):
             if re.search(rf"(?<![A-Za-z]){re.escape(name)}(?![A-Za-z])", said):
                 del out[k]
         for t, name in HURT.findall(desc):
             first, last = key(name)
             p = next((p for p in info.get(now(t), {"regulars": []})["regulars"] if p[0][1] == last and p[0][0].startswith(first)), None)
             if p:
-                out[now(t), p[0]] = (name, p)
+                out[now(t), p[0]] = (name, p, left)
         for t, name in BACK.findall(desc):
             for k in [k for k, v in out.items() if k[0] == now(t) and v[0] == name]:
                 del out[k]
@@ -99,10 +101,10 @@ def follow(plays, kept):
 def season(y):
     q = PLAYS[PLAYS.qtr <= 4]
     m, b, w = live.fit(q[q.season < y]), CHANGED[CHANGED.season == y].copy(), WEIGHTS[y]
-    for name, (a, c) in TRIES.items():
-        push = a * w["qb_change"] * b.dq - c * (w["avail_off"] * b.do + w["avail_def"] * b.dd)
+    for name, (a, c, later) in TRIES.items():
+        push = a * w["qb_change"] * b.dq - w["avail_off"] * (c * b.off + later * b.off_wait) - w["avail_def"] * (c * b.dfn + later * b.dfn_wait)
         x = b[live.COLS].assign(pre=b.pre + push * b.side)
-        b[name] = np.where(live.can_kneel(b), live.KNEEL, m.predict_proba(x)[:, 1])
+        b[name] = np.where(live.can_kneel(b), live.KNEEL, live.predict(m, x))
     return b
 
 
@@ -120,7 +122,7 @@ def main():
     PLAYS = live.load()
     said = pd.concat([words(y) for y in live.TEST], ignore_index=True)
     said = said[said.game_id.isin(PLAYS.game_id) & said.game_id.isin({g for g, _ in kept})]
-    said[["dq", "do", "dd", "hurt", "new_qb"]] = follow(said, kept)
+    said[["dq", "off", "dfn", "off_wait", "dfn_wait", "hurt", "new_qb"]] = follow(said, kept)
     said["posteam"] = said.posteam.replace(FRANCHISE)
     CHANGED = PLAYS[(PLAYS.season >= live.TEST[0]) & (PLAYS.qtr <= 4)].reset_index().merge(said.drop_duplicates(WHERE, keep="last"), on=WHERE)
     CHANGED = CHANGED[(CHANGED.hurt > 0) | CHANGED.new_qb.astype(bool)]

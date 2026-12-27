@@ -54,27 +54,28 @@ While games are on, the This week page asks ESPN's free scoreboard for scores ev
 the visitor's browser. ESPN doesn't document that address, so it could change or stop; the page then keeps the
 numbers from before kickoff. The feed also carries betting lines, which are never read.
 
-The live win chance uses the chance before kickoff, the score, the clock, field position, down and timeouts. It
-is 120 small decision trees trained on every play since 2007 (overtime has its own four-number formula). A team that
-is ahead and can kneel out the clock gets 99.7%, which is how often such teams have won. The rest
-of the season is then replayed 4,000 times in the browser with those chances. Tested on 1,364 games since 2022,
-each season predicted from earlier ones:
+The live win chance uses the chance before kickoff, the score, the clock, field position, down and timeouts. It is 120
+small decision trees trained on every play since 2007 (overtime has its own four-number formula), averaged over nine
+nearby pregame chances so that a small change moves it smoothly. A team that is ahead and can kneel out the clock gets
+99.7%, which is how often such teams have won. The rest of the season is then replayed 4,000 times in the browser with
+those chances. Tested on 1,364 games since 2022, each season predicted from earlier ones:
 
 | | Live model | Team ahead | Pick before kickoff |
 |---|---|---|---|
-| After one quarter | 69.7% | 66.6% | 65.7% |
-| At halftime | 75.5% | 74.3% | 65.7% |
-| After three quarters | 80.8% | 80.9% | 65.7% |
-| Five minutes left | 85.2% | 85.5% | 65.7% |
+| After one quarter | 69.6% | 66.6% | 65.7% |
+| At halftime | 75.7% | 74.3% | 65.7% |
+| After three quarters | 80.9% | 80.9% | 65.7% |
+| Five minutes left | 85.1% | 85.5% | 65.7% |
 
-Only the first-quarter gain is clearly more than luck. After that the model's use is in how safe a lead is, and it
-runs slightly too sure: chances near 96% came in 95% of the time, and chances near 85% came in 82%.
+Only the first-quarter gain is clearly more than luck. After that the model's use is in how safe a lead is. It runs
+slightly too sure of middling leads: chances near 85% came in 83% of the time, and chances near 96% came in 96%.
 
-Injuries during a game come from ESPN's play descriptions, for every position. A hurt player counts as out until he is
-announced back or appears in a later play, and a new quarterback counts once he has thrown. The chance before kickoff is
-then redone with the pregame model's own weights for quarterbacks and missing snaps, at half strength for everyone but
-the quarterback. Replaying 2,294 games since 2018 (`python -m backtests.live_injuries`), this was 0.6 thousandths of log
-loss better per game, give or take 0.8, so the gain could be luck. It is in because Nate asked for it and it does no harm.
+Injuries during a game come from ESPN's play descriptions, for every position. A hurt player is listed until he is
+announced back or appears in a later play. A new quarterback counts once he has thrown, and anyone else after missing 10
+minutes of game time. The chance before kickoff is then redone with the pregame model's own weights for quarterbacks and
+missing snaps. Replaying 2,294 games since 2018 (`python -m backtests.live_injuries`), this was 0.4 thousandths of log
+loss better per game, give or take 0.7, so the gain could be luck. Counting players as soon as they were hurt came out
+0.8 worse, give or take 0.5, because many come back. It is in because Nate asked for it and it showed no harm.
 
 Live numbers are only for watching. They are never saved or scored. The pick saved before kickoff in
 `data/predictions/` stays on the game's card beside the live number, and it is the only one Track record counts.
