@@ -4,10 +4,7 @@ name: Game-day watch
 # chances to start, only one copy runs at a time, and it hands over to a fresh one before the six-hour limit.
 on:
   schedule:                          # times are UTC
-    - cron: "11 10-23 * 9-12,1,2 0"        # Sunday, from the London games on
-    - cron: "11 14-23 * 9-12,1,2 4,5,6"    # Thursday, Friday, Saturday
-    - cron: "11 17-23 * 9-12,1 1"          # Monday
-    - cron: "11 14-23 * 9,12 3"            # the odd Wednesday game
+    - cron: "11,41 * * 9-12,1,2 *"   # a public repository's minutes are free, and most of these never run
   workflow_run:                      # any refresh also starts it
     workflows: [Update website]
     types: [completed]
@@ -29,4 +26,4 @@ jobs:
       - run: python3 -u -m engine.inactives --watch
         env:
           GH_TOKEN: ${{ github.token }}
-          AHEAD: ${{ github.event.repository.private && 4 || 8 }}     # hours; private repositories have limited free minutes
+          AHEAD: ${{ github.event.repository.private && 4 || 12 }}     # hours; private repositories have limited free minutes
