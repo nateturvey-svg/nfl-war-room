@@ -893,8 +893,8 @@
   },
   "KC": {
    "game_id": "2026_16_SF_KC",
-   "seen_at": "2026-12-27T20:26Z",
-   "final": false,
+   "seen_at": "2026-12-27T20:51Z",
+   "final": true,
    "qbs": [
     3139477,
     4362887,
@@ -947,8 +947,8 @@
   },
   "SF": {
    "game_id": "2026_16_SF_KC",
-   "seen_at": "2026-12-27T20:11Z",
-   "final": false,
+   "seen_at": "2026-12-27T20:51Z",
+   "final": true,
    "qbs": [
     4361741,
     4241464,
