@@ -11,11 +11,11 @@ function draw(el){
   const off=G.filter(g=>g.line&&(g.line>0)!==(g.prob>=.5)),offW=off.filter(right).length,upset=G.filter(g=>!right(g)).sort((x,y)=>Math.abs(y.prob-.5)-Math.abs(x.prob-.5))[0];
   const box=(l,v,s)=>`<div><div class="small">${l}</div><span class="num">${v}</span><div class="small dim">${s}</div></div>`;
   el.innerHTML=`<h2>Scorecard</h2>
-  <p>${a.n?`Picks saved before kickoff are <b>${score(a.w,a.n)}</b>.`:`No saved pick has finished yet. Saving started ${X.first_saved?`with games on ${when(X.first_saved)}`:'this week'}, and each result shows up here after the next update.`}</p>
-  <div class="skillset">${a.n?box('Saved before kickoff',score(a.w,a.n),`${pct(a.w/a.n)} right. Betting favorites went ${score(a.fw,a.fn)}.`):''}
+  <p>${a.n?'':`No saved pick has finished yet. Saving started ${X.first_saved?`with games on ${when(X.first_saved)}`:'this week'}, and each result shows up here after the next update.`}</p>
+  <div class="skillset">${a.n?box('Saved before kickoff',score(a.w,a.n),`${a.n<20?'Too few to judge yet.':`${pct(a.w/a.n)} right.`} Betting favorites went ${score(a.fw,a.fn)}.`):''}
   ${box('Worked out afterwards',score(b.w,b.n),`${pct(b.w/b.n)} right. Betting favorites won ${pct(b.fw/b.fn)} of the same games.`)}
   ${off.length?box('When they disagreed',score(offW,off.length),`Our record in the ${off.length} games where we went against the betting favorite.`):''}</div>
-  <p class="small dim">“Worked out afterwards” means the model saw only earlier games, but it was told who started at quarterback, so it had it a little easier than a real pick. Ties are left out. Betting lines are only a yardstick here. They never go into a prediction.</p>
+  <p class="small dim">“Worked out afterwards” used only earlier games, but knew who started at quarterback, which is a little easier than a real pick. Ties are left out. Betting lines never go into a prediction.</p>
   <h3 style="margin-top:28px">Week by week</h3>
   <div class="weeks" role="img" aria-label="Share of games picked right each week">${[...W].reverse().map(w=>{const t=tally(G.filter(g=>g.week===w));return `<div><span class="stack"><i style="height:${t.w/t.n*100}%"></i>${t.fn?`<u style="bottom:${t.fw/t.fn*100}%"></u>`:''}</span><b class="small">${t.w}</b><span class="small dim">${w}</span></div>`}).join('')}</div>
   <p class="small dim">Bars are our share right, with the number right underneath. The line across each bar is the betting favorite.</p>
@@ -42,6 +42,6 @@ function changed(){
   const net=FX.sum(res.map(r=>Math.sign(r.m))),fell=now.playoffs<old.playoffs||now.playoffs===old.playoffs&&now.champion<old.champion;
   if(out)top[0]=top[0].replace('Out of the playoff race',m=>m+(net>0?why.replace(' after ',' despite '):why));else if(res.length&&top.length)top[0]+=fell&&net>0?why.replace(' after ',', despite '):!fell&&net<0?why.replace(' after ',', even after '):why;else if(res.length)top.push(`${FX.and(res.map(r=>`${r.m>0?'Beat':r.m<0?'Lost to':'Tied'} the ${short(r.o)}`))}, and the odds barely moved`);
   if(same&&picks.length&&top.length<3)top.push(`First-round ${picks.length>1?'picks are':'pick is'} still ${FX.and(picks)}`);
-  el.innerHTML=`<div class="fx-new"><h3>What changed this week</h3><ul class="todo">${top.map(x=>`<li>${x}.</li>`).join('')||'<li>Nothing moved.</li>'}</ul><p class="small dim">Since ${when(X.before.date)}, before Week ${X.before.week}.${X.before.rebuilt?' That earlier forecast was worked out again afterwards, using only what was known then.':''}</p></div>`}
+  el.innerHTML=`<div class="fx-new"><h3>What changed this week</h3><ul class="todo">${top.map(x=>`<li>${x}.</li>`).join('')||'<li>Nothing moved.</li>'}</ul><p class="small dim">Since ${when(X.before.date)}, before Week ${X.before.week}.${X.before.rebuilt?' Rebuilt afterwards from what was known then.':''}</p></div>`}
 WR.after(changed);
 }

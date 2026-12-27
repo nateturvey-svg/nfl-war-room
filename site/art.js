@@ -54,7 +54,8 @@ const BALL=['..KKK..','.KBBBK.','KBWWWBK','.KBBBK.','..KKK..'];
 const ball=(g,x,y)=>stamp(g,BALL,{K,B:'#a8562a',W:'#fff'},x,y);
 // ---- stadium ----
 const rnd=s=>()=>(s=(s*16807)%2147483647)/2147483647;
-const FIELD=54,box=document.getElementById('hero'),cv=document.getElementById('scene'),ctx=cv.getContext('2d',{willReadFrequently:true});
+const FIELD=54,STRIP=36, // STRIP: the caption under the field, as in style.css
+  box=document.getElementById('hero'),cv=document.getElementById('scene'),ctx=cv.getContext('2d',{willReadFrequently:true});
 let W=0,H=0,A='CLE',B='PIT',key='',back=[],t=0,timer=0,lane=0;
 const still=matchMedia('(prefers-reduced-motion:reduce)'),dusk=matchMedia('(prefers-color-scheme:dark)');
 const night=()=>{const d=document.documentElement.dataset.theme;return d?d==='dark':dusk.matches};
@@ -131,7 +132,7 @@ function pick(top,los,cx,step){
 }
 // after the celebration everyone lines up again on a clean field
 function play(){clearInterval(timer);if(!W)return;if(still.matches){t=PICKED.includes(A)?OVER:38;frame();return}t=0;frame();timer=setInterval(()=>{if(document.hidden)return;t++;if(t>=(PICKED.includes(A)?OVER:END)+12){clearInterval(timer);t=0}frame()},70)}
-function build(replay){const w=box.clientWidth,h=box.clientHeight;if(!w)return;const z=w<600?2:w<1000?3:4;W=Math.ceil(w/z);H=Math.ceil(h/z);cv.width=W;cv.height=H;cv.style.width=W*z+'px';cv.style.height=H*z+'px';back=[stadium(0),stadium(1)];replay?play():frame()}
+function build(replay){const w=box.clientWidth,h=box.clientHeight-STRIP;if(!w)return;const z=w<600?2:w<1000?3:4;W=Math.ceil(w/z);H=Math.ceil(h/z);cv.width=W;cv.height=H;cv.style.width=W*z+'px';cv.style.height=H*z+'px';back=[stadium(0),stadium(1)];replay?play():frame()}
 function scene(a,b){
   const k=a+b;if(k===key)return;key=k;A=a;B=b||(a==='PIT'?'CLE':'PIT');
   const j=of(A)[2],r=document.documentElement.style;r.setProperty('--tm',j);r.setProperty('--tmi',lum(j)>.3?K:'#ffffff');r.setProperty('--tm2',of(A)[1]);

@@ -8,7 +8,7 @@ const byId={};G.document=new Proxy(function(){}, {get:(o,k)=>k==='getElementById
 G.location={hash:'#plan-NYJ'};G.innerWidth=1200;G.innerHeight=900;G.scrollY=0;G.scrollTo=()=>{};G.localStorage={getItem:()=>null,setItem(){}};const on={};G.addEventListener=(k,f)=>{on[k]=f};G.requestAnimationFrame=()=>0;
 G.fetch=async f=>{const p=path.join(dir,f);return {ok:fs.existsSync(p),json:async()=>JSON.parse(fs.readFileSync(p))}};
 G.PX={helmet:t=>`<img alt="${t}">`,scene(){},color:()=>'#000'};
-const html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),files=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]).filter(f=>f!=='art.js');
+const html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),files=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]).filter(f=>f!=='art.js');
 // One scope for all files, as on the page, with top-level blocks left alone.
 (0,eval)(files.map(f=>fs.readFileSync(path.join(dir,f),'utf8')).join('\n;\n'));
 let ran=0;const test=(n,f)=>{f();ran++;console.log('ok  '+n)};
