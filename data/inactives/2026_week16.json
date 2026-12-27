@@ -893,7 +893,7 @@
   },
   "KC": {
    "game_id": "2026_16_SF_KC",
-   "seen_at": "2026-12-27T20:01Z",
+   "seen_at": "2026-12-27T20:26Z",
    "final": false,
    "qbs": [
     3139477,
@@ -901,6 +901,14 @@
     4567747
    ],
    "out": [
+    {
+     "espn_id": 3055899,
+     "name": "Butker"
+    },
+    {
+     "espn_id": 4567747,
+     "name": "Nussmeier"
+    },
     {
      "espn_id": 4573152,
      "name": "Harris"
@@ -910,15 +918,15 @@
      "name": "Norman-Lott"
     },
     {
+     "espn_id": 4602984,
+     "name": "Pounds"
+    },
+    {
      "espn_id": 4612387,
      "name": "Anudike-Uzomah"
     }
    ],
    "unsure": [
-    {
-     "espn_id": 3055899,
-     "name": "Butker"
-    },
     {
      "espn_id": 3915106,
      "name": "F. Johnson"
@@ -934,14 +942,6 @@
     {
      "espn_id": 4431561,
      "name": "Eason"
-    },
-    {
-     "espn_id": 4567747,
-     "name": "Nussmeier"
-    },
-    {
-     "espn_id": 4602984,
-     "name": "Pounds"
     }
    ]
   },
