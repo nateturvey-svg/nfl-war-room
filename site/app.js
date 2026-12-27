@@ -1339,7 +1339,7 @@
         })
         .join('') || '<p class="dim">No games left to predict.</p>') +
       (self.FINALS?.html(S.week) || '');
-    $('lists').innerHTML = listTable();
+    $('lists').innerHTML = (self.PARLAY?.html(S.week) || '') + listTable();
     $('mu').open = !!S.folds.mu;
     matchup();
   }

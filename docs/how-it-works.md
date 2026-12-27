@@ -97,11 +97,21 @@ Each lives in its own file in `site/features/` and joins the menu through `WR.ad
 | `mock.js` | First-round mock, inside the Draft page. Its likeliest version is the forecast in `advice.js`; trades appear when you shuffle or make one. `MOCK.run()` returns `picks: [{pick, team, player}]` |
 | `gm.js`, `office.js` | Be the GM. `office.js` holds the cap, trade value and need sums |
 | `players.js` | Search, compare and the watch list |
+| `parlay.js` | Parlay of the week, a fold at the bottom of This week |
 | `links.js` | Turns team and player names into links and makes long tables sortable, on every page |
 
 Betting lines appear only on the scorecard, for finished games. They go straight from the schedule file to
 `site/data/extras.json` and never reach the model or its cache. Run the checks with `node tests/test_features.js` and
 `python -m pytest tests/test_extras.py`. To rebuild an earlier week's snapshot: `python -m scout.extras --rebuild 15`.
+
+## Parlay of the week
+
+`scout/parlay.py` takes the model's three surest picks among the week's remaining games. It then reads DraftKings' prices from
+ESPN's scoreboard to show the payout. Prices never choose a pick, and nothing in `engine/` reads them. The parlay freezes in
+`data/parlays/` when its first game kicks off. `python -m backtests.parlay` replays the rule on every week since 2018 at real
+closing prices. Three picks hit 91 of 173 weeks (53%, expected 52%) and made 6 cents per $1, with a standard error of 8, so that
+could be luck. With a cut the size of Fliff's (about 6% a game) it would have lost 2 cents. The replay knows who started each
+game, so it is a little kinder than real life.
 
 ## One draft forecast
 

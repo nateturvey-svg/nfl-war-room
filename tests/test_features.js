@@ -367,6 +367,22 @@ setTimeout(() => {
     }
     assert.equal(FINALS.html(99), '');
   });
+  test('the parlay adds up, pays what its odds say, and stays quiet about other weeks', () => {
+    const P = JSON.parse(fs.readFileSync(path.join(dir, 'data/parlay.json')));
+    for (const w of P.weeks) {
+      const h = PARLAY.html(w.week),
+        t = PARLAY.terms(w);
+      assert(!/undefined|NaN|null|\[object/.test(h), `week ${w.week}`);
+      assert(!/\b([Ww]e|[Oo]ur|[Uu]s)\b/.test(h), `week ${w.week} says "we"`);
+      assert.equal(h.split('<li>').length - 1, 3);
+      assert(t.chance > 0 && t.chance < Math.min(...w.legs.map((x) => x.prob)));
+    }
+    const leg = (prob, price) => ({ prob, price, team: 'NYJ', over: 'BUF' }),
+      t = PARLAY.terms({ legs: [leg(0.5, 150), leg(0.5, -200), leg(0.8, 100)] });
+    assert(Math.abs(t.chance - 0.2) < 1e-9 && Math.abs(t.pay - 2.5 * 1.5 * 2) < 1e-9);
+    assert.equal(PARLAY.terms({ legs: [leg(0.5, null), leg(0.5, 100)] }).pay, null);
+    assert.equal(PARLAY.html(99), '');
+  });
   test('old addresses still lead somewhere', () => {
     for (const [a, b] of [
       ['free-agents-NYJ-DT', 'team'],

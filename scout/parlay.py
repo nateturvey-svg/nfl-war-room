@@ -11,6 +11,8 @@ from datetime import datetime, timezone
 from math import prod
 from pathlib import Path
 
+import pandas as pd
+
 from engine.inactives import BOARD, CODES, espn_week, get
 from engine.locks import iso, kickoff, when
 
@@ -55,7 +57,7 @@ def prices(season, week, kind, get=get):
 
 def grade(entry, games):
     """Mark each finished leg won, lost or push (a tie, which the bet simply drops)."""
-    scores = {g.game_id: (g.home_team, g.home_score, g.away_score) for g in games.itertuples() if g.home_score == g.home_score}
+    scores = {g.game_id: (g.home_team, g.home_score, g.away_score) for g in games.itertuples() if pd.notna(g.home_score)}
     for leg in entry["legs"]:
         if leg["game_id"] in scores:
             home, h, a = scores[leg["game_id"]]
@@ -91,8 +93,6 @@ def update(forecast, games, old, now, get=get):
 
 
 def main(now=None):
-    import pandas as pd
-
     forecast = json.loads((ROOT / "site" / "data" / "forecast.json").read_text(encoding="utf-8"))
     f = FOLDER / f"{forecast['season']}.json"
     old = json.loads(f.read_text(encoding="utf-8")) if f.exists() else []

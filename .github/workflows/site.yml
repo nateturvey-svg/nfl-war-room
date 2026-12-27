@@ -75,11 +75,14 @@ jobs:
         continue-on-error: true
       - name: Lock predictions for games that haven't kicked off
         run: python -m engine.locks
+      - name: Name the parlay of the week, or freeze it once its first game starts
+        run: python -m scout.parlay
+        continue-on-error: true
       - name: Save refreshed data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/boards data/inactives data/predictions data/snapshots site/data
+          git add data/boards data/inactives data/parlays data/predictions data/snapshots site/data
           git diff --cached --quiet && exit 0
           git commit -m "Refresh boards, predictions and site data"
           git stash --include-untracked --quiet     # downloads that aren't saved would block the pull
