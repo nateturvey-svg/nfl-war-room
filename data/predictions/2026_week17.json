@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 17,
- "locked_at": "2026-12-27T00:36Z",
+ "locked_at": "2026-12-27T01:03Z",
  "games": [
   {
    "game_id": "2026_17_BAL_CIN",
@@ -11,19 +11,18 @@
    "date": "2026-12-31",
    "time": "20:15",
    "neutral": false,
-   "home_prob": 0.7384,
-   "extra_prob": 0.7477,
+   "home_prob": 0.7497,
    "home_qb": "Joe Burrow",
    "away_qb": "Jacoby Brissett",
    "inactives": false,
    "lists": [],
    "home_score": 28,
    "away_score": 21,
-   "margin": 7.2513,
+   "margin": 7.6719,
    "odds": {
     "CIN": {
-     "playoffs": 0.953,
-     "champion": 0.0444
+     "playoffs": 0.982,
+     "champion": 0.0445
     },
     "BAL": {
      "playoffs": 0.0,
@@ -46,7 +45,7 @@
     ]
    },
    "kickoff": "2027-01-01T01:15Z",
-   "saved_at": "2026-12-27T00:35Z"
+   "saved_at": "2026-12-27T01:03Z"
   },
   {
    "game_id": "2026_17_WAS_JAX",
@@ -56,23 +55,22 @@
    "date": "2027-01-02",
    "time": "16:30",
    "neutral": false,
-   "home_prob": 0.7007,
-   "extra_prob": 0.7081,
+   "home_prob": 0.7005,
    "home_qb": "Trevor Lawrence",
    "away_qb": "Jayden Daniels",
    "inactives": false,
    "lists": [],
    "home_score": 25,
    "away_score": 19,
-   "margin": 5.9434,
+   "margin": 5.9407,
    "odds": {
     "JAX": {
      "playoffs": 1.0,
-     "champion": 0.0693
+     "champion": 0.0682
     },
     "WAS": {
-     "playoffs": 0.0753,
-     "champion": 0.0017
+     "playoffs": 0.0783,
+     "champion": 0.0027
     }
    },
    "out": {
@@ -89,7 +87,46 @@
     ]
    },
    "kickoff": "2027-01-02T21:30Z",
-   "saved_at": "2026-12-27T00:35Z"
+   "saved_at": "2026-12-27T01:03Z"
+  },
+  {
+   "game_id": "2026_17_KC_LAC",
+   "type": "REG",
+   "home": "LAC",
+   "away": "KC",
+   "date": "2027-01-02",
+   "time": "20:00",
+   "neutral": false,
+   "home_prob": 0.3032,
+   "home_qb": "Justin Herbert",
+   "away_qb": "Patrick Mahomes",
+   "inactives": false,
+   "lists": [],
+   "home_score": 18,
+   "away_score": 24,
+   "margin": -5.8199,
+   "odds": {
+    "LAC": {
+     "playoffs": 0.0,
+     "champion": 0.0
+    },
+    "KC": {
+     "playoffs": 0.9662,
+     "champion": 0.0372
+    }
+   },
+   "out": {
+    "LAC": [
+     "Tre Harris",
+     "Deane Leonard",
+     "Denzel Perryman"
+    ],
+    "KC": [
+     "Felix Anudike-Uzomah"
+    ]
+   },
+   "kickoff": "2027-01-03T01:00Z",
+   "saved_at": "2026-12-27T01:03Z"
   }
  ],
  "missed": []
