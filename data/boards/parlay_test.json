@@ -1,0 +1,43 @@
+{
+ "since": 2018,
+ "legs": 3,
+ "weeks": 173,
+ "hits": 91,
+ "said": 0.5167,
+ "pays": 1.9205,
+ "profit": 0.0558,
+ "error": 0.082,
+ "fliff": -0.0217,
+ "others": [
+  {
+   "legs": 2,
+   "weeks": 181,
+   "hits": 113,
+   "said": 0.661,
+   "pays": 1.4787,
+   "profit": -0.0539,
+   "error": 0.0569,
+   "fliff": -0.0995
+  },
+  {
+   "legs": 4,
+   "weeks": 173,
+   "hits": 70,
+   "said": 0.3811,
+   "pays": 2.5983,
+   "profit": 0.1141,
+   "error": 0.1118,
+   "fliff": 0.0055
+  },
+  {
+   "legs": 5,
+   "weeks": 162,
+   "hits": 46,
+   "said": 0.2852,
+   "pays": 3.5657,
+   "profit": 0.0428,
+   "error": 0.1409,
+   "fliff": -0.0836
+  }
+ ]
+}
