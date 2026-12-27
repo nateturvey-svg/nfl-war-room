@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import data, features, inactives, model, outlook, rooting, wind
+from . import bracket, data, features, inactives, model, outlook, rooting, wind
 from .season import NAMES, TEAMS, last_week, simulate
 
 TESTS = Path(__file__).resolve().parent.parent / "data" / "boards" / "win_tests.json"   # written by backtests/win_model.py
@@ -148,6 +148,8 @@ def run(sims=10_000, download=True, log=print):
     runs = {}
     table, finals = simulate(now, {p["game_id"]: p["home_prob"] for p in preds}, playoff_prob, sims, wobble=outlook.WOBBLE, runs=runs)
 
+    cup = bracket.fill(now, {p["game_id"]: p["home_prob"] for p in preds}, playoff_prob)
+
     # ---- per-team detail ----
     done = now[(now.game_type == "REG") & now.home_score.notna()]
     record = {t: [0, 0, 0] for t in TEAMS}
@@ -206,6 +208,7 @@ def run(sims=10_000, download=True, log=print):
              for _, g in bins.groupby("bucket") if len(g) >= 20]
     return {"season": season, "week": week, "updated": datetime.now(timezone.utc).isoformat(timespec="minutes"),
               "sims": sims, "sim": sim, "points_per_logodds": scores.points, "training_games": int((history.margin != 0).sum()), "predictions": preds, "teams": teams, "rooting": rooting.swings(runs, rooting.first_rounders(season)),
+              "bracket": cup,
               "finals": [{"afc": a, "nfc": n, "prob": c / sims} for (a, n), c in finals],
               "factors": factors.to_dict("records"), "weights": w, "results": results, "calibration": calib,
               "tests": json.loads(TESTS.read_text(encoding="utf-8")) if TESTS.exists() else None,

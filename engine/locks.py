@@ -8,6 +8,9 @@ under "before", so the effect of the news can be seen: win chance, expected
 score, who is out and both teams' season odds. The same goes to
 site/data/changes.json for the page.
 
+The playoff bracket is kept the same way, in data/predictions/{season}_bracket.json:
+saved once the field is set, and frozen when the first playoff game kicks off.
+
 A game that kicked off with nothing saved is listed under "missed", so it can't
 be passed off later as a real prediction.
 """
@@ -119,11 +122,32 @@ def picks(season, folder=FOLDER, weeks=2):
     return {g["game_id"]: g["home_prob"] for f in files for g in json.loads(f.read_text(encoding="utf-8"))["games"]}
 
 
+def save_bracket(forecast, games, now=None, folder=FOLDER):
+    """Save my playoff bracket until the first playoff game kicks off. Returns the saved bracket, if there is one."""
+    now = now or datetime.now(timezone.utc)
+    made, season, cup = when(forecast["updated"]), forecast["season"], forecast.get("bracket")
+    f = folder / f"{season}_bracket.json"
+    old = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
+    slate = games[(games.season == season) & (games.game_type != "REG")]
+    first = min((kickoff(g.gameday, g.gametime) for g in slate.itertuples()), default=None)
+    begun = slate.home_score.notna().any() or (first and max(made, now) >= first)
+    if cup and cup["set"] and not begun and not (old and when(old["saved_at"]) > made):
+        new = {"season": season, "saved_at": iso(made), "seeds": cup["seeds"], "champion": cup["champion"],
+               "games": [{k: g[k] for k in ("round", "conf", "home", "away", "home_prob", "winner")} for g in cup["games"]]}
+        if not old or any(new[k] != old[k] for k in ("seeds", "games")):
+            folder.mkdir(parents=True, exist_ok=True)
+            f.write_text(json.dumps(new, indent=1) + "\n", encoding="utf-8")
+            old = new
+    return old
+
+
 if __name__ == "__main__":
     import pandas as pd
 
     latest = json.loads((ROOT / "site" / "data" / "forecast.json").read_text(encoding="utf-8"))
-    files = save(latest, pd.read_parquet(ROOT / "data" / "cache" / "games.parquet"))
+    slate = pd.read_parquet(ROOT / "data" / "cache" / "games.parquet")
+    files = save(latest, slate)
+    (ROOT / "site" / "data" / "saved_bracket.json").write_text(json.dumps(save_bracket(latest, slate), separators=(",", ":")), encoding="utf-8")
     (ROOT / "site" / "data" / "changes.json").write_text(
         json.dumps({"season": latest["season"], "games": changes(latest["season"])}, separators=(",", ":")), encoding="utf-8")
     (ROOT / "site" / "data" / "saved_picks.json").write_text(json.dumps(picks(latest["season"]), separators=(",", ":")), encoding="utf-8")

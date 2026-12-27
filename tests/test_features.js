@@ -533,6 +533,90 @@ setTimeout(() => {
     assert(Math.abs(won[h].wins - lost[h].wins - 1) < 1e-9);
     assert(won[h].playoffs >= lost[h].playoffs && won[w].playoffs <= lost[w].playoffs);
   });
+  test('the playoff bracket matches the forecast, and follows results, live scores and my saved bracket', () => {
+    if (!F.bracket) return; // forecasts made before this page part existed
+    const ids = (L) => L.map((g) => [g.home, g.away, g.winner].join()).sort(),
+      B = F.bracket,
+      keep = { ...B },
+      n = [X.games.length, F.predictions.length],
+      live = LIVE.game;
+    LIVE.game = () => null;
+    assert.deepEqual(ids(CUP.build().games), ids(B.games));
+    for (const g of CUP.build().games) {
+      const f = B.games.find((x) => x.home === g.home && x.away === g.away);
+      assert(Math.abs(f.home_prob - g.p) < 0.002, `${g.away} at ${g.home}: ${g.p} against ${f.home_prob}`);
+    }
+    const page = (t, team) => {
+      S.team = t;
+      S.week = 'playoffs';
+      WR.redrawGames();
+      if (team) $c({ cup: team, r: '1' });
+      const h = byId.bracket.innerHTML;
+      assert(h.length > 2000 && !/undefined|NaN|\[object/.test(h), `${t} ${team}`);
+      assert(!/\b([Ww]e|[Oo]ur|[Uu]s)\b/.test(h), 'says "we"');
+      if (team) $c({ cup: team, r: '1' });
+      return h;
+    };
+    const $c = (d) => byId.bracket.onclick({ target: { closest: () => ({ dataset: d }) } });
+    CUP.use(null);
+    for (const t of Object.keys(F.teams)) page(t, B.seeds.AFC[3]);
+    if (B.games.some((g) => g.over)) return; // the made-up results below need an unplayed bracket
+
+    // the first wild card game is an upset, and the second is being played
+    const wc = CUP.build().games.filter((g) => g.round === 1 && g.conf === 'AFC'),
+      lose = wc[0].winner,
+      up = wc[0].home === lose ? wc[0].away : wc[0].home;
+    CUP.use({
+      season: F.season,
+      saved_at: '2027-01-15T15:00Z',
+      seeds: B.seeds,
+      champion: B.champion,
+      games: B.games,
+    });
+    B.set = true;
+    X.games.push({
+      id: 'x',
+      type: 'WC',
+      home: wc[0].home,
+      away: wc[0].away,
+      hs: +(up === wc[0].home),
+      as: +(up === wc[0].away),
+    });
+    F.predictions.push({
+      game_id: 'y',
+      type: 'WC',
+      week: 19,
+      date: '2027-01-17',
+      home: wc[1].home,
+      away: wc[1].away,
+      home_prob: 0.6,
+    });
+    LIVE.game = (id) =>
+      id === 'y' ? { p: 0.25, over: false, when: '3rd quarter', home: 3, away: 20 } : null;
+    const G = CUP.build().games;
+    assert(G.some((g) => g.round === 2 && [g.home, g.away].includes(up)));
+    assert(!G.some((g) => g.round > 1 && [g.home, g.away].includes(lose)));
+    assert(!G.find((g) => g.round === 2 && g.conf === 'AFC').sure);
+    assert.equal(CUP.path(lose, G).won[4], 0);
+    assert.equal(CUP.path(up, G).won[1], 1);
+    assert(Math.abs(CUP.path(wc[1].home, G).won[1] - 0.25) < 1e-9);
+    for (const t of B.seeds.AFC) {
+      const w = CUP.path(t, G).won;
+      for (let r = 2; r < 5; r++) assert(w[r] <= w[r - 1] + 1e-9 && w[r] >= 0, `${t} ${w}`);
+    }
+    const h = page(up, lose);
+    assert(
+      h.includes('My bracket has 0 of 1 right') &&
+        h.includes('✗ Missed') &&
+        h.includes('Their season is over'),
+    );
+    Object.assign(B, keep);
+    X.games.length = n[0];
+    F.predictions.length = n[1];
+    LIVE.game = live;
+    CUP.use(null);
+    S.week = F.week;
+  });
   test('old addresses still lead somewhere', () => {
     for (const [a, b] of [
       ['free-agents-NYJ-DT', 'team'],

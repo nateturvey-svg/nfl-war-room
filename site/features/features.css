@@ -692,3 +692,148 @@
     align-self: start;
   }
 }
+/* playoff bracket: on a phone the two conferences run down side by side, on a wide screen they meet in the middle */
+.cup {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 12px;
+  margin: 14px 0;
+}
+.cup > div {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.cup h4 {
+  margin: 0;
+  color: var(--dim);
+  font: 500 15px/1.2 var(--text);
+}
+.cup-say {
+  margin: 8px 0;
+  font: 400 26px/1.1 var(--title);
+}
+.cup-g {
+  display: grid;
+  gap: 2px;
+  margin: 2px;
+  background: var(--rim);
+  box-shadow: var(--box);
+}
+.cup-t {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  background: var(--bg);
+  color: inherit;
+  text-align: left;
+}
+.cup-t .helm {
+  width: 28px;
+  height: 21px;
+}
+.cup-t .seed {
+  width: 9px;
+  color: var(--dim);
+}
+.cup-t .nm {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cup-t .num {
+  font-size: 15px;
+}
+.cup-t.win {
+  background: var(--soft);
+  font-weight: 650;
+}
+.cup-t.lost {
+  color: var(--dim);
+}
+.cup-t[aria-pressed='true'] {
+  background: var(--first);
+  color: var(--k);
+}
+.cup-t[aria-pressed='true'] :is(.seed, .dim) {
+  color: inherit;
+}
+.cup .r4,
+.cup .cup-path {
+  grid-column: 1/-1;
+}
+.cup .r4 {
+  width: 100%;
+  max-width: 340px;
+  margin-inline: auto;
+}
+.cup .champ {
+  justify-content: center;
+}
+.cup-path {
+  padding: 14px;
+  background: var(--soft);
+}
+.cup-path h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cup-path td {
+  vertical-align: top;
+}
+@media (min-width: 1100px) {
+  .cup {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    column-gap: 7px;
+  }
+  .cup-t {
+    gap: 4px;
+    padding-inline: 5px;
+  }
+  .cup-t .helm {
+    width: 24px;
+    height: 18px;
+  }
+  .cup-t .nm,
+  .cup-t .num {
+    font-size: 14px;
+  }
+  .cup > .AFC,
+  .cup > .NFC,
+  .cup > .r4 {
+    grid-row: 1;
+    align-content: center;
+  }
+  .cup > .AFC.r1 {
+    grid-column: 1;
+  }
+  .cup > .AFC.r2 {
+    grid-column: 2;
+  }
+  .cup > .AFC.r3 {
+    grid-column: 3;
+  }
+  .cup > .r4 {
+    grid-column: 4;
+  }
+  .cup > .NFC.r3 {
+    grid-column: 5;
+  }
+  .cup > .NFC.r2 {
+    grid-column: 6;
+  }
+  .cup > .NFC.r1 {
+    grid-column: 7;
+  }
+  .cup .cup-path {
+    grid-row: 2;
+  }
+}

@@ -21,6 +21,7 @@ for the whole season. Both sizes were measured on past seasons.
 | `engine/rooting.py` | Splits the simulated seasons by who won each game, for "Who to root for" |
 | `engine/wind.py` | Wind forecasts for the next three days, from Open-Meteo. They lower expected points, never the win chance |
 | `engine/stakes.py` | Finds teams whose playoff seed is already locked |
+| `engine/bracket.py` | Fills in one playoff bracket: real results, then the favorite. `engine/locks.py` freezes it at the first playoff kickoff |
 | `engine/inactives.py` | Reads the inactive lists ESPN shows about 90 minutes before kickoff |
 | `engine/locks.py` | Keeps the last prediction before each kickoff in `data/predictions/` and never changes it afterwards |
 | `engine/forecast.py` | Runs all of the above to forecast the season |
