@@ -12,6 +12,8 @@ WOBBLE = 0.53    # typical size of a team's hidden strength shift, in log-odds
 STRENGTH = ["elo", "pass_off", "pass_def", "rush_off", "rush_def", "turnovers", "qb_change", "avail_off", "avail_def"]
 ROUNDS = ("WC", "DIV", "CON", "SB")
 TOTAL_COLS = ["points_for", "points_against", "pass_off", "pass_def", "rush_off", "rush_def", "qb_change", "avail_off", "avail_def"]
+WIND = 5.2         # total points lost per 10 mph of wind above CALM, from games in 2018-23. Check: python -m backtests.wind
+CALM = 10          # mph. Lighter wind than this made no difference
 TOTAL_SEASONS = 6   # scoring drifts over the years, so only recent seasons set the total
 
 
@@ -38,6 +40,11 @@ def soften(push, weeks_ahead):
     return {k: v * f if k in STRENGTH else v for k, v in push.items()}
 
 
+def wind_cost(mph):
+    """Points the wind is expected to take off the total. No forecast (None) means no change."""
+    return WIND * max((mph or 0) - CALM, 0) / 10
+
+
 class ScoreModel:
     """Expected margin and total points. The margin comes straight from the win chance, so the two always agree."""
 
@@ -56,10 +63,10 @@ class ScoreModel:
         """both: rows of the two teams' ratings added together. trim: how much of the gap from average to believe."""
         return self.w[0] + trim * ((np.asarray(both, float) - self.mean) / self.sd @ self.w[1:])
 
-    def predict(self, push, both, trim=1.0):
+    def predict(self, push, both, trim=1.0, wind=None):
         """The margin (home minus away) and a whole-number score that agrees with the pick."""
         margin = self.points * sum(push.values())
-        total = float(self.total([both[c] for c in TOTAL_COLS], trim))
+        total = float(self.total([both[c] for c in TOTAL_COLS], trim)) - wind_cost(wind)
         fav = round((total + abs(margin)) / 2)
         dog = min(round((total - abs(margin)) / 2), fav - 1)     # never print a tie
         home, away = (fav, dog) if margin >= 0 else (dog, fav)

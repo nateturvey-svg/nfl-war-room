@@ -205,6 +205,13 @@
    "result": "No help."
   },
   {
+   "idea": "Wind and playing style",
+   "tried": "Strong wind against passing and running strength, run-heavy play calling and deep passing",
+   "gain": -0.4,
+   "se": 0.3,
+   "result": "No help. Wind now trims expected scores only."
+  },
+  {
    "idea": "Late season",
    "tried": "Teams already eliminated",
    "gain": -0.1,

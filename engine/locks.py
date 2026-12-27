@@ -21,7 +21,7 @@ FOLDER = ROOT / "data" / "predictions"
 EASTERN = ZoneInfo("America/New_York")
 AHEAD = timedelta(days=7)  # going by date, not week, so one postponed game can't hold up the next week's
 KEEP = ("game_id", "type", "home", "away", "date", "time", "neutral", "home_prob", "home_qb", "away_qb", "inactives", "lists",
-        "home_score", "away_score", "margin")
+        "home_score", "away_score", "margin", "wind")
 BEFORE = ("home_prob", "home_score", "away_score", "margin", "home_qb", "away_qb", "odds", "out", "saved_at")
 
 

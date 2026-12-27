@@ -1200,6 +1200,10 @@
     const G = C?.games || [];
     return `<h3 style="margin-top:28px">Before and after the inactive lists</h3>${G.length ? `<div class="scroll"><table><thead><tr><th>Game<th>Before<th>After<th>Change<th>Newly out<th>Playoff odds<th>Title odds</tr></thead><tbody>${G.map((g) => `<tr class="${[g.home, g.away].includes(S.team) ? 'mine' : ''}"><td>${esc(last(g.away))} at ${esc(last(g.home))}<br><span class="small dim">Week ${g.week}</span><td>${call(g.before, g)}<td>${call(g, g)}<td>${swung(g)}<td class="small">${outText(g)}${g.note ? `. <span class="dim">${esc(g.note)}</span>` : ''}<td class="small">${oddsText(g, 'playoffs')}<td class="small">${oddsText(g, 'champion')}</tr>`).join('')}</tbody></table></div><p class="small dim">“Before” is the last forecast made before either team posted its list. Season odds also move with other games decided or updated in between, and by a fraction of a point by chance.</p>` : '<p class="small dim">Once teams post their lists on game day, each game’s numbers from before and after are kept here.</p>'}`;
   }
+  const windy = (p) => {
+    const n = Math.round(p.wind_cost || 0);
+    return n ? `<p class="small"><b>Windy.</b> The forecast is ${Math.round(p.wind)} mph, which takes about ${n} ${n === 1 ? 'point' : 'points'} off the expected total. It doesn’t change the pick.</p>` : '';
+  };
   function argue(p, h) {
     const f = O?.favorites?.[p.game_id];
     return f && f !== (h >= 0.5 ? p.home : p.away)
@@ -1243,7 +1247,7 @@
               `<div class="side${t === fav ? ' win' : ''}">${PX.helmet(t)}<span class="who">${k === 'home' ? 'at ' : ''}<b>${esc(last(t))}</b> <span class="small dim">${rec(t)}<span class="qb">, ${esc(L.on ? L[k].qb : p[k + '_qb'])}</span></span></span><span class="num">${v}%</span><span class="num">${n}</span></div>`,
             hp = Math.round(h * 100);
           return `${head}<div class="game${my(p) ? ' my' : ''}${started(p) ? ' past' : ''}" data-g="${p.game_id}"><div>${side(p.away, 'away', 100 - hp, pts[0])}${side(p.home, 'home', hp, pts[1])}</div>
-  <div class="say">${!started(p) && p.inactives ? '<span class="tag new">Inactives are in</span>' : ''}${L.on ? `<p class="dim">Your lineups. It was ${esc(last(p.home))} ${pct(p.home_prob)}.</p>` : ''}${p.locked.map((t) => `<p>The ${esc(last(t))} may rest starters.</p>`).join('')}${argue(p, h)}${moved(p)}<div class="folds"><details data-d="why"${o.includes('why') ? ' open' : ''}><summary>${reason(q, fav, p.home)}</summary>${pushes(q, p.home, p.away)}</details>
+  <div class="say">${!started(p) && p.inactives ? '<span class="tag new">Inactives are in</span>' : ''}${L.on ? `<p class="dim">Your lineups. It was ${esc(last(p.home))} ${pct(p.home_prob)}.</p>` : ''}${p.locked.map((t) => `<p>The ${esc(last(t))} may rest starters.</p>`).join('')}${argue(p, h)}${windy(p)}${moved(p)}<div class="folds"><details data-d="why"${o.includes('why') ? ' open' : ''}><summary>${reason(q, fav, p.home)}</summary>${pushes(q, p.home, p.away)}</details>
   ${
     edit
       ? `<details data-d="line"${o.includes('line') ? ' open' : ''}><summary>Change lineups</summary><label class="row"><input type="checkbox" data-on style="width:22px;height:22px"${L.on ? ' checked' : ''}> Use these lineups</label><div class="two" style="margin-top:10px;gap:20px">${[
@@ -1353,7 +1357,7 @@
 <div>${
       F.sim
         ? `<details class="fold" data-fold="h-seasonodds"${S.folds['h-seasonodds'] ? ' open' : ''}><summary><b>Season odds</b><span class="dim small">Thousands of replays of what’s left</span></summary><div><p>The rest of the season is played out ${F.sims.toLocaleString()} times. Ratings go stale, so the strength gap shrinks about ${Math.round((F.tests?.fade.all ?? 0.053) * 100)}% for each week ahead. Each run also makes every team a little better or worse than it looks, because some always turn out that way.</p></div></details>
-<details class="fold" data-fold="h-expectedscores"${S.folds['h-expectedscores'] ? ' open' : ''}><summary><b>Expected scores</b><span class="dim small">A rough guide</span></summary><div><p>The margin comes straight from the win chance. Total points come from how much both teams score and allow. A typical miss is about 10 points, so treat a score as a rough guide.</p></div></details>`
+<details class="fold" data-fold="h-expectedscores"${S.folds['h-expectedscores'] ? ' open' : ''}><summary><b>Expected scores</b><span class="dim small">A rough guide</span></summary><div><p>The margin comes straight from the win chance. Total points come from how much both teams score and allow. Within three days of an outdoor game, a forecast of more than 10 mph of wind lowers the total. A typical miss is about 10 points, so treat a score as a rough guide.</p></div></details>`
         : ''
     }
 <details class="fold" data-fold="h-teamneeds"${S.folds['h-teamneeds'] ? ' open' : ''}><summary><b>Team needs</b><span class="dim small">Skills against the other 31 teams</span></summary><div><p>Every position group is measured on the skills that define it, such as pressures per pass snap and run stops per run snap for defensive tackles, then compared with the other 31 teams. Expiring contracts raise the need, and you set how much.</p></div></details>

@@ -18,11 +18,13 @@ for the whole season. Both sizes were measured on past seasons.
 | `engine/model.py` | Learns the weights, tests them on past seasons, ranks the factors |
 | `engine/season.py` | Standings, tiebreakers, seeding and season simulation |
 | `engine/outlook.py` | Trims confidence in distant games, and turns a win chance into a margin and score |
+| `engine/wind.py` | Wind forecasts for the next three days, from Open-Meteo. They lower expected points, never the win chance |
 | `engine/stakes.py` | Finds teams whose playoff seed is already locked |
 | `engine/inactives.py` | Reads the inactive lists ESPN shows about 90 minutes before kickoff |
 | `engine/locks.py` | Keeps the last prediction before each kickoff in `data/predictions/` and never changes it afterwards |
 | `engine/forecast.py` | Runs all of the above to forecast the season |
 | `backtests/win_model.py` | Checks forecasts made weeks ahead, season odds and scores (`python -m backtests.win_model`) |
+| `backtests/wind.py` | Checks the wind trim on past forecasts (`python -m backtests.wind`) |
 | `backtests/outside_check.py` | Grades the finished forecast against betting favorites. The model never reads its output |
 | `tests/test_engine.py` | Checks for leaks from the future, betting data and wrong seeding |
 
@@ -38,6 +40,8 @@ Every season is predicted by a model trained only on earlier seasons.
 - From what is known on a Tuesday (last week's roster and quarterback): 65.1% of 2,445 games since 2018, against 65.7% with the real starters
 - Favorites given 70% or more in games 9+ weeks away were given 78% and won 66%. With the trim it is 74% and 75%
 - Predicted margins miss by 10.0 points on average, total points by 10.6
+- Wind trims expected points by 5.2 for every 10 mph above 10. Using the forecast from the day before, 134 windy games since 2024
+  finished 3.9 points under the untrimmed total, and the trim cut the average miss from 9.5 to 9.2 points. The gain is about twice its standard error
 - Outside check only: betting favorites won 66.3% of the same 2,445 games. In the 323 where the model disagreed, it was right 48% of the time
 - Seeding logic matches all 36 wild-card matchups from 2020 to 2025
 
@@ -52,7 +56,7 @@ Real inactive lists helped a little and are: on 2,180 games since 2019, they pic
 65.3% with the injury report alone. That gap is small enough that some of it could be luck.
 
 These didn't clearly help either, so the 12 factors stay as they were: weighting injuries by position,
-dropping the three weakest factors, better defensive numbers, division games, visiting fans, domes and weather, and late-season
+dropping the three weakest factors, better defensive numbers, division games, visiting fans, domes and weather, wind by playing style, and late-season
 motivation. The code for rejected ideas isn't kept. Results are in `data/boards/win_tests.json` and on the site's Track record page.
 
 ## The team-building board
