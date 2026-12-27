@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 17,
- "locked_at": "2026-12-27T18:21Z",
+ "locked_at": "2026-12-27T18:26Z",
  "games": [
   {
    "game_id": "2026_17_BAL_CIN",
@@ -19,6 +19,7 @@
    "home_score": 29,
    "away_score": 20,
    "margin": 8.281,
+   "wind": null,
    "odds": {
     "CIN": {
      "playoffs": 0.9858,
@@ -47,7 +48,7 @@
     ]
    },
    "kickoff": "2027-01-01T01:15Z",
-   "saved_at": "2026-12-27T18:20Z"
+   "saved_at": "2026-12-27T18:25Z"
   },
   {
    "game_id": "2026_17_WAS_JAX",
@@ -65,6 +66,7 @@
    "home_score": 25,
    "away_score": 20,
    "margin": 4.824,
+   "wind": null,
    "odds": {
     "JAX": {
      "playoffs": 1.0,
@@ -89,7 +91,7 @@
     ]
    },
    "kickoff": "2027-01-02T21:30Z",
-   "saved_at": "2026-12-27T18:20Z"
+   "saved_at": "2026-12-27T18:25Z"
   },
   {
    "game_id": "2026_17_KC_LAC",
@@ -107,6 +109,7 @@
    "home_score": 18,
    "away_score": 24,
    "margin": -5.8157,
+   "wind": null,
    "odds": {
     "LAC": {
      "playoffs": 0.0,
@@ -129,7 +132,7 @@
     ]
    },
    "kickoff": "2027-01-03T01:00Z",
-   "saved_at": "2026-12-27T18:20Z"
+   "saved_at": "2026-12-27T18:25Z"
   },
   {
    "game_id": "2026_17_BUF_MIA",
@@ -147,6 +150,7 @@
    "home_score": 15,
    "away_score": 31,
    "margin": -16.2129,
+   "wind": null,
    "odds": {
     "MIA": {
      "playoffs": 0.0,
@@ -173,7 +177,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-27T18:20Z"
+   "saved_at": "2026-12-27T18:25Z"
   },
   {
    "game_id": "2026_17_IND_CLE",
@@ -191,6 +195,7 @@
    "home_score": 23,
    "away_score": 19,
    "margin": 3.6973,
+   "wind": null,
    "odds": {
     "CLE": {
      "playoffs": 0.4311,
@@ -221,7 +226,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-27T18:20Z"
+   "saved_at": "2026-12-27T18:25Z"
   },
   {
    "game_id": "2026_17_LA_TB",
@@ -239,6 +244,7 @@
    "home_score": 19,
    "away_score": 24,
    "margin": -5.1695,
+   "wind": null,
    "odds": {
     "TB": {
      "playoffs": 0.0,
@@ -262,7 +268,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-27T18:20Z"
+   "saved_at": "2026-12-27T18:25Z"
   },
   {
    "game_id": "2026_17_MIN_NYJ",
@@ -280,6 +286,7 @@
    "home_score": 20,
    "away_score": 21,
    "margin": -1.1005,
+   "wind": null,
    "odds": {
     "NYJ": {
      "playoffs": 0.0,
@@ -304,7 +311,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-27T18:20Z"
+   "saved_at": "2026-12-27T18:25Z"
   },
   {
    "game_id": "2026_17_NO_ATL",
@@ -322,6 +329,7 @@
    "home_score": 22,
    "away_score": 20,
    "margin": 1.2184,
+   "wind": null,
    "odds": {
     "ATL": {
      "playoffs": 0.0,
@@ -350,7 +358,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-27T18:20Z"
+   "saved_at": "2026-12-27T18:25Z"
   },
   {
    "game_id": "2026_17_NYG_DAL",
@@ -368,6 +376,7 @@
    "home_score": 27,
    "away_score": 24,
    "margin": 3.285,
+   "wind": null,
    "odds": {
     "DAL": {
      "playoffs": 0.0,
@@ -395,7 +404,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-27T18:20Z"
+   "saved_at": "2026-12-27T18:25Z"
   },
   {
    "game_id": "2026_17_PIT_TEN",
@@ -413,6 +422,7 @@
    "home_score": 20,
    "away_score": 23,
    "margin": -2.4265,
+   "wind": null,
    "odds": {
     "TEN": {
      "playoffs": 0.0,
@@ -439,7 +449,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-27T18:20Z"
+   "saved_at": "2026-12-27T18:25Z"
   },
   {
    "game_id": "2026_17_SEA_CAR",
@@ -457,6 +467,7 @@
    "home_score": 22,
    "away_score": 25,
    "margin": -2.8368,
+   "wind": null,
    "odds": {
     "CAR": {
      "playoffs": 1.0,
@@ -480,7 +491,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-27T18:20Z"
+   "saved_at": "2026-12-27T18:25Z"
   }
  ],
  "missed": []
