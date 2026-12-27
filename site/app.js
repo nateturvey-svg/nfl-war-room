@@ -307,10 +307,12 @@
   function drCard(p, score, t, label = 'Fit') {
     const r = t && chance(p, t);
     return card(
-      PX.helmet('prospect'),
-      `<span class="tag pos">${dt(p.pos)}</span> <strong>${esc(p.name)}</strong>${p.declared ? ' <span class="tag">Declared</span>' : ''}${p.big?.change >= 8 ? ' <span class="tag hot">Big-game player</span>' : p.big?.change <= -12 ? ' <span class="tag cold">Quieter in big games</span>' : ''}<div class="small dim">${esc([p.spot, p.school].filter(Boolean).join(', '))}</div>`,
-      r ? `<b class="num">${pct(r[0])}</b><span class="small dim">there at pick ${r[1]}</span>` : '',
-      score,
+      label === 'Rank'
+        ? `<span class="num rank">${score}</span>`
+        : `<span class="posbox">${dt(p.pos)}</span>`,
+      `<strong>${esc(p.name)}</strong><div class="small dim">${esc([label === 'Rank' && !p.spot && dt(p.pos), p.spot, p.school, p.declared && 'declared', p.big?.change >= 8 ? 'better in big games' : p.big?.change <= -12 && 'quieter in big games'].filter(Boolean).join(', '))}</div>`,
+      r ? `<b class="num">${pct(r[0])}</b><span class="small dim">at pick ${r[1]}</span>` : '',
+      label === 'Rank' ? null : score,
       label,
       `<div><p class="small">Consensus rank ${p.rank}. ${esc([p.ht && `${Math.floor(p.ht / 12)}'${p.ht % 12}"`, p.wt && p.wt + ' lb'].filter(Boolean).join(', '))}</p>${p.line ? `<p class="small">${esc(p.line)}</p>` : ''}${p.big?.line ? `<p class="small">Against top-30 teams, ${p.big.games} ${p.big.games === 1 ? 'game' : 'games'}: ${esc(p.big.line)}</p>` : ''}</div><div>${p.pos === 'OL' ? '<div class="small dim">No public stats for linemen</div>' : bars(p.skills, D.college_skills[p.pos])}</div>`,
     );
@@ -334,8 +336,8 @@
       .join('')}</span>`;
   // First visit: what this is, and 32 helmets to choose from.
   function welcome() {
-    $('start-out').innerHTML = `<h2>NFL war room</h2>
-  <p class="lede">I built a model that picks every NFL game, then used it to plan the offseason for all 32 teams. Pick yours to start.</p>
+    $('start-out').innerHTML = `<h2>Pick your team</h2>
+  <p class="lede">I built a model that picks every NFL game, then used it to plan the offseason for all 32 teams.</p>
   <div class="pick32">${Object.entries(SEASON.DIVISIONS)
     .map(
       ([d, T]) =>
@@ -384,10 +386,10 @@
             [pct(t.playoffs), 'to make playoffs'],
             [pct(t.champion), 'to win Super Bowl'],
           ]),
-      [m0(room(S.team)), 'projected 2027 cap room', 1],
+      [m0(room(S.team)), '2027 cap room', 1],
       [
         P.length ? P.join(', ') : 'None',
-        P.length > 1 ? 'projected first-round picks' : 'projected first-round pick',
+        P.length > 1 ? 'likely first-round picks' : 'likely first-round pick',
         1,
       ],
     ]
@@ -494,7 +496,7 @@
       q = starterQB(T),
       left = L.length - s.more;
     $('fa-list').innerHTML =
-      `<p style="margin:4px 0 8px">${pos === 'QB' && set ? `The ${N} are set. ${esc(q.name)} has ${aPct(q.chance)} chance to start Week 1, so nobody here is a real target.` : set ? `The ${N} already have their ${POS[pos].toLowerCase()} starters signed for 2027, so this isn’t a place to spend.` : `${SLOTS[pos] > 1 ? `${openings(T, pos)} of ${SLOTS[pos]} starting spots ${openings(T, pos) === 1 ? 'is' : 'are'}` : 'The starting job is'} open for 2027. ${room(T) < 0 ? `The ${N} are ${m0(-room(T))} over the cap, so these assume they rework some contracts first.` : `The ${N} have about ${m0(room(T))} to spend.`}`}</p>${pos === 'OL' ? '<p class="small dim">Linemen are ranked mostly by snaps, market value and age, because public stats say little about them.</p>' : ''}<div class="cards">${
+      `<p style="margin:4px 0 8px">${pos === 'QB' && set ? `The ${N} are set. ${esc(q.name)} has ${aPct(q.chance)} chance to start Week 1, so nobody here is a real target.` : set ? `The ${N} already have their ${POS[pos].toLowerCase()} starters signed for 2027, so this isn’t a place to spend.${need(T, pos) >= 45 ? ' The need is for better play, which the draft can bring.' : ''}` : `${SLOTS[pos] > 1 ? `${openings(T, pos)} of ${SLOTS[pos]} starting spots ${openings(T, pos) === 1 ? 'is' : 'are'}` : 'The starting job is'} open for 2027. ${room(T) < 0 ? `The ${N} are ${m0(-room(T))} over the cap, so these assume they rework some contracts first.` : `The ${N} have about ${m0(room(T))} to spend.`}`}</p>${pos === 'OL' ? '<p class="small dim">Linemen are ranked mostly by snaps, market value and age, because public stats say little about them.</p>' : ''}<div class="cards">${
         L.slice(0, s.more)
           .map((p) => faCard(p, fit(p)))
           .join('') ||
@@ -521,7 +523,8 @@
   function qbBox(t) {
     const Q = D.qbs[t],
       cur = Q.qbs.find((q) => q.current),
-      rest = 1 - Q.chance;
+      rest =
+        1 - Q.qbs.filter((q) => q.chance >= 0.03).reduce((a, q) => a + Math.round(q.chance * 100), 0) / 100;
     return `<h3>Who starts in Week 1 of 2027?</h3><div class="odds" style="margin:10px 0 8px">${Q.qbs
       .filter((q) => q.chance >= 0.03)
       .map(
@@ -571,21 +574,26 @@
       .filter((p) => s.pos === 'All' || p.pos === s.pos)
       .filter((p) => s.skill === 'rank' || p.skills[s.skill] != null)
       .sort((a, b) => (s.skill === 'rank' ? a.rank - b.rank : b.skills[s.skill] - a.skills[s.skill]));
-    $('dr-list').innerHTML = `<div class="cards">${L.slice(0, S.more)
-      .map((p) =>
-        drCard(
-          p,
-          s.skill === 'rank' ? p.rank : Math.round(p.skills[s.skill]),
-          S.team,
-          s.skill === 'rank' ? 'Rank' : defs[s.skill].label,
-        ),
+    $('dr-list').innerHTML =
+      `<p class="small dim" style="margin-bottom:6px">The percentage is the chance he’s still there at that ${esc(last(S.team))} pick.</p><div class="cards${s.skill === 'rank' ? ' ranked' : ''}">${L.slice(
+        0,
+        S.more,
       )
-      .join(
-        '',
-      )}</div>${L.length > S.more ? `<button class="chip" id="dr-more" style="margin-top:18px">Show ${Math.min(25, L.length - S.more)} more</button>` : ''}`;
+        .map((p) =>
+          drCard(
+            p,
+            s.skill === 'rank' ? p.rank : Math.round(p.skills[s.skill]),
+            S.team,
+            s.skill === 'rank' ? 'Rank' : defs[s.skill].label,
+          ),
+        )
+        .join(
+          '',
+        )}</div>${L.length > S.more ? `<button class="chip" id="dr-more" style="margin-top:18px">Show ${Math.min(25, L.length - S.more)} more</button>` : ''}`;
     const mine = D.order.filter((o) => o.owner === S.team),
       official = D.order.length > 224,
       size = Math.ceil(Math.max(...D.order.map((o) => o.pick - firstPick(o.round))) + 1);
+    $('draft-title').textContent = `The ${last(S.team)}’ 2027 draft`;
     $('order').innerHTML = mine.length
       ? `<div class="rounds">${[1, 2, 3, 4, 5, 6, 7]
           .map((r) => {
@@ -601,13 +609,21 @@
   )
     .map(
       ({ o, x, p }) =>
-        `<tr><td class="n">${o.pick}<td><b>${esc(x.name)}</b>, ${dt(x.pos)}<td class="n">${pct(p)}<td>${o.from === S.team ? 'Own pick' : esc(nm(o.from))} <span class="dim small">${esc(o.note)}</span></tr>`,
+        `<tr><td class="n">${o.pick}<td><b>${esc(x.name)}</b>, ${dt(x.pos)}<td class="n">${pct(p)}<td>${o.from === S.team ? 'Own pick' : esc(nm(o.from))} <span class="dim small">${esc(spelled(o.note))}</span></tr>`,
     )
     .join('')}</tbody></table></div>`
       : '<p>No picks this year.</p>';
     $('order').innerHTML +=
       `<p class="small dim" style="margin-top:8px">${official ? '' : 'Rounds 5 to 7 are approximate until the league adds compensatory picks.'}</p>`;
   }
+  // pick notes come with team codes
+  const spelled = (x) =>
+    x
+      .replace(/\b([A-Z]{2,3}) gets\b/g, (m, k) => (D.teams[k] ? `the ${last(k)} get` : m))
+      .replace(/\b([A-Z]{2,3})'s\b/g, (m, k) => (D.teams[k] ? `the ${last(k)}’` : m))
+      .replace(/\b[A-Z]{2,3}\b/g, (k) => (D.teams[k] ? `the ${last(k)}` : k))
+      .replaceAll("'", '’')
+      .replace(/(^|\. )the /g, '$1The ');
   const firstPick = (r) => Math.min(...D.order.filter((o) => o.round === r).map((o) => o.pick));
   const checked = (st, label) => {
     if (!st) return '';
@@ -635,6 +651,10 @@
       rows.length
         ? `<div class="scroll"><table><thead><tr>${head.map((h, i) => `<th${i > 1 ? ' class="n"' : ''}>${h}`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td${i > 1 ? ' class="n"' : ''}>${c}`).join('')}</tr>`).join('')}</tbody></table></div>`
         : `<p class="dim">${none}</p>`;
+    const firstTwo = (L) =>
+      `${L.slice(0, 2)
+        .map((p) => esc(p.name))
+        .join(', ')}${L.length > 2 ? ` and ${L.length - 2} more` : ''}`;
     const r = room(T),
       worse = N.filter((x) => x[1] < r).length,
       spent = S.cap - r,
@@ -663,36 +683,50 @@
       '',
     )}${seg(rest, 'e', 'Everyone else', `Everyone else and dead money, ${m1(rest)}`)}${r > 0 ? seg(r, 'r', `${m0(r)} open`, `Open, ${m1(r)}`) : ''}${r < 0 ? `<u style="left:${(S.cap / full) * 100}%"></u>` : ''}</div>
   <p class="small dim">${r < 0 ? 'The line is the cap. Everything past it has to go.' : 'Each block is one player’s 2027 cap hit. The green end is open.'}</p>
-  <div style="margin:10px 0 18px">${checked(D.league_status, 'Cap, GM and win rate sources')}</div>
-  <div class="two"><div><label class="small" for="cap-in">2027 salary cap: <b id="cap-v">${m0(S.cap)}</b></label><input type="range" id="cap-in" min="${Math.round(R.cap) - 15}" max="${Math.round(R.cap) + 10}" step="1" value="${S.cap}"></div><p class="small dim">${esc(R.cap_note)} Moving this changes cap room and realistic prices across the site.</p></div>
-  <div class="two" style="margin-top:28px"><div><h3>Biggest 2027 cap hits</h3>${tab(
+  <div class="two"><div><label class="small" for="cap-in">2027 salary cap: <b id="cap-v">${m0(S.cap)}</b></label><input type="range" id="cap-in" min="${Math.round(R.cap) - 15}" max="${Math.round(R.cap) + 10}" step="1" value="${S.cap}"></div><p class="small dim">${esc(R.cap_note.replaceAll("'", '’'))} Moving this changes cap room and realistic prices across the site.</p></div>
+  <h3 class="sec">Biggest 2027 cap hits</h3>${tab(
     ['Player', 'Pos', 'Cap hit', 'Through'],
     t.big.map((p) => [esc(p.name), dt(p.pos), m1(p.cap), p.end ?? '']),
     'None listed.',
-  )}</div>
-  <div><h3>Own free agents</h3>${tab(
-    ['Player', 'Pos', 'Realistic price', 'Tag'],
-    own.map((p) => [
-      esc(p.name),
-      dt(p.pos),
-      p.type === 'Restricted' ? 'Restricted' : realish(p, T),
-      m1(R.tags[p.pos]),
-    ]),
-    'None on the list.',
-  )}</div>
-  <div><h3>Could be cut for savings</h3>${tab(
-    ['Player', 'Pos', 'Saves', 'Dead money'],
-    t.cuts.map((p) => [esc(p.name), dt(p.pos), m1(p.save), m1(p.dead)]),
-    'Nobody stands out as paid well above their value.',
-  )}</div>
-  <div><h3>Contracts to settle next</h3>${tab(
-    ['Player', 'Pos', 'Worth', '2027 cap hit'],
-    t.last_year.map((p) => [esc(p.name), dt(p.pos), m1(p.worth), m1(p.cap)]),
-    'No major contracts end after 2027.',
-  )}${t.options.length ? `<p class="small" style="margin-top:8px">Fifth-year option decisions due this spring: ${t.options.map((o) => `${esc(o.name)} at ${m1(o.option)}`).join(', ')}.</p>` : ''}</div></div>
+  )}
+  ${fold(
+    'cap-own',
+    'Own free agents',
+    own.length ? firstTwo(own) : 'None',
+    `${tab(
+      ['Player', 'Pos', 'Realistic price', 'Tag'],
+      own.map((p) => [
+        esc(p.name),
+        dt(p.pos),
+        p.type === 'Restricted' ? 'Restricted' : realish(p, T),
+        m1(R.tags[p.pos]),
+      ]),
+      'None on the list.',
+    )}`,
+  )}
+  ${fold(
+    'cap-cut',
+    'Could be cut for savings',
+    t.cuts.length ? firstTwo(t.cuts) : 'Nobody stands out',
+    `${tab(
+      ['Player', 'Pos', 'Saves', 'Dead money'],
+      t.cuts.map((p) => [esc(p.name), dt(p.pos), m1(p.save), m1(p.dead)]),
+      'Nobody stands out as paid well above their value.',
+    )}`,
+  )}
+  ${fold(
+    'cap-next',
+    'Contracts to settle next',
+    t.last_year.length ? firstTwo(t.last_year) : 'None after 2027',
+    `${tab(
+      ['Player', 'Pos', 'Worth', '2027 cap hit'],
+      t.last_year.map((p) => [esc(p.name), dt(p.pos), m1(p.worth), m1(p.cap)]),
+      'No major contracts end after 2027.',
+    )}${t.options.length ? `<p class="small" style="margin-top:8px">Fifth-year option decisions due this spring: ${t.options.map((o) => `${esc(o.name)} at ${m1(o.option)}`).join(', ')}.</p>` : ''}`,
+  )}
   ${t.void.length ? `<p style="margin-top:14px">Charges left by contracts that end or void: ${t.void.map((v) => `${esc(v.name)}, ${m1(v.cap)} on the 2027 cap`).join('; ')}.</p>` : ''}
-  <h3 class="sec">Deadlines</h3><ul class="tl">${R.dates.map(([a, b]) => `<li${a < today ? ' class="dim"' : ''}><b>${d(a)}</b><span>${esc(b)}</span></li>`).join('')}</ul>
-  <h3 class="sec">Around the league</h3>${league()}`;
+  <h3 class="sec">Deadlines</h3><ul class="tl">${R.dates.map(([a, b]) => `<li${a < today ? ' class="dim"' : ''}><b>${d(a)}</b><span>${esc(b.replaceAll("'", '’'))}</span></li>`).join('')}</ul>
+  <h3 class="sec">Around the league</h3>${league()}<div style="margin:10px 0 18px">${checked(D.league_status, 'Cap, GM and win rate sources')}</div>`;
     $('cap-in').oninput = (e) => {
       S.cap = +e.target.value;
       $('cap-v').textContent = m0(S.cap);
@@ -765,7 +799,7 @@
       cal = F.calibration,
       W = winTests();
     $('p-record').innerHTML =
-      `<h2>${pct(G.this_season.accuracy)} of games right this season</h2><div id="sc"></div>
+      `<h2 id="rec-title">${pct(G.this_season.accuracy)} of games right this season</h2><div id="sc"></div>
   <div class="two" style="margin-top:34px"><div><h3>Are the percentages honest?</h3>
   <p style="margin-top:8px">When I say 70%, teams should win about 7 times in 10. The closer each bar ends to its yellow marker, the more you can trust the number.</p>
   <p style="margin-top:12px">Across ${G.all.games.toLocaleString()} games in seasons the model hadn’t seen, it got ${pct(G.all.accuracy)}. Always taking the home team gets ${pct(G.home_always)}.</p>${O ? `<p style="margin-top:12px">Since ${O.since} it’s at ${pct(O.model, 1)}, and betting favorites won ${pct(O.favorite, 1)} of the same ${O.games.toLocaleString()} games. Betting lines are only this outside check and never go into the model.</p>` : ''}</div>
@@ -794,7 +828,7 @@
   <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Busiest rookies of ${R.season}<th class="n">Board rank<th class="n">Real pick<th class="n">Snaps</tr></thead><tbody>${d.best.map((x) => `<tr><td>${PX.helmet(x.team)}${esc(x.name)}<td class="n">${x.rank}<td class="n">${x.pick}<td class="n">${pct(x.share)}`).join('')}</tbody></table></div>`,
   )}
   ${fold('r-qb', 'Quarterback jobs', 'Who kept the job', `<p>For ${R.qb.teams} team seasons since 2018, it called whether the likeliest quarterback would keep the job right ${pct(R.qb.right)} of the time. The odds matched what happened.</p><div class="scroll"><table><thead><tr><th>Odds it gave<th class="n">Kept the job<th class="n">Cases</tr></thead><tbody>${R.qb.bands.map((b) => `<tr><td>${pct(b.said)}<td class="n">${pct(b.happened)}<td class="n">${b.n}`).join('')}</tbody></table></div>`)}
-  ${fold('r-other', 'Also tested', 'Ideas tried along the way', R.other.map(([a, b]) => `<p style="margin-bottom:12px"><b>${esc(a)}.</b> ${esc(b)}</p>`).join(''))}</div>`;
+  ${fold('r-other', 'Also tested', 'Ideas tried along the way', R.other.map(([a, b]) => `<p style="margin-bottom:12px"><b>${esc(a)}${a.endsWith('?') ? '' : '.'}</b> ${esc(b).replaceAll('&#39;', '’').replaceAll("'", '’')}</p>`).join(''))}</div>`;
   }
   // ---- the game plan ----
   function fired(t) {
@@ -935,7 +969,8 @@
     ]
       .map(([k, l]) => `<button class="chip" data-plan="${k}" aria-pressed="${S.plan === k}">${l}</button>`)
       .join('');
-    $('plan-out').innerHTML = S.plan === 'do' ? should(T, N, P, w, g) : will(T, N, P, w, g);
+    $('plan-out').innerHTML =
+      S.plan === 'do' ? should(T, N, P, w, g) : `<h2>What I think they’ll do</h2>${will(T, N, P, w, g)}`;
   }
   function should(T, N, P, w, g) {
     const dp = draftPlan(T),
@@ -948,27 +983,20 @@
       top = Math.max(...W.map((x) => x[1].title)),
       A = advise(T),
       { sell, buy, cuts, nameOf } = A,
-      steps = A.steps.map(esc),
+      // the headline already says this much about the quarterback
+      steps = A.steps
+        .filter(
+          (x) =>
+            !(/quarterback/.test(w.name) && /^(Find a|Sort out) quarterback/.test(x)) &&
+            !(A.steps.length > 2 && x.endsWith('Quarterback is settled.')),
+        )
+        .map(esc),
       trim = ['tear', 'retool'].includes(w.key) || room(T) < 15;
-    const lead = steps.slice(0, 3),
-      rest = steps.slice(3),
-      names = (L) => L.map((x) => esc(x.name)).join(', ');
-    return `<div class="two lead"><div><h3 class="big">${esc(w.name)}</h3><p><b>${esc(facts(T))}</b></p><p style="margin-top:10px">${esc(w.why)}</p>
-  <h3 style="margin-top:22px">Top three moves</h3>${ul(lead)}</div>
-  <div><div class="sure"><span class="num">${pct(P.sure[P.best])}</span><p><b>How sure I am.</b> ${esc(A.confidence)}</p></div>
-  <h3 style="margin:18px 0 8px">Chance of a title within five years</h3><div class="odds rel">${W.sort(
-    (a, b) =>
-      out.includes(a[0]) - out.includes(b[0]) ||
-      (b[0] === w.key) - (a[0] === w.key) ||
-      b[1].points - a[1].points,
-  )
-    .map(
-      ([k, v]) =>
-        `<div class="${k === w.key ? 'mine' : out.includes(k) ? 'dim' : ''}"><span>${esc(nameOf(k))}${out.includes(k) ? '<br><span class="small">ruled out</span>' : ''}</span><span class="meter"><i style="width:${(v.title / top) * 100}%"></i></span><b>${pct(v.title, 1)}</b></div>`,
-    )
-    .join('')}</div></div></div>
+    const names = (L) => L.map((x) => esc(x.name)).join(', ');
+    return `<div class="two lead"><div><h2>${esc(w.name)}</h2><p>${esc(w.why)} ${esc(facts(T))}</p>
+  <h3 style="margin-top:20px">First moves</h3>${ul(steps)}</div>
+  <div><div id="changed"></div></div></div>
   ${NARRATIVES.section(T)}
-  ${rest.length ? fold('steps', 'What comes after that', `${rest.length} more ${rest.length === 1 ? 'step' : 'steps'}`, ul(rest)) : ''}
   ${fold(
     'p-draft',
     'Draft',
@@ -989,14 +1017,31 @@
           'p-own',
           'Their own players',
           own.length
-            ? `${own.length} expiring ${own.length === 1 ? 'contract' : 'contracts'} to decide on`
+            ? `${own.length} expiring ${own.length === 1 ? 'contract' : 'contracts'} worth $3M or more`
             : 'Cuts to consider',
           `${own.length ? `<h3>Their own free agents</h3><div class="scroll"><table><tbody>${own.map(([p, v, y]) => `<tr><td><b>${esc(p.name)}</b>, ${dt(p.pos)}<td><span class="tag ${v === 'Let him go' ? 'cold' : 'new'}">${v}</span><td class="dim">${esc(y[0].toUpperCase() + y.slice(1))}</tr>`).join('')}</tbody></table></div>` : ''}
-  ${cuts.length && trim ? `<h3 style="margin-top:24px">Cut or restructure</h3>${ul(cuts.slice(0, 3).map((c) => `<b>${esc(c.name)}</b>, ${dt(c.pos)}: a cut saves ${m1(c.save)} and leaves ${m1(c.dead)} in dead money`))}` : ''}`,
+  ${cuts.length && trim ? `<h3 style="margin-top:24px">Cut or restructure</h3>${ul(cuts.slice(0, 3).map((c) => `<b>${esc(c.name)}</b>${c.pos ? `, ${dt(c.pos)}` : ''}: a cut saves ${m1(c.save)} and leaves ${m1(c.dead)} in dead money`))}` : ''}`,
         )
       : ''
   }
-  ${fold('p-why', 'How the directions were scored', `The ${N} rank ${ord(P.place)} this year, adjusted for schedule`, `<p>A title counts 1,000,000 points, losing the Super Bowl 100,000 and a playoff trip 10,000. The gaps between directions are usually small. They come from how teams since 1999 did in the five years after a similar season, how many picks they had, who their quarterback was, and what followed when teams sold or bought veterans.${A.ruled.map((x) => ' ' + esc(x)).join('')}</p><p style="margin-top:10px"><b>Should they tank?</b> ${esc(A.tank)}</p>`)}
+  ${fold(
+    'p-why',
+    'How the directions were scored',
+    `This one won ${pct(P.sure[P.best])} of 300 test runs`,
+    `<h3 style="margin:4px 0 8px">Chance of a title within five years</h3><div class="odds rel">${W.sort(
+      (a, b) =>
+        out.includes(a[0]) - out.includes(b[0]) ||
+        (b[0] === w.key) - (a[0] === w.key) ||
+        b[1].points - a[1].points,
+    )
+      .map(
+        ([k, v]) =>
+          `<div class="${k === w.key ? 'mine' : out.includes(k) ? 'dim' : ''}"><span>${esc(nameOf(k))}${out.includes(k) ? '<br><span class="small">ruled out</span>' : ''}</span><span class="meter"><i style="width:${(v.title / top) * 100}%"></i></span><b>${pct(v.title, 1)}</b></div>`,
+      )
+      .join(
+        '',
+      )}</div><p style="margin-top:16px">${esc(A.confidence)}</p><p style="margin-top:10px">A title counts 1,000,000 points, losing the Super Bowl 100,000 and a playoff trip 10,000. The gaps between directions are usually small. They come from how teams since 1999 did in the five years after a similar season, how many picks they had, who their quarterback was, and what followed when teams sold or bought veterans.${A.ruled.map((x) => ' ' + esc(x)).join('')}</p><p style="margin-top:10px"><b>Should they tank?</b> ${esc(A.tank)}</p>`,
+  )}
   ${fold('p-hc', 'Head coach and GM', COACHES.teaser(T), COACHES.body(T))}
   ${fold(
     'p-fire',
@@ -1080,7 +1125,7 @@
     return `<div class="push"><div class="dim"><span class="l">Favors ${esc(last(a))}</span><span class="c">points</span><span>Favors ${esc(last(h))}</span></div>${L.map(([f, v]) => `<div><span class="l">${bar(v, v < 0)}</span><span class="c">${esc(FACT[f] || f)}</span><span class="r">${bar(v, v > 0)}</span></div>`).join('')}</div>`;
   }
   const EDGE = {
-    qb_change: 'the quarterback situation',
+    qb_change: 'quarterback',
     locked: 'an opponent that may rest its starters',
     avail_off: 'a healthier offense',
     avail_def: 'a healthier defense',
@@ -1094,8 +1139,13 @@
         .sort((x, y) => y[1] * s - x[1] * s)
         .slice(0, 2)
         .map(([f]) => EDGE[f] || (FACT[f] || f).toLowerCase());
-    return E.length ? `Why: ${esc(E.join(' and '))}` : 'Nothing much separates these two.';
+    return E.length ? `Why: ${esc(E.join(' and '))}` : 'Why it’s close';
   }
+  // full name where there's room, last name on a phone
+  const starter = (n) => {
+    const [a, ...b] = n.split(' ');
+    return b.length ? `<span class="wide">${esc(a)} </span>${esc(b.join(' '))}` : esc(n);
+  };
   const started = (p) =>
     p.date < nowET.slice(0, 10) || (p.date === nowET.slice(0, 10) && p.time && p.time <= nowET.slice(11, 16));
   let nowET = '';
@@ -1200,7 +1250,12 @@
   }
   function listTable() {
     const G = C?.games || [];
-    return `<h3 style="margin-top:28px">Before and after the inactive lists</h3>${G.length ? `<div class="scroll"><table><thead><tr><th>Game<th>Before<th>After<th>Change<th>Newly out<th>Playoff odds<th>Title odds</tr></thead><tbody>${G.map((g) => `<tr class="${[g.home, g.away].includes(S.team) ? 'mine' : ''}"><td>${esc(last(g.away))} at ${esc(last(g.home))}<br><span class="small dim">Week ${g.week}</span><td>${call(g.before, g)}<td>${call(g, g)}<td>${swung(g)}<td class="small">${outText(g)}<td class="small">${oddsText(g, 'playoffs')}<td class="small">${oddsText(g, 'champion')}</tr>`).join('')}</tbody></table></div><p class="small dim">“Before” is the last forecast made before either team posted its list. Season odds also move with other games decided or updated in between, and by a fraction of a point by chance.</p>` : '<p class="small dim">Once teams post their lists on game day, each game’s numbers from before and after are kept here.</p>'}`;
+    return fold(
+      'lists',
+      'Before and after the inactive lists',
+      G.length ? `${G.length} ${G.length === 1 ? 'game' : 'games'} so far` : 'Filled in on game day',
+      `${G.length ? `<div class="scroll"><table><thead><tr><th>Game<th>Before<th>After<th>Change<th>Newly out<th>Playoff odds<th>Title odds</tr></thead><tbody>${G.map((g) => `<tr class="${[g.home, g.away].includes(S.team) ? 'mine' : ''}"><td>${esc(last(g.away))} at ${esc(last(g.home))}<br><span class="small dim">Week ${g.week}</span><td>${call(g.before, g)}<td>${call(g, g)}<td>${swung(g)}<td class="small">${outText(g)}<td class="small">${oddsText(g, 'playoffs')}<td class="small">${oddsText(g, 'champion')}</tr>`).join('')}</tbody></table></div><p class="small dim">“Before” is the last forecast made before either team posted its list. Season odds also move with other games decided or updated in between, and by a fraction of a point by chance.</p>` : '<p class="small dim">Once teams post their lists on game day, each game’s numbers from before and after are kept here.</p>'}`,
+    );
   }
   function argue(p, h) {
     const f = O?.favorites?.[p.game_id];
@@ -1238,17 +1293,29 @@
             o = S.open[p.game_id] || '',
             pts = points(p, z),
             when = `${day(p.date)}, ${clock(p.time)}`,
-            name = my(p) ? `Your team: ${when}` : started(p) ? 'Already kicked off' : when;
+            name = my(p)
+              ? `Your team: ${when}`
+              : started(p)
+                ? 'Already kicked off'
+                : new Date(p.date + 'T12:00').toLocaleDateString('en-US', {
+                    weekday: 'long',
+                    month: 'long',
+                    day: 'numeric',
+                  });
           const head =
             name === slot
               ? ''
-              : `<div class="slot"><div class="side"><b>${name}</b><span>To win</span><span>Score</span></div></div>`;
+              : `<div class="slot"><div class="side"><b>${name}</b>${my(p) ? '' : '<span>To win</span><span>Score</span>'}</div></div>`;
           slot = name;
           const side = (t, k, v, n) =>
-              `<div class="side${t === fav ? ' win' : ''}">${PX.helmet(t)}<span class="who">${k === 'home' ? 'at ' : ''}<b>${esc(last(t))}</b> <span class="small dim">${rec(t)}<span class="qb">, ${esc(L.on ? L[k].qb : p[k + '_qb'])}</span></span></span><span class="num">${v}%</span><span class="num">${n}</span></div>`,
+              `<div class="side${t === fav ? ' win' : ''}">${PX.helmet(t)}<span class="who">${k === 'home' ? 'at ' : ''}<b>${esc(last(t))}</b> <span class="small dim">${rec(t)}<span class="qb">, ${starter(L.on ? L[k].qb : p[k + '_qb'])}</span></span></span><span class="num">${v}%</span><span class="num">${n}</span></div>`,
             hp = Math.round(h * 100);
-          return `${head}<div class="game${my(p) ? ' my' : ''}${started(p) ? ' past' : ''}" data-g="${p.game_id}"><div>${side(p.away, 'away', 100 - hp, pts[0])}${side(p.home, 'home', hp, pts[1])}</div>
-  <div class="say">${!started(p) && p.inactives ? '<span class="tag new">Inactives are in</span>' : ''}${L.on ? `<p class="dim">Your lineups. It was ${esc(last(p.home))} ${pct(p.home_prob)}.</p>` : ''}${p.locked.map((t) => `<p>The ${esc(last(t))} may rest starters.</p>`).join('')}${argue(p, h)}${moved(p)}<div class="folds"><details data-d="why"${o.includes('why') ? ' open' : ''}><summary>${reason(q, fav, p.home)}</summary>${pushes(q, p.home, p.away)}</details>
+          const [ca, ch] = PX.pair(p.away, p.home),
+            split = `<div class="split" aria-hidden="true"><i style="width:${100 - hp}%;background:${ca}"></i><i style="width:${hp}%;background:${ch}"></i></div>`,
+            face = (t, k, v, n) =>
+              `<div class="${k}">${PX.helmet(t, k === 'home')}<span class="num">${v}%</span><b>${esc(last(t))}</b><span class="small">${rec(t)}${n === '' ? '' : `, about ${n} points`}</span></div>`;
+          return `${head}<div class="game${my(p) ? ' my' : ''}${started(p) ? ' past' : ''}" data-g="${p.game_id}"><div>${my(p) ? `<div class="kick">${face(p.away, 'away', 100 - hp, pts[0])}${face(p.home, 'home', hp, pts[1])}</div>` : side(p.away, 'away', 100 - hp, pts[0]) + side(p.home, 'home', hp, pts[1])}${split}</div>
+  <div class="say">${!started(p) && p.inactives ? '<span class="tag new">Inactives are in</span>' : ''}${L.on ? `<p class="dim">Your lineups. It was ${esc(last(p.home))} ${pct(p.home_prob)}.</p>` : ''}${p.locked.map((t) => `<p>The ${esc(last(t))} may rest starters.</p>`).join('')}${argue(p, h)}<details data-d="why"${o.includes('why') ? ' open' : ''}><summary>${reason(q, fav, p.home)}${my(p) || started(p) ? '' : `<span class="at">${clock(p.time).replace(' ET', '')}</span>`}</summary>${pushes(q, p.home, p.away)}${moved(p)}
   ${
     edit
       ? `<details data-d="line"${o.includes('line') ? ' open' : ''}><summary>Change lineups</summary><label class="row"><input type="checkbox" data-on style="width:22px;height:22px"${L.on ? ' checked' : ''}> Use these lineups</label><div class="two" style="margin-top:10px;gap:20px">${[
@@ -1268,7 +1335,7 @@
           )
           .join('')}</div></details>`
       : ''
-  }</div></div></div>${my(p) ? rooting : ''}`;
+  }</details></div></div>${my(p) ? rooting : ''}`;
         })
         .join('') || '<p class="dim">No games left to predict.</p>') +
       (self.FINALS?.html(S.week) || '');
@@ -1286,7 +1353,7 @@
     )
       .map(
         ([k, t]) =>
-          `<div class="${k === S.team ? 'mine' : ''}">${PX.helmet(k)}<span>${esc(t.name)}</span><span class="meter"><i style="width:${(t.champion / m) * 100}%"></i></span><b>${pct(t.champion, t.champion < 0.1 ? 1 : 0)}</b></div>`,
+          `<div class="${k === S.team ? 'mine' : ''}">${PX.helmet(k)}<span>${esc(t.name)}</span><span class="meter"><i style="width:${(t.champion / m) * 100}%;background:${PX.color(k)}"></i></span><b>${pct(t.champion, t.champion < 0.1 ? 1 : 0)}</b></div>`,
       )
       .join('');
     $('conf').innerHTML = ['AFC', 'NFC']
@@ -1297,13 +1364,13 @@
       gone = R.filter((x) => isOut(x[1])),
       known = gone.some((x) => x[1].eliminated);
     $('race').innerHTML =
-      `<div class="scroll"><table><thead><tr><th>Team<th class="n">Playoffs<th class="n">Super Bowl<th class="n">Record<th class="n">Wins<th class="n">Division<th class="n">Top seed</tr></thead><tbody>${R.filter(
+      `<div class="scroll"><table><thead><tr><th>Team<th class="n">Playoffs<th class="n">Super Bowl<th class="n">Record<th class="n more">Wins<th class="n more">Division<th class="n">Top seed</tr></thead><tbody>${R.filter(
         (x) => !isOut(x[1]),
       )
         .sort((a, b) => b[1].playoffs - a[1].playoffs || b[1].wins - a[1].wins)
         .map(
           ([k, t]) =>
-            `<tr class="${k === S.team ? 'mine' : ''}"><td>${PX.helmet(k)}${esc(t.name)}${['playoffs', 'champion', 0, 'division', 'seed1'].map((c) => (c ? `<td class="n">${t[c] ? pct(t[c]) : '<span class="dim">0%</span>'}` : `<td class="n">${rec(k)}<td class="n">${t.wins.toFixed(1)}`)).join('')}</tr>`,
+            `<tr class="${k === S.team ? 'mine' : ''}"><td>${PX.helmet(k)}<span class="wide">${esc(t.name)}</span><span class="thin">${esc(last(k))}</span>${['playoffs', 'champion', 0, 'division', 'seed1'].map((c) => (c ? `<td class="n${c === 'division' ? ' more' : ''}">${t[c] ? pct(t[c]) : '<span class="dim">0%</span>'}` : `<td class="n">${rec(k)}<td class="n more">${t.wins.toFixed(1)}`)).join('')}</tr>`,
         )
         .join('')}</tbody></table></div>
   ${gone.length ? `<details data-fold="gone"${S.folds.gone ? ' open' : ''}><summary>${known ? 'Eliminated' : 'Out of the race'}: ${gone.length} teams${S.picked && gone.some((x) => x[0] === S.team) ? `, including the ${esc(last(S.team))}` : ''}</summary>${known ? '' : `<p class="small dim">These teams missed the playoffs in all ${F.sims.toLocaleString()} runs.</p>`}<ul class="gone">${gone.map(([k]) => `<li class="${k === S.team ? 'mine' : ''}">${PX.helmet(k)}${esc(nm(k))} <span class="dim">${rec(k)}</span></li>`).join('')}</ul></details>` : ''}`;
@@ -1532,7 +1599,7 @@
     const b = e.target.closest('[data-plan]');
     if (b) {
       S.plan = b.dataset.plan;
-      plan();
+      draw();
       $('plan-tabs').querySelector('[aria-pressed=true]').focus();
     }
   };
