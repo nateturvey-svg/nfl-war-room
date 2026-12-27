@@ -47,6 +47,12 @@ nav{display:flex;gap:4px}nav a{flex:none;color:#fff;text-decoration:none;min-hei
 body[data-section=bar] .sub{display:none}
 #bar-team{display:flex;align-items:center;gap:8px;visibility:hidden}.stuck:not(.no-team) #bar-team{visibility:visible}
 #bar-pick{min-height:40px;margin:0;padding:0 30px 2px 6px;background-color:#1b2036;box-shadow:none;color:#fff;max-width:240px;background-position:right 8px center}#bar-pick option{font:450 17px system-ui,sans-serif}
+/* team list, opened from any team menu (picker.js) */
+.teams{position:fixed;z-index:20;display:grid;grid-template-columns:repeat(4,auto);gap:8px 10px;padding:10px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);overflow-y:auto;background:var(--bg);color:var(--ink);box-shadow:var(--box),0 12px 0 rgba(0,0,0,.28)}
+.teams>div{display:grid;align-content:start}.teams b{font:400 19px/1.2 var(--title);color:var(--dim);padding:0 8px 2px}
+.teams button{display:flex;align-items:center;gap:8px;min-height:30px;padding:0 10px 1px 8px;border:0;background:none;color:inherit;font:450 17px/1 var(--pix);text-align:left;white-space:nowrap}.teams .helm{width:24px;height:18px}
+.teams button:hover,.teams button:focus-visible{background:var(--soft)}.teams button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}.teams button[aria-selected=true]{background:var(--first);color:var(--k)}
+@media(max-width:620px){.teams{grid-template-columns:repeat(2,minmax(0,1fr))}}
 header{position:relative}
 #hero{position:relative;overflow:hidden;background:#3a9d46;border-bottom:4px solid var(--k);padding-top:20px;padding-bottom:236px}
 #scene{position:absolute;left:0;bottom:0;image-rendering:pixelated;display:block}
