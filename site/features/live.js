@@ -4,7 +4,9 @@
 self.LIVE = (() => {
   const FEED = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard',
     CODES = { WSH: 'WAS', LAR: 'LA' }, // ESPN's team code -> ours
+    PLAYS = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=',
     EVERY = 30e3, // while a game is on
+    OTHERS = 180e3, // between looks at the injuries in games that aren't your team's, to save the visitor's data
     IDLE = 600e3, // while waiting for one
     SIMS = 4000,
     logit = (p) => Math.log(p / (1 - p)),
@@ -25,6 +27,7 @@ self.LIVE = (() => {
       q = s.period,
       clock = Math.max(0, s.clock || 0),
       g = {
+        id: e.id,
         home,
         away,
         date: et(e.date),
@@ -98,7 +101,7 @@ self.LIVE = (() => {
         const margin = lead * s,
           kill = 42 * (4 - down) - 38 * g.timeouts[other]; // seconds the offense can burn by kneeling
         if (margin > 0 && g.ball && g.left <= Math.max(0, kill)) return s > 0 ? M.kneel : 1 - M.kneel;
-        p = run(M, [
+        const row = [
           margin,
           g.left,
           pre * s,
@@ -109,7 +112,14 @@ self.LIVE = (() => {
           g.timeouts[other],
           margin / Math.sqrt(g.left / 3600 + 0.0005),
           g.halfLeft,
-        ]);
+        ];
+        // averaged over nearby pregame chances, so a small change before kickoff makes a small change here
+        p =
+          M.steps.reduce((n, d) => {
+            const x = row.slice();
+            x[2] += d;
+            return n + run(M, x);
+          }, 0) / M.steps.length;
       }
       return s > 0 ? p : 1 - p;
     };
@@ -118,7 +128,100 @@ self.LIVE = (() => {
     if (!g.ball) return (from('home', 1, 10, M.kickoff) + from('away', 1, 10, M.kickoff)) / 2;
     return from(g.ball, g.down, g.togo, g.yards);
   }
-  if (!self.WR) return { read, lagging, chance, run };
+
+  // ---- injuries during the game ----
+  // The play descriptions name who was hurt. A player counts as out until he's announced back or shows up in a later play.
+  // A new quarterback counts once he has thrown, everyone else after missing ten minutes of game time, since most come
+  // back sooner. The size of each move is the pregame model's own weight: see backtests/live_injuries.py.
+  const WAIT = 600,
+    BOOK = { ...CODES, ARZ: 'ARI', BLT: 'BAL', CLV: 'CLE', HST: 'HOU', JAC: 'JAX', SL: 'LA' }, // codes used inside descriptions
+    NAME = "([A-Z]{2,3})-(?:\\d+-)?([A-Z][A-Za-z]{0,3}\\.\\s?[A-Z][A-Za-z'-]+)",
+    parts = (n) => {
+      const at = n.slice(0, 4).includes('.') ? n.indexOf('.') : n.indexOf(' ');
+      return [
+        n.slice(0, at).toLowerCase(),
+        n
+          .slice(at + 1)
+          .toLowerCase()
+          .replace(/\b(jr|sr|ii|iii|iv)\b/g, '')
+          .replace(/[^a-z]/g, ''),
+      ];
+    },
+    same = (short, full) => {
+      const a = parts(short),
+        b = parts(full);
+      return a[1] === b[1] && b[0].replace(/[^a-z]/g, '').startsWith(a[0]);
+    };
+  // seconds of game time gone by at a play
+  const played = (x) => {
+    const [m, s] = (x.clock?.displayValue || '15:00').split(':');
+    return x.period?.number * 900 - 60 * m - s || 0;
+  };
+  // game: ESPN's page for one game. p: the forecast. teams, weights: from forecast.json. Returns what changed since kickoff.
+  function injuries(game, p, teams, weights) {
+    const plays = [...(game.drives?.previous || []), game.drives?.current].flatMap((d) => d?.plays || []),
+      ids = new Map(game.header.competitions[0].competitors.map((c) => [c.team.id, c.homeAway])),
+      sideOf = (c) => ['home', 'away'].find((s) => p[s] === (BOOK[c] || c)),
+      qb = { home: p.home_qb, away: p.away_qb },
+      out = new Map(),
+      seen = new Set();
+    for (const x of plays) {
+      if (seen.has(x.id)) continue; // the current drive is listed twice at times
+      seen.add(x.id);
+      const text = x.text || '',
+        said = text.split('was injured')[0];
+      for (const [k, o] of out)
+        if (new RegExp(`(?:^|[^A-Za-z])${o.said.replace(/[.\\]/g, '\\$&')}(?:[^A-Za-z]|$)`).test(said))
+          out.delete(k);
+      const side = ids.get(x.start?.team?.id),
+        threw =
+          /(?:^|\) |\. )(?:\d+-)?([A-Z][A-Za-z]{0,3}\.\s?[A-Z][A-Za-z'-]+)(?: (?:Jr|Sr|II|III|IV)\.?)? (?:pass|sacked|scrambles|spiked)\b/.exec(
+            text,
+          );
+      if (side && threw) {
+        const now = Object.keys(teams[p[side]].qbs).find((n) => same(threw[1], n)); // so trick plays don't count
+        if (now) qb[side] = now;
+      }
+      for (const [, c, n] of text.matchAll(
+        RegExp(NAME + '(?: (?:Jr|Sr|II|III|IV)\\b\\.?)? was injured', 'g'),
+      )) {
+        const s = sideOf(c),
+          r = s && teams[p[s]].regulars.find((r) => r.on_team && same(n, r.name)),
+          q = s && !r && Object.keys(teams[p[s]].qbs).find((q) => same(n, q));
+        if (r || q)
+          out.set(s + (r?.name || q), {
+            said: n,
+            at: played(x),
+            side: s,
+            name: r?.name || q,
+            pos: r?.pos || 'QB',
+            off: r?.off || 0,
+            def: r?.def || 0,
+          });
+      }
+      for (const [, c, n] of text.matchAll(RegExp(NAME + ' has returned', 'g'))) {
+        const s = sideOf(c);
+        for (const [k, o] of out) if (o.side === s && o.said === n) out.delete(k);
+      }
+    }
+    const end = plays.length ? played(plays.at(-1)) : 0;
+    let push = 0;
+    for (const [s, sign] of [
+      ['home', 1],
+      ['away', -1],
+    ]) {
+      const T = teams[p[s]],
+        sum = (L, k) => L.reduce((n, r) => n + (k === 'off' && r.pos === 'QB' ? 0 : r[k]), 0),
+        gone = [...out.values()].filter((o) => o.side === s && end - o.at >= WAIT);
+      for (const k of ['off', 'def'])
+        push -= (sign * weights['avail_' + k] * sum(gone, k)) / (sum(T.regulars, k) || 1);
+      if (qb[s] !== p[s + '_qb'] && p.lineup)
+        push += sign * weights.qb_change * (T.qbs[qb[s]] - p.lineup[s].qb);
+    }
+    return { push, qb, out: [...out.values()] };
+  }
+  const shift = (chance, push) => sig(logit(chance) + push);
+  if (!self.WR) return { read, lagging, chance, run, injuries, shift };
 
   // ---- the page ----
   const { S, esc, pct, last } = WR,
@@ -134,6 +237,7 @@ self.LIVE = (() => {
     odds = null,
     base = null,
     asked = {};
+  const hurt = new Map(); // game id -> { at, ...injuries() }
   const before = (p) => saved?.[p.game_id] ?? p.home_prob;
   const waiting = () => {
     // games the forecast still treats as unplayed that have kicked off, or will today
@@ -228,19 +332,31 @@ self.LIVE = (() => {
         base = null;
         asked.key = null;
       }
-      const next = new Map();
+      const next = new Map(),
+        find = (p) =>
+          all.find(
+            (x) =>
+              x.home === p.home &&
+              x.away === p.away &&
+              Math.abs(new Date(x.date) - new Date(p.date)) < 3 * 864e5,
+          );
+      await Promise.all(G.map((p) => find(p) && look(p, find(p))));
       for (const p of G) {
-        const g = all.find(
-          (x) =>
-            x.home === p.home &&
-            x.away === p.away &&
-            Math.abs(new Date(x.date) - new Date(p.date)) < 3 * 864e5,
-        );
+        const g = find(p);
         if (!g) continue;
         if (g.state === 'pre') wait = Math.min(wait, Math.max(EVERY, g.kick - Date.now()));
         else {
           const was = now.get(p.game_id);
-          next.set(p.game_id, lagging(was, g) ? was : { ...g, p: chance(M, g, before(p)) });
+          next.set(
+            p.game_id,
+            lagging(was, g)
+              ? was
+              : {
+                  ...g,
+                  p: chance(M, g, shift(before(p), hurt.get(p.game_id)?.push || 0)),
+                  healthy: chance(M, g, before(p)),
+                },
+          );
         }
         if (g.state === 'in') wait = EVERY;
       }
@@ -257,6 +373,16 @@ self.LIVE = (() => {
     show();
     timer = setTimeout(tick, wait);
     timer?.unref?.(); // for the tests, which run outside a browser
+  }
+  // Your team's game every time, the others every few minutes. One that doesn't load keeps what it had.
+  async function look(p, g) {
+    const old = hurt.get(p.game_id);
+    if (g.state !== 'in' || (old && ![p.home, p.away].includes(S.team) && Date.now() - old.at < OTHERS))
+      return;
+    try {
+      const x = injuries(await get(PLAYS + g.id), p, WR.F.teams, WR.F.weights);
+      hurt.set(p.game_id, { at: Date.now(), ...x });
+    } catch {}
   }
   function show() {
     // not while someone is using a menu or a box in the list
@@ -299,13 +425,35 @@ self.LIVE = (() => {
       'Checked at four points in each game',
       `<p style="margin:8px 0 12px">I replayed ${T.games.toLocaleString()} games since ${T.seasons[0]}, each with a model trained only on earlier seasons. This is how often each way of picking was right.</p>
   <div class="scroll"><table><thead><tr><th>When<th class="n">Live model<th class="n">Team ahead<th class="n">Pick before kickoff</tr></thead><tbody>${T.moments.map((m) => `<tr><td>${m.when}<td class="n">${n(m.live)}<td class="n">${n(m.leader)}<td class="n">${n(m.before)}</tr>`).join('')}</tbody></table></div>
-  <p style="margin-top:10px">Early on, it beats going with whoever is ahead. From halftime the two are about even, and the small gaps could be luck. What it adds then is how safe the lead is. When it said about ${n(T.calibration.at(-1).said)}, teams won ${n(T.calibration.at(-1).happened)}. When it said about ${n(T.calibration.at(-2).said)}, they won ${n(T.calibration.at(-2).happened)}, so it runs a little too sure of big leads.</p>`,
+  <p style="margin-top:10px">Early on, it beats going with whoever is ahead. From halftime the two are about even, and the small gaps could be luck. What it adds then is how safe the lead is. When it said about ${n(T.calibration.at(-1).said)}, teams won ${n(T.calibration.at(-1).happened)}. When it said about ${n(T.calibration.at(-2).said)}, they won ${n(T.calibration.at(-2).happened)}, so it runs a little too sure of big leads.</p>${
+    M.injuries
+      ? `<p style="margin-top:10px"><b>Injuries during games.</b> I replayed ${M.injuries.all.games.toLocaleString()} games since 2018 with players taken out as they got hurt. The win chances came out about as accurate either way. A new quarterback moves the number by about ${Math.round(M.injuries.moved.new_quarterback)} points on average, and other injuries by less than 1.</p>`
+      : ''
+  }`,
     );
   }
   WR.after(tested);
 
   const QUARTER = ['', '1st', '2nd', '3rd', '4th'],
     clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  // Who is out since kickoff, and what it did to the win chance.
+  function news(g, h, p) {
+    const lines = [];
+    for (const s of ['away', 'home']) {
+      const was = p[s + '_qb'],
+        gone = h.out.filter((o) => o.side === s && Math.max(o.off, o.def) >= 0.3 && o.name !== was);
+      if (h.qb[s] !== was) lines.push(`${h.qb[s]} is in for ${was}.`);
+      else if (h.out.some((o) => o.side === s && o.name === was)) lines.push(`${was} is hurt.`);
+      if (gone.length)
+        lines.push(`${last(p[s])} hurt: ${gone.map((o) => `${o.name} (${o.pos})`).join(', ')}.`);
+    }
+    const d = Math.round(100 * (g.p - g.healthy));
+    if (lines.length && d)
+      lines.push(
+        `That’s worth ${Math.abs(d)} ${Math.abs(d) === 1 ? 'point' : 'points'} to the ${last(d > 0 ? p.home : p.away)}.`,
+      );
+    return lines.join(' ');
+  }
   // One game as the page needs it, or nothing if it hasn't started.
   // `was` is the home team's saved chance from before kickoff, or null if none was saved in time to count.
   function game(id) {
@@ -321,9 +469,18 @@ self.LIVE = (() => {
             : `${QUARTER[g.q]} quarter, ${clock(g.clock)} left`,
       ball =
         g.ball && !over && !g.half
-          ? `${last(g[g.ball])} ball, ${QUARTER[g.down]} and ${g.yards <= g.togo ? 'goal' : g.togo} at ${g.spot}`
+          ? `${last(g[g.ball])} ball, ${QUARTER[g.down]} and ${g.yards <= g.togo ? 'goal' : g.togo} at ${g.spot.replace(' ', '\u00a0')}`
           : '';
+    const h = over ? null : hurt.get(id);
     return {
+      qb: h?.qb || {},
+      hurt: h
+        ? news(
+            g,
+            h,
+            WR.F.predictions.find((p) => p.game_id === id),
+          )
+        : '',
       p: over ? g.p : Math.min(0.99, Math.max(0.01, g.p)),
       over,
       was: saved ? (saved[id] ?? null) : undefined,
@@ -389,6 +546,8 @@ self.LIVE = (() => {
   return {
     read,
     lagging,
+    injuries,
+    shift,
     chance,
     run,
     game,

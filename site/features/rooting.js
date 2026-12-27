@@ -41,7 +41,7 @@ self.ROOTING = (() => {
     if (!S.picked || !WR.F.rooting) return '';
     const what = goal(t, week);
     if (!what) return '';
-    const all = swings(t, week, what),
+    const all = swings(t, week, what).filter((x) => !globalThis.LIVE?.game(x.p.game_id)?.over), // finished games are settled
       others = all.filter((x) => !x.own).slice(0, MOST),
       own = all.find((x) => x.own),
       T = short(t),
