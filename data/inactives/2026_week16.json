@@ -787,8 +787,8 @@
   },
   "LV": {
    "game_id": "2026_16_TEN_LV",
-   "seen_at": "2026-12-27T19:56Z",
-   "final": false,
+   "seen_at": "2026-12-27T20:31Z",
+   "final": true,
    "qbs": [
     4837248,
     4260394
@@ -840,8 +840,8 @@
   },
   "TEN": {
    "game_id": "2026_16_TEN_LV",
-   "seen_at": "2026-12-27T19:56Z",
-   "final": false,
+   "seen_at": "2026-12-27T20:31Z",
+   "final": true,
    "qbs": [
     4688380,
     3039707
