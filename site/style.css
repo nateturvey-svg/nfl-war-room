@@ -15,7 +15,7 @@
   --grass2: light-dark(#47ad52, #216638);
   --first: #ffc91f;
   --blue: light-dark(#1f63d8, #6ba3ff);
-  --bad: light-dark(#c62f1c, #ff8b74);
+  --bad: light-dark(#b82a18, #ffa08c);
   --tm: #5a2c14;
   --tmi: #fff;
   --tm2: #f05a14;
@@ -268,7 +268,7 @@ td .helm {
   align-items: center;
   min-height: 60px;
 }
-.top b {
+.top .name {
   font: 400 32px/1 var(--title);
   flex: none;
   white-space: nowrap;
@@ -547,7 +547,7 @@ header {
 /* every page but the first: one slim team bar */
 body:not(.front) #scene,
 body:not(.front) #run-play,
-.no-team header {
+.no-team:not(.front) header {
   display: none;
 }
 body:not(.front) #hero {
@@ -587,7 +587,8 @@ body:not(.front) #stats .num {
   font-size: 28px;
   margin: 0;
 }
-body[data-section='pred'] #stats .own {
+body[data-section='week'] #stats .own,
+body[data-section='season'] #stats .own {
   display: none;
 }
 body:not(.front) main {
@@ -603,8 +604,7 @@ main {
 main section[hidden] {
   display: none;
 }
-main section:not(#p-team),
-.board > div,
+main section,
 #status {
   background: var(--bg);
   margin: 4px;
@@ -620,68 +620,6 @@ main section:not(#p-team),
   grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
   gap: 24px;
   align-items: start;
-}
-.need {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) 36px;
-  gap: 2px 10px;
-  align-items: baseline;
-  width: calc(100% - 8px);
-  margin: 4px;
-  text-align: left;
-  background: none;
-  border: 0;
-  border-bottom: 2px solid var(--line);
-  padding: 5px 10px 8px;
-  min-height: 44px;
-}
-.need:hover {
-  background: var(--soft);
-}
-.need[aria-pressed='true'] {
-  background: var(--soft);
-  border-color: var(--ink);
-}
-.need strong {
-  font-size: 17.5px;
-  white-space: nowrap;
-}
-.need .num {
-  font-size: 30px;
-  text-align: right;
-}
-.need .meter {
-  grid-column: 1/-1;
-  height: 8px;
-}
-.need .meter i {
-  background: light-dark(#e8590c, #ff8a3d);
-}
-.need[aria-pressed='true'] .meter::after {
-  background: repeating-linear-gradient(90deg, transparent 0 8px, var(--soft) 8px 10px);
-}
-.need span.small {
-  color: var(--dim);
-  font: 400 14.5px/1.2 var(--text);
-  text-align: right;
-}
-.skillset {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 12px;
-  margin: 16px 4px 18px;
-}
-.skillset > div {
-  background: var(--soft);
-  padding: 12px;
-}
-.skillset .num {
-  display: block;
-  font-size: 44px;
-  margin: 2px 0;
-}
-.skillset .low {
-  color: var(--bad);
 }
 .cards {
   display: grid;
@@ -1338,7 +1276,7 @@ details[open] > summary::before {
     min-height: 0;
     padding-top: 2px;
   }
-  .top b {
+  .top .name {
     line-height: 44px;
   }
   #tabs {
@@ -1389,27 +1327,12 @@ details[open] > summary::before {
     right: 6px;
   }
 }
-.need .num {
-  order: 2;
-}
-.need .meter {
-  order: 3;
-}
 body[data-section='how'] main .in {
   max-width: 1060px;
 }
 @media (max-width: 600px) {
   .chip {
     padding-inline: 10px;
-  }
-  .skillset {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .skillset > div:last-child:nth-child(odd) {
-    grid-column: 1/-1;
-  }
-  .skillset .num {
-    font-size: 36px;
   }
   .tight td .small {
     display: block;
@@ -1459,5 +1382,285 @@ body[data-section='how'] main .in {
 @media (max-width: 700px) {
   .site-foot p:last-child {
     margin-left: 0;
+  }
+}
+
+/* first visit: the stadium, one sentence and 32 helmets */
+.name {
+  color: inherit;
+  text-decoration: none;
+}
+#p-start .score,
+.unpicked .score,
+.unpicked #bar-team,
+body[data-section='start'] .score,
+body[data-section='start'] #bar-team {
+  display: none;
+}
+.unpicked:not(.front) header {
+  display: none;
+}
+body[data-section='start'] #hero {
+  padding-top: 40px;
+}
+.unpicked .mine,
+.unpicked .game.my {
+  background: none;
+  box-shadow: none;
+}
+.sub[hidden] {
+  display: none;
+}
+.lede {
+  font-size: 20px;
+  max-width: 60ch;
+}
+.pick32 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px 28px;
+  margin: 24px 0;
+}
+.pick32 h3 {
+  font-size: 16px;
+  color: var(--dim);
+  margin-bottom: 4px;
+}
+.pick32 button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-size: 18px;
+}
+.pick32 button:hover {
+  background: var(--soft);
+}
+main a {
+  color: var(--blue);
+  text-underline-offset: 3px;
+}
+/* names that lead somewhere, and headers that sort */
+a.to {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--rim);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a.to:hover {
+  color: var(--blue);
+  text-decoration-color: currentColor;
+}
+.by {
+  border: 0;
+  background: none;
+  padding: 6px 0;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+}
+.by:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+[aria-sort] .by {
+  color: var(--ink);
+}
+[aria-sort='ascending'] .by::after {
+  content: ' ▲';
+  font-size: 11px;
+}
+[aria-sort='descending'] .by::after {
+  content: ' ▼';
+  font-size: 11px;
+}
+/* a rank as a place on a row of 32 */
+.strip {
+  position: relative;
+  display: block;
+  height: 18px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--line) 0 calc(100% / var(--of) - 2px),
+    transparent calc(100% / var(--of) - 2px) calc(100% / var(--of))
+  );
+}
+.strip u {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: calc(100% / var(--of) - 2px);
+  min-width: 6px;
+  background: var(--ink);
+}
+.ranks {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0 12px;
+}
+.ranks > div,
+.rounds > div {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) 56px;
+  gap: 14px;
+  align-items: center;
+}
+.ranks .num {
+  font-size: 28px;
+  text-align: right;
+}
+.ranks .ends {
+  margin-top: -8px;
+}
+.ends > span:nth-child(2) {
+  display: flex;
+  justify-content: space-between;
+}
+.rounds {
+  display: grid;
+  gap: 10px;
+  max-width: 900px;
+}
+.rounds > div {
+  grid-template-columns: 76px minmax(0, 1fr) 110px;
+}
+/* needs, drawn as a formation */
+.field {
+  position: relative;
+  height: 520px;
+  margin: 16px 0 12px;
+  background:
+    repeating-linear-gradient(transparent 0 48px, rgb(255 255 255 / 0.35) 48px 50px),
+    linear-gradient(transparent 49.6%, #ffc91f 49.6% 50.2%, transparent 50.2%), var(--grass);
+}
+.spot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  width: 66px;
+  padding: 5px 2px 3px;
+  border: 0;
+  color: #10121c;
+  background: color-mix(in srgb, #ff7a2e var(--n), #fff);
+  font-size: 15px;
+  line-height: 1.1;
+}
+.spot .num {
+  font-size: 30px;
+}
+.spot:hover {
+  box-shadow: 0 0 0 3px #10121c;
+}
+.spot[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 3px #10121c,
+    0 0 0 7px #ffc91f;
+}
+/* next year's cap as one bar */
+.capbar {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 76px;
+  margin: 20px 0 8px;
+}
+.capbar i {
+  display: grid;
+  align-items: end;
+  padding: 6px;
+  overflow: hidden;
+  color: #fff;
+  background: #1f63d8;
+  font: 500 14.5px/1.1 var(--text);
+}
+.capbar i span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.capbar .p:nth-child(even) {
+  background: #2a4f9c;
+}
+.capbar .e {
+  background: #59607c;
+}
+.capbar .r {
+  background: #25702f;
+}
+.capbar u {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  width: 4px;
+  background: var(--bad);
+}
+/* before and after */
+.moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 36px;
+  margin: 10px 0 4px;
+}
+.moves dt {
+  color: var(--dim);
+  font-size: 15.5px;
+}
+.moves dd {
+  margin: 0;
+  font-size: 21px;
+}
+.take {
+  margin: 26px 0;
+  padding-top: 16px;
+  border-top: 2px solid var(--line);
+}
+.take p {
+  font-size: 20px;
+  margin-top: 6px;
+}
+.why p {
+  margin-top: 8px;
+}
+@media (max-width: 860px) {
+  .pick32 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 14px;
+  }
+  .field {
+    height: 460px;
+  }
+}
+@media (max-width: 600px) {
+  .pick32 button {
+    font-size: 16px;
+    gap: 8px;
+  }
+  .ranks > div {
+    grid-template-columns: 104px minmax(0, 1fr) 44px;
+    gap: 10px;
+    font-size: 15.5px;
+  }
+  .rounds > div {
+    grid-template-columns: 66px minmax(0, 1fr) 62px;
+    gap: 10px;
+    font-size: 15.5px;
+  }
+  .capbar i {
+    padding: 4px;
+    font-size: 12.5px;
+  }
+  .capbar .p span {
+    writing-mode: vertical-rl;
+    justify-self: center;
+  }
+  .moves {
+    gap: 8px 24px;
   }
 }

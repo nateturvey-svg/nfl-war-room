@@ -62,7 +62,7 @@ test('a likely playoff team is never told to tear it down or sell', () => {
 test('close calls say so', () => {
   for (const t of TEAMS) {
     const w = A.way(t), P = D.plans.teams[t];
-    assert.equal(w.name === 'Too close to call', w.close);
+    assert.equal(A.advise(t).confidence.startsWith('This one is close'), w.close);
     if (!w.close && P.other) assert.ok(P.sure[P.best] >= .6, `${t} is presented as clear at ${P.sure[P.best]}`);
   }
 });
@@ -88,6 +88,12 @@ test('the market can run without a team, for a user who plays general manager', 
   assert.equal(m.land[p.id], undefined);
   assert.ok(Object.values(m.land).every(x => x.team !== t));
   assert.equal(A.market().land[p.id] !== undefined, true);
+});
+
+test('every team opens with a line of its own', () => {
+  const said = TEAMS.map(t => A.facts(t) + A.way(t).why);
+  assert.equal(new Set(said).size, TEAMS.length);
+  for (const s of said) assert.ok(!/undefined|NaN|null/.test(s), s);
 });
 
 test('every plan reads cleanly', () => {

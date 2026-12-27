@@ -214,8 +214,30 @@
       $('pl-out').innerHTML = results();
     };
   }
-  page('players', { group: 'bar', label: 'Players' }, draw);
+  // #players-Drew-Mestemaker opens the page with that name typed in, which is where player names across the site lead.
+  let typed = [];
+  page(
+    'players',
+    {
+      group: 'bar',
+      label: 'Players',
+      params: [1, 2, 3, 4].map((n) => [
+        () => plain(q).trim().split(/\s+/)[n - 1] || '',
+        (v) => {
+          if (n === 1) typed = [];
+          if (v) typed.push(v);
+          if (v || n === 1) q = typed.join(' ');
+          return !!v;
+        },
+      ]),
+    },
+    draw,
+  );
 
+  WR.people = () => {
+    everyone();
+    return names;
+  };
   const flip = (id) => {
     const W = mine().watch;
     if (W[id]) delete W[id];
@@ -260,7 +282,7 @@
   let queued;
   const main = document.querySelector('main');
   new MutationObserver(() => {
-    if (queued || !WR.D || !['free-agents', 'draft', 'team', 'plan'].includes(WR.page)) return;
+    if (queued || !WR.D || !['draft', 'team', 'plan'].includes(WR.page)) return;
     queued = requestAnimationFrame(() => {
       queued = 0;
       everyone();

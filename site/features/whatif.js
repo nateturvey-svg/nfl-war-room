@@ -116,10 +116,9 @@
       was = base.plain.order,
       a = base.odds[T],
       b = now[T],
-      p0 = mineIn(was, T),
       p1 = mineIn(s.order, T);
     const tile = (l, k) =>
-      `<div><div class="small">${l}</div><span class="num">${pct(b[k])}</span><div class="small dim">${Math.round(100 * a[k]) === Math.round(100 * b[k]) ? 'No change' : `was ${pct(a[k])}`}</div></div>`;
+      `<div><dt>${l}</dt><dd>${Math.round(100 * a[k]) === Math.round(100 * b[k]) ? '' : `<span class="dim">${pct(a[k])}</span> → `}<b class="${b[k] > a[k] + 0.005 ? 'good' : b[k] < a[k] - 0.005 ? 'bad' : ''}">${pct(b[k])}</b></dd></div>`;
     const movers = Z.TEAMS.filter((t) => t !== T)
       .map((t) => [t, now[t].playoffs - base.odds[t].playoffs])
       .filter((x) => Math.abs(x[1]) >= 0.03)
@@ -134,9 +133,11 @@
       .map((o) => o.pick)
       .sort((a, b) => a - b)
       .join(', ');
+    const spot = n ? p1.join(', ') : usual;
     el.innerHTML = `<h2>What if?</h2><p>Tap a winner. The odds, the bracket and the draft order all follow.</p>
   <div class="row" style="margin:12px 0">${U.left.length ? `<button class="chip" data-do="win">${short(T)} win out</button><button class="chip" data-do="lose">${short(T)} lose out</button><button class="chip" data-do="fav">All favorites win</button>` : ''}<button class="chip" data-do="clear"${n ? '' : ' disabled'}>Clear${n ? ` ${n} ${n === 1 ? 'pick' : 'picks'}` : ''}</button></div>
-  <div class="skillset">${tile(`${short(T)} make the playoffs`, 'playoffs')}${tile('Win the division', 'division')}${tile('Win the Super Bowl', 'champion')}<div><div class="small">First-round ${p1.length === 1 ? 'pick' : 'picks'}</div><span class="num">${p1.join(', ') || 'None'}</span><div class="small dim">If favorites win the rest${String(p0) === String(p1) ? '' : `, was ${p0.join(', ') || 'none'}`}. ${usual && usual !== p1.join(', ') ? `Going by each team’s average wins, as at the top of the page, it’s ${usual}.` : ''}</div></div></div>
+  <div class="wi-strip">${PX.helmet(T)}<dl class="moves">${tile('Playoffs', 'playoffs')}${tile('Division', 'division')}${tile('Super Bowl', 'champion')}<div><dt>First-round ${spot.includes(',') ? 'picks' : 'pick'}</dt><dd><b>${spot || 'none'}</b></dd></div></dl></div>
+  ${n ? '<p class="small dim">The draft spot assumes favorites win every game you haven’t picked.</p>' : ''}
   ${movers.length ? `<p><b>Who else it moves:</b> ${movers.map(([t, d]) => `${short(t)} ${d > 0 ? 'up' : 'down'} ${Math.abs(Math.round(100 * d))}`).join(', ')} points of playoff odds.</p>` : ''}
   ${
     U.left.length
@@ -190,7 +191,7 @@
   )}</div></div>
   <p class="small dim" style="margin-top:14px">Odds come from replaying the season ${SIMS.toLocaleString()} times around your picks, so they can wobble by a point. Ties are broken by NFL rules up to strength of schedule.</p>`;
   }
-  page('what-if', { group: 'pred', label: 'What if' }, draw);
+  page('what-if', { group: 'season', label: 'What if' }, draw);
   $('p-what-if').onclick = (e) => {
     const b = e.target.closest('button');
     if (!b) return;

@@ -65,7 +65,7 @@ motivation. The code for rejected ideas isn't kept. Results are in `data/boards/
 | `scout/gm.py` | How each general manager spends, trades, extends and overpays |
 | `scout/cap.py` | Cap room, big hits, void charges, possible cuts and option years |
 | `scout/plan.py` | Each team's best direction, and how sure it is; veterans to sell, coach odds and who stays in free agency |
-| `site/advice.js` | Fit, realistic tags, the league-wide free agent market and the words of each plan. `node tests/test_advice.mjs` checks it on the real data |
+| `site/advice.js` | Fit, realistic tags, the league-wide free agent market, the draft forecast and the words of each plan. `node tests/test_advice.mjs` checks it on the real data |
 | `scout/form.py` | Hot streaks, new starters and who keeps the quarterback job |
 | `scout/nfl.py` | Grades position groups and players, and projects next year's impact |
 | `scout/college.py` | Rates draft prospects, adjusted for opponents, with games against top-30 teams |
@@ -86,15 +86,26 @@ Each lives in its own file in `site/features/` and joins the menu through `WR.ad
 
 | File | Page |
 |---|---|
-| `scorecard.js` | This season's picks against results and the betting favorite, and "What changed this week" on the first page |
+| `scorecard.js` | This season's picks against results and the betting favorite, and what changed for each team since last week |
 | `whatif.js`, `sim.js` | Choose winners, replay the season, see the bracket and draft order. `sim.js` copies the rules in `engine/season.py` |
-| `mock.js` | First-round mock with trades. `MOCK.run()` returns `picks: [{pick, team, player}]` |
+| `mock.js` | First-round mock. Its likeliest version is the forecast in `advice.js`; trades appear when you shuffle or make one. `MOCK.run()` returns `picks: [{pick, team, player}]` |
 | `gm.js`, `office.js` | Be the GM. `office.js` holds the cap, trade value and need sums |
 | `players.js` | Search, compare and the watch list |
+| `links.js` | Turns team and player names into links and makes long tables sortable, on every page |
 
 Betting lines appear only on the scorecard, for finished games. They go straight from the schedule file to
 `site/data/extras.json` and never reach the model or its cache. Run the checks with `node tests/test_features.js` and
 `python -m pytest tests/test_extras.py`. To rebuild an earlier week's snapshot: `python -m scout.extras --rebuild 15`.
+
+## One draft forecast
+
+`draftOdds()` in `site/advice.js` plays the draft out 200 times. Before each run every player's stock moves at random, by
+an amount set so that players land about as far from their rank as they have since 2011 (`tests/test_features.js` checks
+this). Each team then weighs the board first and its needs second. Every page uses these runs: the chance a player is
+still there, the likeliest mock, and the picks in each plan. The mix of the two was set by hand, not learned from past
+drafts, so treat single percentages as rough.
+
+`site/takes.js` holds Nate's own opinions on teams. They never feed the model.
 
 ## Where the numbers come from
 

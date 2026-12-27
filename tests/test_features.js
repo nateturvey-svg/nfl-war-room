@@ -178,7 +178,7 @@ setTimeout(() => {
     mockOk(m, o.length);
   });
   test('top quarterbacks go earlier than they rank, and nobody else does', () => {
-    const { slot, pull, there } = Advice,
+    const { slot, pull, slide } = Advice,
       qb = (r) => ({ pos: 'QB', rank: r }),
       wr = (r) => ({ pos: 'WR', rank: r });
     assert(slot(qb(4)) < 2);
@@ -186,8 +186,30 @@ setTimeout(() => {
     assert(Math.abs(slot(qb(30)) - 30) < 0.1);
     assert.equal(slot(wr(4)), 4);
     assert.equal(pull(wr(4)), 0.86);
-    assert(there(qb(4), 6) < there(wr(4), 6));
+    assert(slide(qb(4), 6) < slide(wr(4), 6));
     for (let r = 2; r < 60; r++) assert(slot(qb(r)) > slot(qb(r - 1)), 'order kept at ' + r);
+  });
+  test('the plan, the mock draft and the draft page share one forecast', () => {
+    const { draftOdds, draftPlan, pickOdds, there, slide } = Advice,
+      mock = new Map(MOCK.run({ rounds: 3 }).picks.map((p) => [p.pick, p]));
+    for (const { o, x } of draftOdds().likeliest) if (o.round <= 3) assert.equal(mock.get(o.pick).player, x);
+    for (const t of Object.keys(D.teams))
+      for (const { o, x, p } of draftPlan(t)) {
+        assert.equal(mock.get(o.pick).player, x, `${t} at ${o.pick}`);
+        assert.equal(p, there(x, o.pick));
+        assert(p >= 0.2, `${t} is told to take ${x.name} at ${o.pick}, but he's there ${p}`);
+      }
+    for (let k = 1; k <= 32; k++) assert(pickOdds('', k).every(([x, v]) => v <= there(x, k) + 1e-9));
+    // and it lets players slide about as far as they have since 2011
+    let gap = 0,
+      n = 0;
+    for (const p of D.prospects.slice(0, 120))
+      for (const k of [3, 5, 10, 15, 20, 32, 45, 64, 100, 140])
+        if (slide(p, k) > 0.03 && slide(p, k) < 0.97) {
+          gap += Math.abs(there(p, k) - slide(p, k));
+          n++;
+        }
+    assert(gap / n < 0.07, `off by ${gap / n}`);
   });
   test('nobody is told to trade up with a team that needs the quarterback itself', () => {
     for (const t of Object.keys(D.teams)) {
@@ -277,11 +299,28 @@ setTimeout(() => {
           `${id} ${step} for ${t}: ${h.match(/.{0,60}(undefined|NaN|\[object).{0,40}/)?.[0]}`,
         );
       };
-      for (const id of ['mock', 'gm', 'what-if', 'players', 'scorecard']) {
+      for (const id of ['mock', 'gm', 'what-if', 'players', 'cap', 'record']) {
         G.location.hash = '#' + id + '-' + t;
         on.hashchange();
         assert.equal(WR.page, id);
         clean(id);
+      }
+      for (const [id, box] of [
+        ['plan', 'plan-out'],
+        ['team', 'hunt'],
+        ['team', 'fa-list'],
+        ['draft', 'order'],
+        ['games', 'games'],
+        ['record', 'sc'],
+      ]) {
+        G.location.hash = '#' + id + '-' + t;
+        on.hashchange();
+        const h = byId[box].innerHTML;
+        assert(h.length > 200 && !/undefined|NaN|\[object/.test(h), `${box} for ${t}`);
+        assert(
+          !/\b([Ww]e|[Oo]ur|[Uu]s)\b/.test(h.replace(/<blockquote.*?<\/blockquote>/gs, '')),
+          `${box} says "we" for ${t}`,
+        );
       }
       G.location.hash = '#gm-' + t;
       on.hashchange();
@@ -301,6 +340,20 @@ setTimeout(() => {
       );
       click({ step: 'report' });
       clean('gm', 'report after the draft');
+    }
+  });
+  test('old addresses still lead somewhere', () => {
+    for (const [a, b] of [
+      ['free-agents-NYJ-DT', 'team'],
+      ['order-NYJ', 'mock'],
+      ['league-NYJ', 'cap'],
+      ['matchup-NYJ-BUF', 'games'],
+      ['scorecard', 'record'],
+      ['players-Drew-Mestemaker', 'players'],
+    ]) {
+      G.location.hash = '#' + a;
+      on.hashchange();
+      assert.equal(WR.page, b, a);
     }
   });
   console.log(`${ran} checks passed`);

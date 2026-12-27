@@ -6,6 +6,16 @@ and free agency plan. **[Open the site](https://nateturvey-svg.github.io/nfl-war
 It works from current rosters, injuries and results, and never uses betting odds to make a prediction. It started from
 [Tejas Naik's NFL-Predictor](https://github.com/TejasNaik24/NFL-Predictor).
 
+![The war room's Needs page, with the Jets' position groups drawn on a field and coloured by how badly each needs help](docs/needs.png)
+
+## Why I built it
+
+I wanted to play around with Claude Projects, and to try building and improving a model myself, including how the
+weights inside one work. It seemed like a very cool side project in stat analysis.
+
+I don't have an extensive computer science background, so Claude did most of the coding and website building. The
+creative decisions and overall choices were mine, and so are the team takes in `site/takes.js`.
+
 ## How good is it?
 
 Every past season is predicted by a model trained only on earlier seasons.

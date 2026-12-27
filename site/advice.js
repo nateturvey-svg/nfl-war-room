@@ -27,6 +27,7 @@ globalThis.Advice = (() => {
   const ord = (n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'),
     pct = (p, d = 0) =>
       p > 0 && p < 0.005 ? '<1%' : p < 1 && p > 0.995 ? '>99%' : (100 * p).toFixed(d) + '%',
+    a = (p) => (/^(8|11%|18%)/.test(pct(p)) ? 'an ' : 'a ') + pct(p), // a 22%, an 83%
     cl = (x, a, b) => Math.min(b, Math.max(a, x));
   const nm = (t) => F.teams[t].name,
     rec = (t) => {
@@ -123,37 +124,125 @@ globalThis.Advice = (() => {
     slot = (p) => p.rank / (1 + 2.2 * lift(p));
   // How much a need counts. For a top quarterback it counts more, set by hand so a team that needs one takes him first overall, as in all 13 drafts since 2010 with a top-10 quarterback.
   const pull = (p) => 0.86 + 1.5 * lift(p);
-  const there = (p, k) => 1 - phi((Math.log(k - 0.5) - Math.log(Math.max(1, slot(p)) * 1.1)) / 0.5);
-  const mv = (k) => Math.exp(-0.0658 * Math.pow(k - 1, 0.8146)); // what teams have paid for picks in 422 trades since 2006
-  function draftPlan(t) {
-    const P = D.order.filter((o) => o.owner === t && o.round <= 3).sort((a, b) => a.pick - b.pick),
-      used = new Set(),
-      spots = {},
-      out = [];
-    for (const o of P) {
-      const c = D.prospects
-        .filter(
-          (x) => !used.has(x.name) && (x.pos !== 'QB' || openings(t, 'QB')) && !(x.pos === 'QB' && spots.QB),
-        )
-        .map((x) => [
-          x,
-          there(x, o.pick),
-          100 -
-            (x.rank - 1) * 0.5 +
-            0.3 * need(t, x.pos) -
-            (spots[x.pos] ? 18 : 0) -
-            (openings(t, x.pos) ? 0 : 12) +
-            (x.pos === 'QB' && starterQB(t).chance < 0.45 ? 10 : 0),
-        ]);
-      const L = c.filter((x) => x[1] >= 0.5).sort((a, b) => b[2] - a[2]);
-      if (!L.length) continue;
-      const [x] = L[0];
-      used.add(x.name);
-      spots[x.pos] = 1;
-      out.push({ o, x, p: L[0][1], alt: L.slice(1, 3) });
-    }
-    return out;
+  const slide = (p, k) => 1 - phi((Math.log(k - 0.5) - Math.log(Math.max(1, slot(p)) * 1.1)) / 0.5); // how far players have landed from their rank since 2011
+  // ---- one draft forecast, used on every page ----
+  // How much a team likes a player at a pick. Reaching costs a lot, a player who slid costs nothing, and need breaks near-ties.
+  const likes = (o, x, needOf, had, drift) => {
+    const at = slot(x) * (drift?.get(x) ?? 1),
+      reach = Math.min(0, (Math.log(o.pick) - Math.log(at * 1.1)) / 0.5);
+    return (
+      (Math.exp((-reach * reach) / 2) / at) *
+      Math.exp((pull(x) * needOf(o.owner, x.pos)) / 100) *
+      (had[o.owner + x.pos] ? 0.4 : 1)
+    );
+  };
+  const LOOSE = 1.6, // how often teams pass on the player they should like best; higher means less often
+    DRIFT = 0.45, // how far boards move before the draft. Set so players land as far from their rank as they have since 2011
+    RUNS = 200;
+  function dice(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
   }
+  // A player's stock in one run of the draft: 1 is where the boards have him today.
+  const drifted = (rnd) =>
+    Math.exp(DRIFT * Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd()));
+  // Plays the draft out 200 times. gone[name][k] is how often he went before pick k, took[pick][name] how often he went there.
+  // likeliest is the version where every team takes the player it likes best.
+  let drafts = {};
+  function draftOdds() {
+    const key = S.exp;
+    if (drafts.data === D && drafts.key === key) return drafts.out;
+    const L = [...D.prospects].sort((a, b) => slot(a) - slot(b)),
+      n = L.length,
+      last = D.order.length,
+      base = L.map(slot),
+      now = Float64Array.from(base), // where the boards have each player in this run
+      at = now.map((x) => Math.log(x * 1.1)),
+      row = L.map((x, i) => i),
+      T = {},
+      took = {},
+      gone = L.map(() => new Float64Array(last + 2)),
+      likeliest = [];
+    const spot = L.map((x) => D.positions.indexOf(x.pos)),
+      QB = D.positions.indexOf('QB');
+    for (const t in D.teams)
+      T[t] = {
+        had: new Uint8Array(D.positions.length),
+        qb: openings(t, 'QB') > 0,
+        v: L.map((x) => Math.exp((pull(x) * need(t, x.pos)) / 100)),
+      };
+    const rnd = dice(11),
+      left = new Uint8Array(n),
+      top = new Int32Array(8),
+      val = new Float64Array(8);
+    for (let r = 0; r <= RUNS; r++) {
+      left.fill(1);
+      if (r) {
+        for (let i = 0; i < n; i++) at[i] = Math.log((now[i] = base[i] * drifted(rnd)) * 1.1);
+        row.sort((a, b) => now[a] - now[b]);
+      }
+      for (const t in T) T[t].had.fill(0);
+      let from = 0;
+      for (const o of D.order) {
+        const team = T[o.owner],
+          k = Math.log(o.pick);
+        while (from < n && !left[row[from]]) from++;
+        let m = 0,
+          seen = 0;
+        for (let q = from; q < n && seen < 45; q++) {
+          const i = row[q];
+          if (!left[i]) continue;
+          seen++;
+          const before = team.had[spot[i]];
+          if (spot[i] === QB && (!team.qb || before)) continue;
+          const z = Math.min(0, (k - at[i]) / 0.5),
+            v = (team.v[i] / now[i]) * Math.exp((-z * z) / 2) * (before ? 0.4 : 1);
+          let j = m < 8 ? m++ : v > val[7] ? 7 : -1;
+          if (j < 0) continue;
+          for (; j > 0 && val[j - 1] < v; j--) {
+            val[j] = val[j - 1];
+            top[j] = top[j - 1];
+          }
+          val[j] = v;
+          top[j] = i;
+        }
+        if (!m) break;
+        let c = 0;
+        if (r) {
+          let all = 0;
+          for (let j = 0; j < m; j++) all += val[j] ** LOOSE;
+          let x = rnd() * all;
+          while (c < m - 1 && (x -= val[c] ** LOOSE) > 0) c++;
+        }
+        const i = top[c];
+        left[i] = 0;
+        team.had[spot[i]] = 1;
+        if (r) {
+          gone[i][o.pick + 1]++;
+          (took[o.pick] ??= {})[L[i].name] = (took[o.pick][L[i].name] || 0) + 1 / RUNS;
+        } else likeliest.push({ o, x: L[i], next: [...top.slice(1, m)].map((j) => L[j]) });
+      }
+    }
+    for (const g of gone) for (let k = 1; k < g.length; k++) g[k] += g[k - 1];
+    drafts = {
+      data: D,
+      key,
+      out: { gone: new Map(L.map((x, i) => [x.name, gone[i].map((v) => v / RUNS)])), took, likeliest },
+    };
+    return drafts.out;
+  }
+  const there = (p, k) => 1 - (draftOdds().gone.get(p.name)?.[k] ?? 0);
+  const mv = (k) => Math.exp(-0.0658 * Math.pow(k - 1, 0.8146)); // what teams have paid for picks in 422 trades since 2006
+  // The plan takes the same player the likeliest draft gives this team, so the plan and the mock draft never disagree.
+  const draftPlan = (t) =>
+    draftOdds()
+      .likeliest.filter(({ o }) => o.owner === t && o.round <= 3)
+      .map(({ o, x, next }) => ({ o, x, p: there(x, o.pick), alt: next.slice(0, 2) }));
   function moveUp(t) {
     const P = D.order.filter((o) => o.owner === t).sort((a, b) => a.pick - b.pick),
       f = P[0];
@@ -191,18 +280,11 @@ globalThis.Advice = (() => {
       (1 + Math.exp(-(MOVE[p] + 2.18 * (0.65 / (1 + Math.exp(1.7 * u.z)) + 0.35 * Math.min(1, u.expiring)))))
     );
   };
-  function pickOdds(t, k) {
-    const L = D.prospects
-        .filter((x) => x.pos !== 'QB' || openings(t, 'QB'))
-        .map((x) => {
-          const z = (Math.log(k) - Math.log(slot(x) * 1.1)) / 0.5;
-          return [x, (Math.exp((-z * z) / 2) / slot(x)) * Math.exp((pull(x) * need(t, x.pos)) / 100)];
-        }),
-      n = L.reduce((a, b) => a + b[1], 0);
-    return L.sort((a, b) => b[1] - a[1])
+  const pickOdds = (t, k) =>
+    Object.entries(draftOdds().took[k] || {})
+      .sort((a, b) => b[1] - a[1])
       .slice(0, 3)
-      .map(([x, v]) => [x, v / n]);
-  }
+      .map(([n, v]) => [D.prospects.find((x) => x.name === n), v]);
   // ---- how good a player is ----
   const USUAL = {
     QB: 0.84,
@@ -283,71 +365,161 @@ globalThis.Advice = (() => {
     retool: 'selling a veteran for picks',
     tear: 'tearing it down',
   };
-  function stance(k, P) {
+  const GROUP = {
+    QB: 'quarterback',
+    RB: 'running backs',
+    WR: 'receivers',
+    TE: 'tight ends',
+    OL: 'offensive line',
+    IDL: 'defensive tackles',
+    EDGE: 'edge rushers',
+    LB: 'linebackers',
+    CB: 'cornerbacks',
+    S: 'safeties',
+  };
+  // The direction, as [headline, reason], in terms of this team's own quarterback, holes and odds.
+  function stance(k, P, t) {
     const q = P.qb,
-      star = q.chance >= 0.6 && q.rating >= 0.5,
-      set = q.chance >= 0.6;
+      set = q.chance >= 0.6,
+      star = set && q.rating >= 0.5,
+      hole = GROUP[ranked(t).find((p) => p !== 'QB')],
+      place = `They rank ${ord(P.place)} once the schedule is counted`,
+      odds = P.playoffs > 0 && P.playoffs < 1 ? ` and have ${a(P.playoffs)} chance to make the playoffs` : '',
+      vet = P.sell[0]?.name;
     if (k === 'allin')
       return [
-        'Go all in',
-        'Trade for help now. This is the group’s best shot, and waiting won’t improve it.',
+        `Go all in, starting with the ${hole}`,
+        `${place}${odds}. This is the group’s best shot, so trade for help now.`,
       ];
     if (k === 'tear')
-      return ['Tear it down', 'Trade the older stars, take the picks and aim for two years from now.'];
+      return [
+        'Tear it down',
+        `${place}, and the help they need is years away.${vet ? ` Trade ${vet} and the other older stars, and take the picks.` : ''}`,
+      ];
     if (k === 'retool')
-      return star || P.next >= 0
+      return [
+        star || P.next >= 0
+          ? `Sell ${vet || 'one veteran'} and stay in the race`
+          : `Sell ${vet || 'a veteran'} for picks`,
+        `${place}${odds}. ${vet || 'An older starter'} still brings back a pick today, and that money can go to the ${hole}.`,
+      ];
+    if (P.next >= 2)
+      return set
         ? [
-            'Sell one veteran and stay in the race',
-            'Move a veteran while he still brings a pick, and put the money into younger players.',
+            `Keep the core and fix the ${hole}`,
+            `${place}${odds}. ${q.name} is back next year, so the ${hole} ${hole === GROUP.OL ? 'matters' : 'matter'} more than a big trade. Don’t give up picks for one.`,
           ]
         : [
-            'Sell a veteran for picks',
-            'Move one who won’t be here for the next good team, and build with the picks.',
+            'Keep the core and find a quarterback',
+            `${place}${odds}, and the one thing missing for next year is a sure starter at quarterback.`,
           ];
-    if (P.next >= 2)
-      return [
-        'Contend and keep your picks',
-        'The team can win now. Hold the core, fill holes at fair prices and don’t trade the future away.',
-      ];
     if (star)
       return [
         `Reload around ${q.name}`,
-        'The hardest piece is in place. Keep every pick and spend them on the players around him.',
+        `${place}, but the hardest piece is in place. Spend the picks on the players around him, ${hole} first.`,
       ];
     if (!set && P.playoffs >= 0.5)
       return [
         'Stay in the race and find a quarterback',
-        'The season is worth chasing, but there’s no quarterback for next year. Keep the picks that can fix that.',
+        `${place}${odds}, with no sure starter for next year. Keep the picks that can fix that.`,
       ];
     if (!set)
       return [
         'Find a quarterback and keep every pick',
-        'Nothing else moves the title odds as much. Don’t chase stars until he’s here.',
+        `${place}, and ${q.name ? `${q.name} has ${q.chance < 0.5 ? 'only ' : ''}${a(q.chance)} chance to start next year` : 'next year’s starter probably isn’t here yet'}. Use the picks on that search instead of trading them away.`,
       ];
     return P.next >= 0
       ? [
-          'Stay in the race and keep your picks',
-          'Good enough to be in it, not good enough to buy a title. Let the draft close the gap.',
+          `Keep the picks and fix the ${hole}`,
+          `${place}${odds}. That’s good enough to be in it and not good enough to buy a title, so let the draft close the gap.`,
         ]
-      : [
-          `Build around ${q.name}`,
-          'Give him real help and a fair look. Keep every pick, sign young players and don’t chase stars.',
-        ];
+      : (D.teams[t].QB.players.find((p) => p.name === q.name)?.age ?? 30) < 27
+        ? [
+            `Give ${q.name} a real chance`,
+            `${place}, but ${q.name} is young and probably keeps the job (${pct(q.chance)}). Fix the ${hole} around him before judging him.`,
+          ]
+        : [
+            `Build around ${q.name}`,
+            `${place}, but ${q.name} probably keeps the job (${pct(q.chance)}). Keep every pick and start with the ${hole}.`,
+          ];
   }
   function way(t) {
     const P = D.plans.teams[t],
-      [lean, why] = stance(P.best, P),
-      gap = P.other ? 100 * Math.abs(P.ways[P.best].title - P.ways[P.other].title) : null;
-    return P.close
-      ? {
-          key: P.best,
-          close: true,
-          other: SHORT[P.other],
-          lean,
-          name: 'Too close to call',
-          why: `${SHORT[P.best][0].toUpperCase() + SHORT[P.best].slice(1)} and ${SHORT[P.other]} come out ${gap < 0.05 ? 'even' : `${gap.toFixed(1)} points of title odds apart`}. We lean toward the first, because trading players or picks needs a clear reason.`,
-        }
-      : { key: P.best, close: false, other: P.other && SHORT[P.other], lean, name: lean, why };
+      [name, why] = stance(P.best, P, t);
+    return { key: P.best, close: !!P.close, other: P.other && SHORT[P.other], name, why };
+  }
+  // The first thing the plan says about a team: what it does best, what it does worst, and the odd fact about its money, picks or past.
+  function facts(t) {
+    const SAY = {
+        QB: { passing: 'passing value', accuracy: 'passing accuracy' },
+        RB: {
+          rushing: 'rushing',
+          power: 'yards after contact',
+          receiving: 'catching passes out of the backfield',
+        },
+        WR: {
+          production: 'receiver production',
+          efficiency: 'receiver efficiency',
+          separation: 'receivers getting open',
+        },
+        TE: { production: 'tight end production', efficiency: 'tight end efficiency' },
+        OL: { pass_block: 'pass protection', run_block: 'run blocking' },
+        IDL: { run_stop: 'run stopping at defensive tackle', pressure: 'pass rush from defensive tackle' },
+        EDGE: { pressure: 'pass rush off the edge', run_stop: 'run stopping off the edge' },
+        LB: {
+          run_stop: 'run stopping at linebacker',
+          coverage: 'coverage at linebacker',
+          tackling: 'tackling at linebacker',
+        },
+        CB: {
+          coverage: 'coverage at cornerback',
+          ball: 'ball skills at cornerback',
+          tackling: 'tackling at cornerback',
+        },
+        S: {
+          coverage: 'coverage at safety',
+          ball: 'ball skills at safety',
+          run_stop: 'run support at safety',
+          tackling: 'tackling at safety',
+        },
+      },
+      WEIGHT = { QB: 3, OL: 2, EDGE: 2, CB: 2, WR: 2, IDL: 1.5 },
+      L = D.positions.flatMap((p) =>
+        Object.entries(D.teams[t][p].skills).map(([k, v]) => ({
+          rank: v.rank,
+          w: WEIGHT[p] || 1,
+          say: `${ord(v.rank)} in ${SAY[p][k] || D.skills[p][k].label.toLowerCase()}`,
+        })),
+      ),
+      best = [...L].sort((a, b) => a.rank - a.w - (b.rank - b.w))[0],
+      worst = [...L].sort((a, b) => b.rank + b.w - (a.rank + a.w))[0];
+    const P = D.plans.teams[t],
+      r = room(t),
+      place = 1 + Object.keys(D.teams).filter((x) => room(x) > r).length,
+      top = D.order.filter((o) => o.owner === t && o.pick <= 100).length,
+      dry = P.history.playoff_win ? D.season - P.history.playoff_win : 99,
+      c = [
+        [r < 0 ? 40 - r : 0, `They’re also ${m0(-r)} over next year’s cap.`],
+        [
+          place <= 5 ? 40 - place * 3 : 0,
+          `They have ${m0(r)} in cap room, ${place === 1 ? 'the most' : `${ord(place)} most`} in the league.`,
+        ],
+        [top >= 5 ? 20 + top * 2 : 0, `They have ${top} picks in the top 100.`],
+        [
+          top <= 2 ? 34 : 0,
+          `They have only ${top || 'no'} ${top === 1 ? 'pick' : 'picks'} in the top 100.`.replace(
+            'only no',
+            'no',
+          ),
+        ],
+        [
+          dry >= 9 ? 20 + Math.min(dry, 30) / 2 : 0,
+          `They haven’t won a playoff game since ${dry === 99 ? 'before 1999' : `the ${P.history.playoff_win} season`}.`,
+        ],
+        [P.history.coaches >= 4 ? 27 : 0, `They’ve had ${P.history.coaches} head coaches in 10 years.`],
+        [5, `They have ${m0(r)} in cap room and ${top} picks in the top 100.`],
+      ].sort((a, b) => b[0] - a[0])[0][1];
+    return `The ${last(t)} are ${best.say} and ${worst.say}. ${c}`;
   }
   const contending = (t) =>
     D.plans.teams[t].next >= 2 || (D.plans.teams[t].playoffs >= 0.5 && D.plans.teams[t].next >= 0);
@@ -570,10 +742,10 @@ globalThis.Advice = (() => {
     const o = l.others.map((t) => 'the ' + last(t)),
       also = o.length ? ` Also in on him: ${list(o)}.` : '';
     return l.stays
-      ? `In our league-wide market he stays with the ${last(p.team)}.${also}`
+      ? `I have him staying with the ${last(p.team)}.${also}`
       : l.team
-        ? `In our league-wide market he signs with the ${last(l.team)} for about ${m0(l.price)} a year.${also}`
-        : `In our league-wide market nobody signs him as a starter in the first wave.${also}`;
+        ? `I have him signing with the ${last(l.team)} for about ${m0(l.price)} a year.${also}`
+        : `I don’t have anyone signing him as a starter in the first wave.${also}`;
   }
   // ---- trades: each veteran goes to one team ----
   const AVPICK = [
@@ -656,7 +828,9 @@ globalThis.Advice = (() => {
     const take = () =>
       first &&
       steps.push(
-        `Take ${first.x.name} at pick ${first.o.pick} if he’s there. There’s a ${pct(first.p)} chance he is.`,
+        first.o.pick === 1
+          ? `Take ${first.x.name} with the first pick.`
+          : `Take ${first.x.name} at pick ${first.o.pick} if he’s there. There’s ${a(first.p)} chance he is.`,
       );
     const early = first && first.o.pick <= 15;
     if (early) take();
@@ -669,16 +843,20 @@ globalThis.Advice = (() => {
     if (!early) take();
     const other = P.other && P.ways[P.other],
       gap = other ? 100 * (P.ways[P.best].title - other.title) : null;
+    const rival = Object.keys(P.sure)
+      .filter((k) => k !== P.best)
+      .sort((a, b) => P.sure[b] - P.sure[a])[0];
     const why = {
       tear:
         P.playoffs >= 0.5
-          ? `they have a ${pct(P.playoffs)} chance to make the playoffs`
+          ? P.playoffs > 0.995
+            ? 'they’re all but in the playoffs'
+            : `they have ${a(P.playoffs)} chance to make the playoffs`
           : 'there are too few veterans worth selling',
       retool: 'there’s no veteran who would bring back a real pick',
     };
     return {
       name: w.name,
-      lean: w.close ? w.lean : null,
       why: w.why,
       close: w.close,
       steps,
@@ -687,17 +865,17 @@ globalThis.Advice = (() => {
       buy: tr.buy,
       hard,
       confidence: w.close
-        ? `Too close to call. When we varied the assumptions 300 ways, ${SHORT[P.best]} came out on top ${pct(P.sure[P.best])} of the time.`
-        : `We varied the assumptions 300 ways, and this came out on top ${pct(P.sure[P.best])} of the time.${other ? ` The next best choice, ${SHORT[P.other]}, trails by ${gap.toFixed(1)} points.` : ''}`,
-      ruled: P.ruled_out.map((k) => `We ruled out ${SHORT[k]} because ${why[k]}.`),
-      nameOf: (k) => (k === P.best ? w.lean : SHORT[k][0].toUpperCase() + SHORT[k].slice(1)),
+        ? `This one is close. I ran it 300 times with different assumptions, and ${SHORT[P.best]} came out on top in ${pct(P.sure[P.best])} of them. ${SHORT[rival][0].toUpperCase() + SHORT[rival].slice(1)} did in ${pct(P.sure[rival])}${P.sure[rival] > P.sure[P.best] ? ', but trading players or picks away needs a clearer lead than that' : ''}.`
+        : `I ran it 300 times with different assumptions, and this came out on top in ${pct(P.sure[P.best])} of them.${other ? ` Next best was ${SHORT[P.other]}, ${gap < 0.05 ? 'about even in title odds' : `${gap.toFixed(1)} points of title odds behind`}.` : ''}`,
+      ruled: P.ruled_out.map((k) => `I ruled out ${SHORT[k]} because ${why[k]}.`),
+      nameOf: (k) => SHORT[k][0].toUpperCase() + SHORT[k].slice(1),
       tank: `No. Since 1999, the worst teams won a title within five years 9% of the time, about the same as mediocre teams. Teams that were already good did it 27% of the time.`,
       trade: hard
         ? ''
         : tr.buy.length
           ? ''
           : tr.sell.length
-            ? `Don’t shop anyone, but listen on ${tr.sell[0].name}. Since 2019, teams that sold a veteran got worse for about three years, and the usual return was only ${costPick(tr.sell[0].back)}.`
+            ? `Don’t shop anyone, but listen on ${dot(tr.sell[0].name)} Since 2019, teams that sold a veteran got worse for about three years, and the usual return was only ${costPick(tr.sell[0].back)}.`
             : 'Hold the veterans. Since 2019, teams that sold one got worse for about three years, and the picks they got back rarely made up for it.',
     };
   }
@@ -707,6 +885,7 @@ globalThis.Advice = (() => {
     SLOTS,
     ord,
     pct,
+    a,
     cl,
     nm,
     rec,
@@ -739,7 +918,12 @@ globalThis.Advice = (() => {
     phi,
     slot,
     pull,
+    slide,
     there,
+    likes,
+    draftOdds,
+    LOOSE,
+    drifted,
     costPick,
     mv,
     draftPlan,
@@ -748,6 +932,8 @@ globalThis.Advice = (() => {
     pickOdds,
     way,
     stance,
+    facts,
+    GROUP,
     style,
     contending,
     market,

@@ -369,11 +369,6 @@
     flex-wrap: wrap;
   }
 }
-@media (max-width: 600px) {
-  .skillset {
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  }
-}
 /* players */
 #pl-q {
   width: min(100% - 8px, 520px);
@@ -510,5 +505,31 @@
   }
   .gm-n {
     gap: 10px;
+  }
+}
+.wi-strip {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 16px 0 4px;
+}
+.wi-strip .helm {
+  width: 64px;
+  height: 48px;
+}
+.needs3 {
+  display: block;
+}
+@media (max-width: 600px) {
+  .wi-games .wi-t {
+    gap: 5px;
+    padding-inline: 5px;
+  }
+  .wi-games .wi-t span:not(.small) {
+    font-size: 14px;
+  }
+  .wi-games .wi-t .helm {
+    width: 27px;
+    height: 20px;
   }
 }

@@ -1,7 +1,7 @@
 // Live scorecard: this season's picks against what happened, with the betting favorite alongside as an outside check.
 {
   const { S, $, esc, nm, pct, ord } = WR,
-    { page, table, short, and, when } = FX;
+    { table, short, when } = FX;
   let open = null;
   const right = (g) => g.prob >= 0.5 === g.margin > 0,
     favRight = (g) => (g.line ? g.line > 0 === g.margin > 0 : null);
@@ -28,15 +28,9 @@
     const off = G.filter((g) => g.line && g.line > 0 !== g.prob >= 0.5),
       offW = off.filter(right).length,
       upset = G.filter((g) => !right(g)).sort((x, y) => Math.abs(y.prob - 0.5) - Math.abs(x.prob - 0.5))[0];
-    const box = (l, v, s) =>
-      `<div><div class="small">${l}</div><span class="num">${v}</span><div class="small dim">${s}</div></div>`;
-    el.innerHTML = `<h2>Scorecard</h2>
-  <p>${a.n ? '' : `No saved pick has finished yet. Saving started ${X.first_saved ? `with games on ${when(X.first_saved)}` : 'this week'}, and each result shows up here after the next update.`}</p>
-  <div class="skillset">${a.n ? box('Saved before kickoff', score(a.w, a.n), `${a.n < 20 ? 'Too few to judge yet.' : `${pct(a.w / a.n)} right.`} Betting favorites went ${score(a.fw, a.fn)}.`) : ''}
-  ${box('Worked out afterwards', score(b.w, b.n), `${pct(b.w / b.n)} right. Betting favorites won ${pct(b.fw / b.fn)} of the same games.`)}
-  ${off.length ? box('When they disagreed', score(offW, off.length), `Our record in the ${off.length} games where we went against the betting favorite.`) : ''}</div>
-  <p class="small dim">“Worked out afterwards” used only earlier games, but knew who started at quarterback, which is a little easier than a real pick. Ties are left out. Betting lines never go into a prediction.</p>
-  <h3 style="margin-top:28px">Week by week</h3>
+    const all = tally(G);
+    el.innerHTML = `<p>That’s ${all.w} of ${all.n}. Betting favorites won ${pct(all.fw / all.fn)} of the same games. ${off.length ? `In the ${off.length} games where I went against the favorite, I was right ${offW} ${offW === 1 ? 'time' : 'times'}.` : ''}</p>
+  <p style="margin-top:8px"><b>Not all of these are real predictions.</b> ${a.n ? `${a.n === 1 ? `One pick was saved before kickoff, and it was ${a.w ? 'right' : 'wrong'}.` : `${a.n} picks were saved before kickoff, and ${a.w} of them ${a.w === 1 ? 'was' : 'were'} right.`}${a.n < 20 ? ' That’s too few to judge.' : ''}` : `I started saving picks before kickoff ${X.first_saved ? `on ${when(X.first_saved)}` : 'this week'}, and none of those games has finished yet.`} The other ${b.n} were worked out afterwards from earlier games. Those knew who started at quarterback, which is a little easier.</p>
   <div class="weeks" role="img" aria-label="Share of games picked right each week">${[...W]
     .reverse()
     .map((w) => {
@@ -44,10 +38,11 @@
       return `<div><span class="stack"><i style="height:${(t.w / t.n) * 100}%"></i>${t.fn ? `<u style="bottom:${(t.fw / t.fn) * 100}%"></u>` : ''}</span><b class="small">${t.w}</b><span class="small dim">${w}</span></div>`;
     })
     .join('')}</div>
-  <p class="small dim">Bars are our share right, with the number right underneath. The line across each bar is the betting favorite.</p>
-  <label class="row" style="margin-top:22px">Week <select id="sc-week">${WR.opts(W, open)}</select></label>
+  <p class="small dim">Bars are my share right, with the number right underneath. The line across each bar is the betting favorite.</p>
+  <p class="small dim">Ties are left out. Betting lines never go into a prediction.</p>
+  <label class="row" style="margin-top:22px">Every pick from week <select id="sc-week">${WR.opts(W, open)}</select></label>
   ${table(
-    ['Game', 'Our pick', '#Chance', '#Result', 'Betting favorite'],
+    ['Game', 'My pick', '#Chance', '#Result', 'Betting favorite'],
     G.filter((g) => g.week === open).map((g) => {
       const p = g.prob >= 0.5,
         t = p ? g.home : g.away,
@@ -63,7 +58,10 @@
       $('sc-week').focus();
     };
   }
-  page('scorecard', { group: 'proof', label: 'Scorecard', first: true }, draw);
+  // It fills the top of the track record page.
+  WR.after(() => {
+    if (WR.page === 'record' && FX.X) draw($('sc'));
+  });
 
   // ---- what changed this week, at the top of the first page ----
   function changed() {
@@ -85,64 +83,57 @@
         const m = (g.home === T ? 1 : -1) * (g.hs - g.as);
         return { m, o: g.home === T ? g.away : g.home };
       });
-    const why = res.length
-      ? ` after ${FX.and(res.map((r) => `${r.m > 0 ? 'beating' : r.m < 0 ? 'losing to' : 'tying'} the ${short(r.o)}`))}`
-      : '';
+    // Each row: how much it matters, what it is, before, after, better or worse.
     const swing = (k, l) => {
-      const a = old[k],
-        b = now[k],
-        d = pt(b) - pt(a);
-      if (d)
+      if (pt(now[k]) !== pt(old[k]))
         L.push([
-          Math.abs(d) * (k === 'champion' ? 1.5 : 1),
-          `${l} ${d > 0 ? 'up' : 'down'} ${Math.abs(d)} ${Math.abs(d) === 1 ? 'point' : 'points'}, from ${pct(a)} to ${pct(b)}`,
+          Math.abs(pt(now[k]) - pt(old[k])) * (k === 'champion' ? 1.5 : 1),
+          l,
+          pct(old[k]),
+          pct(now[k]),
+          now[k] > old[k],
         ]);
     };
-    swing('playoffs', 'Playoff odds');
-    swing('champion', 'Super Bowl odds');
-    swing('division', 'Division title odds');
-    if (old.playoffs > 0 && now.playoffs === 0)
-      L.splice(0, 9, [99, `Out of the playoff race. The odds were ${pct(old.playoffs)} a week ago`, true]);
-    const same = JSON.stringify(picks) === JSON.stringify(old.picks);
-    if (!same && picks.length)
+    const out = old.playoffs > 0 && now.playoffs === 0;
+    if (!out) {
+      swing('playoffs', 'Playoffs');
+      swing('champion', 'Super Bowl');
+      swing('division', 'Division title');
+    }
+    if (picks.length && JSON.stringify(picks) !== JSON.stringify(old.picks))
       L.push([
         old.picks.length !== picks.length
           ? 50
           : Math.max(...picks.map((p, i) => Math.abs(p - old.picks[i]))) * 2,
-        old.picks.length === picks.length
-          ? `First-round ${picks.length > 1 ? 'picks' : 'pick'} moved from ${FX.and(old.picks)} to ${FX.and(picks)}`
-          : `First-round picks are now ${FX.and(picks)}. They were ${FX.and(old.picks) || 'none'}`,
+        `First-round ${picks.length > 1 ? 'picks' : 'pick'}`,
+        old.picks.join(', ') || 'none',
+        picks.join(', '),
+        null,
       ]);
-    const dw = now.wins - old.wins;
-    if (Math.abs(dw) >= 0.3)
+    if (Math.abs(now.wins - old.wins) >= 0.3)
       L.push([
-        Math.abs(dw) * 3,
-        `Expected wins ${dw > 0 ? 'up' : 'down'} to ${now.wins.toFixed(1)} from ${old.wins.toFixed(1)}`,
+        Math.abs(now.wins - old.wins) * 3,
+        'Expected wins',
+        old.wins.toFixed(1),
+        now.wins.toFixed(1),
+        now.wins > old.wins,
       ]);
     L.sort((a, b) => b[0] - a[0]);
-    const top = L.slice(0, 3).map((x) => x[1]),
-      out = L[0]?.[2];
-    const net = FX.sum(res.map((r) => Math.sign(r.m))),
-      fell = now.playoffs < old.playoffs || (now.playoffs === old.playoffs && now.champion < old.champion);
-    if (out)
-      top[0] = top[0].replace(
-        'Out of the playoff race',
-        (m) => m + (net > 0 ? why.replace(' after ', ' despite ') : why),
-      );
-    else if (res.length && top.length)
-      top[0] +=
-        fell && net > 0
-          ? why.replace(' after ', ', despite ')
-          : !fell && net < 0
-            ? why.replace(' after ', ', even after ')
-            : why;
-    else if (res.length)
-      top.push(
-        `${FX.and(res.map((r) => `${r.m > 0 ? 'Beat' : r.m < 0 ? 'Lost to' : 'Tied'} the ${short(r.o)}`))}, and the odds barely moved`,
-      );
-    if (same && picks.length && top.length < 3)
-      top.push(`First-round ${picks.length > 1 ? 'picks are' : 'pick is'} still ${FX.and(picks)}`);
-    el.innerHTML = `<div class="fx-new"><h3>What changed this week</h3><ul class="todo">${top.map((x) => `<li>${x}.</li>`).join('') || '<li>Nothing moved.</li>'}</ul><p class="small dim">Since ${when(X.before.date)}, before Week ${X.before.week}.${X.before.rebuilt ? ' Rebuilt afterwards from what was known then.' : ''}</p></div>`;
+    const said = ['Beat', 'Lost to', 'Tied']
+      .map((v, i) => [v, res.filter((r) => (r.m > 0 ? 0 : r.m < 0 ? 1 : 2) === i)])
+      .filter((x) => x[1].length)
+      .map(([v, R]) => `${v} ${FX.and(R.map((r) => `the ${short(r.o)}`))}.`)
+      .join(' ');
+    el.innerHTML = `<div class="fx-new"><h3>Since ${when(X.before.date)}</h3><p>${said || 'No game yet.'}${out ? ` Out of the playoff race. The odds were ${pct(old.playoffs)}.` : ''}${L.length || out ? '' : ' The odds barely moved.'}</p>${
+      L.length
+        ? `<dl class="moves">${L.slice(0, 3)
+            .map(
+              ([, l, a, b, up]) =>
+                `<div><dt>${l}</dt><dd><span class="dim">${a}</span> → <b class="${up == null ? '' : up ? 'good' : 'bad'}">${b}</b></dd></div>`,
+            )
+            .join('')}</dl>`
+        : ''
+    }${X.before.rebuilt ? '<p class="small dim">The older numbers were rebuilt from what was known then.</p>' : ''}</div>`;
   }
   WR.after(changed);
 }

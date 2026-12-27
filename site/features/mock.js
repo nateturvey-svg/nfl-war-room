@@ -2,7 +2,7 @@
 self.MOCK = (() => {
   const { mv, need, openings, starterQB } = WR,
     { sum } = FX,
-    { slot, pull } = Advice;
+    { likes, LOOSE, drifted } = Advice;
   const NEXT = 1.18; // a pick a year away is worth about 15% less than the same pick now
   const future = (t) =>
     [1, 2, 3].map((r) => ({
@@ -16,16 +16,6 @@ self.MOCK = (() => {
     x.future
       ? `${WR.D.season + 2} ${['first', 'second', 'third'][x.round - 1]}-round pick`
       : `pick ${x.pick}`;
-  // How much a team likes a player at a pick. slot() is where he tends to go, which for a top quarterback is above his rank. Reaching costs a lot, a player who slid costs nothing, and need breaks near-ties.
-  function likes(o, x, needOf, had) {
-    const at = slot(x),
-      reach = Math.min(0, (Math.log(o.pick) - Math.log(at * 1.1)) / 0.5);
-    return (
-      (Math.exp((-reach * reach) / 2) / at) *
-      Math.exp((pull(x) * needOf(o.owner, x.pos)) / 100) *
-      (had[o.owner + x.pos] ? 0.4 : 1)
-    );
-  }
   // What the team moving up adds: its own later picks closest to the gap in value, then a pick from next year.
   function price(order, up, from, to, taken = []) {
     const gap = mv(to) - mv(from),
@@ -80,6 +70,7 @@ self.MOCK = (() => {
       out = [],
       deals = [],
       rnd = SEASON.dice(seed * 7919 + 1),
+      drift = seed ? new Map(WR.D.prospects.map((p) => [p, drifted(rnd)])) : null,
       moved = new Set(done.flatMap((s) => [s.up, s.down])),
       reserved = new Set(Object.values(set));
     const fits = (o, x) => x.pos !== 'QB' || (openQB(o.owner) && !had[o.owner + 'QB']);
@@ -87,11 +78,11 @@ self.MOCK = (() => {
       [...left]
         .filter((x) => fits(o, x) && (!reserved.has(x.name) || set[o.pick] === x.name))
         .slice(0, 70)
-        .map((x) => [x, likes(o, x, needOf, had)])
+        .map((x) => [x, likes(o, x, needOf, had, drift)])
         .sort((a, b) => b[1] - a[1]);
     const choose = (L) => {
       if (!seed) return L[0];
-      const T = L.slice(0, 8).map(([x, v]) => [x, v ** 1.6]);
+      const T = L.slice(0, 8).map(([x, v]) => [x, v ** LOOSE]);
       let r = rnd() * sum(T.map((x) => x[1]));
       return T.find((x) => (r -= x[1]) <= 0) || T[0];
     };
@@ -101,6 +92,7 @@ self.MOCK = (() => {
       let deal = null;
       if (
         trades &&
+        seed &&
         o.round === 1 &&
         !set[o.pick] &&
         o.owner !== hold &&
@@ -194,18 +186,18 @@ self.MOCK = (() => {
       return `<div class="mk-edit"><label class="small">Take someone else<br><select data-take="${p.pick}">${L.map((x) => `<option value="${esc(x.name)}"${x === p.player ? ' selected' : ''}>${ord(x.rank)}. ${esc(x.name)}, ${dt(x.pos)}</option>`).join('')}</select></label>
     <div><label class="small">Or trade this pick for<br><select data-offer>${others.map((o) => `<option value="${o.pick}"${o === t ? ' selected' : ''}>Pick ${o.pick}, ${short(o.owner)}</option>`).join('')}</select></label><p class="small" style="margin:6px 4px">The ${short(up)} move up to ${hi} and add ${list(c.add)}.</p><button class="chip" data-deal='${esc(JSON.stringify({ up, down, from: lo, to: hi, add: c.add.map(({ pick, future, round, from, value }) => ({ pick, future, round, from, value })) }))}'>Make the trade</button></div></div>`;
     };
-    const best = Advice.draftPlan(T).find((d) => d.o.round === 1),
-      vsPlan =
-        best && me.length && !me.some((p) => p.player.name === best.x.name)
-          ? ` This is a guess at what happens, not our advice: the game plan takes ${esc(best.x.name)} at ${best.o.pick}.`
-          : '';
-    el.innerHTML = `<h2>First-round mock draft</h2><p>All 32 picks in order, each player taken once. Change any pick or trade it, and everything after it follows.</p>
+    const needs = (t) =>
+      ranked(t)
+        .slice(0, 3)
+        .map((p) => dt(p))
+        .join(', ');
+    el.innerHTML = `<h2>First-round mock draft</h2><p>${!M.seed && !changed ? 'My likeliest first round, and the one every team’s plan uses.' : 'Your version. The plans still use the likeliest one.'} Change any pick or trade it, and everything after it follows.</p>
   <div class="row" style="margin:12px 0"><button class="chip" data-do="likely" aria-pressed="${!M.seed}">Likeliest version</button><button class="chip" data-do="shuffle">Shuffle</button>${changed ? `<button class="chip" data-do="clear">Undo my ${changed} ${changed === 1 ? 'change' : 'changes'}</button>` : ''}</div>
-  <p style="margin-bottom:14px"><b>${short(T)}:</b> ${me.length ? me.map((p) => `${esc(p.player.name)} at ${p.pick}`).join(', ') : 'no first-round pick'}.${vsPlan}</p>
+  <p style="margin-bottom:14px"><b>${short(T)}:</b> ${me.length ? me.map((p) => `${esc(p.player.name)} at ${p.pick}`).join(', ') : 'no first-round pick'}.</p>
   <div class="mk">${r.picks
     .map(
       (p) =>
-        `<div class="mk-row${p.team === T ? ' mine' : ''}"><span class="num">${p.pick}</span>${PX.helmet(p.team)}<div class="mk-t">${short(p.team)}${p.from !== p.team && !dealAt(p).length ? ` <br><span class="small dim">from ${short(p.from)}</span>` : ''}</div><div><strong>${esc(p.player.name)}</strong> <span class="tag">${dt(p.player.pos)}</span>${p.mine ? ' <span class="tag new">Your choice</span>' : ''}<div class="small dim">${esc(p.player.school)}. ${ord(p.player.rank)} on the boards. ${why(p)}.</div>${dealAt(
+        `<div class="mk-row${p.team === T ? ' mine' : ''}"><span class="num">${p.pick}</span>${PX.helmet(p.team)}<div class="mk-t"><strong>${short(p.team)}</strong><span class="small dim needs3">Needs ${needs(p.team)}</span>${p.from !== p.team && !dealAt(p).length ? `<span class="small dim">from ${short(p.from)}</span>` : ''}</div><div><strong>${esc(p.player.name)}</strong> <span class="tag">${dt(p.player.pos)}</span>${p.mine ? ' <span class="tag new">Your choice</span>' : ''}<div class="small dim">${esc(p.player.school)}. ${ord(p.player.rank)} on the boards. ${why(p)}.</div>${dealAt(
           p,
         )
           .map(
@@ -217,9 +209,9 @@ self.MOCK = (() => {
           )}</div><button class="chip" data-open="${p.pick}" aria-expanded="${open === p.pick}">${open === p.pick ? 'Close' : 'Change'}</button>${open === p.pick ? editor(p) : ''}</div>`,
     )
     .join('')}</div>
-  <p class="small dim" style="margin-top:14px">Teams weigh the consensus boards first, then their needs. Top quarterbacks go earlier than they rank, because since 2010 one has gone first every time the pre-draft top 10 included a quarterback. Trade prices follow what teams have paid for picks since 2006. In the likeliest version, only a team chasing a quarterback trades up. Shuffle rolls the dice on both. Even good mocks get most first-round picks wrong.</p>`;
+  <p class="small dim" style="margin-top:14px">Teams weigh the consensus boards first, then their needs. Top quarterbacks go earlier than they rank, because since 2010 one has gone first every time the pre-draft top 10 included a quarterback. Trade prices follow what teams have paid for picks since 2006. The likeliest version has no trades, because any one of them is a long shot. Shuffle moves the boards around and lets teams trade. Even good mocks get most first-round picks wrong.</p>`;
   }
-  page('mock', { group: 'team', label: 'Mock draft' }, draw);
+  page('mock', { group: 'team', label: 'Mock draft', after: 'draft' }, draw);
   const el = $('p-mock'),
     again = (at) => {
       keep();

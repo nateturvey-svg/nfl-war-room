@@ -10,7 +10,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       name="description"
-      content="Weekly NFL picks, Super Bowl odds, and a draft and free agency plan for all 32 teams. Free, and built without betting odds."
+      content="I built a model that picks every NFL game, then used it to plan the offseason for all 32 teams. Free, and built without betting odds."
     />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="NFL war room" />
@@ -29,14 +29,14 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Jersey+10&display=swap"
     />
-    <link rel="stylesheet" href="style.css?v=3" />
-    <link rel="stylesheet" href="features/features.css?v=3" />
+    <link rel="stylesheet" href="style.css?v=4" />
+    <link rel="stylesheet" href="features/features.css?v=4" />
   </head>
   <body>
     <div id="bar" class="menu">
       <div class="band">
         <div class="top in">
-          <b>NFL war room</b>
+          <a class="name" href="#start">NFL war room</a>
           <nav id="tabs" aria-label="Sections"></nav>
           <div id="bar-team">
             <span id="bar-helm"></span
@@ -69,24 +69,30 @@
       <div class="in">
         <p id="status">Loading this week’s numbers…</p>
         <p id="stale" role="note" hidden></p>
+        <section id="p-start" hidden><div id="start-out"></div></section>
+
         <section id="p-team" hidden>
+          <h2 id="need-title"></h2>
+          <p id="need-say"></p>
           <div class="board">
             <div>
-              <h2>Biggest needs</h2>
-              <div id="needs"></div>
+              <div id="needs" class="field"></div>
               <details>
                 <summary>How needs are scored</summary>
                 <p class="small">
                   From 0 to 100, using how the group has played against league average and how much of it has
-                  an expiring contract. Each line shows the league rank and the share of snaps expiring.
+                  an expiring contract.
                 </p>
                 <label class="small" for="w-exp">Weight on expiring contracts: <b id="w-exp-v"></b></label
                 ><input type="range" id="w-exp" min="0" max="100" step="5" />
               </details>
-              <p class="small" id="plan-link"></p>
             </div>
             <div id="hunt"></div>
           </div>
+          <h3 class="sec" id="fa-title"></h3>
+          <div id="fa-tools"></div>
+          <div id="fa-list"></div>
+          <div id="fits"></div>
         </section>
 
         <section id="p-plan" hidden>
@@ -96,15 +102,8 @@
           <div id="plan-out"></div>
         </section>
 
-        <section id="p-free-agents" hidden>
-          <h2 id="fa-title">2027 free agent board</h2>
-          <div id="fa-tools" class="row" style="margin-bottom: 12px"></div>
-          <div id="fa-list"></div>
-        </section>
-
         <section id="p-draft" hidden>
-          <h2>2027 draft board</h2>
-          <h3>Your picks</h3>
+          <h2>2027 draft</h2>
           <div id="order"></div>
           <h3 class="sec">Best prospects</h3>
           <div class="row" id="dr-tools" style="margin-bottom: 12px"></div>
@@ -116,20 +115,11 @@
           <div id="dr-status"></div>
         </section>
 
-        <section id="p-league" hidden></section>
-        <section id="p-order" hidden>
-          <h2>Projected first round</h2>
-          <p class="small dim" style="margin-bottom: 12px">
-            Based on this site’s season forecast, with traded picks applied.
-          </p>
-          <div id="order-out"></div>
-        </section>
-
         <section id="p-cap" hidden></section>
 
         <section id="p-games" hidden>
           <div class="row" style="justify-content: space-between">
-            <h2>Game predictions</h2>
+            <h2>This week’s picks</h2>
             <label class="row small"
               >Week
               <select id="week"></select
@@ -140,6 +130,19 @@
           </p>
           <div id="games"></div>
           <div id="lists"></div>
+          <details class="fold" data-fold="mu" id="mu">
+            <summary>
+              <b>Try any two teams</b><span class="dim small">Pick the quarterbacks too</span>
+            </summary>
+            <div>
+              <div class="two" id="mu-pick"></div>
+              <label class="row small" style="margin-top: 14px"
+                ><input type="checkbox" id="neutral" style="width: 22px; height: 22px" /> Neutral site, like
+                the Super Bowl</label
+              >
+              <div id="mu-out" style="margin-top: 22px"></div>
+            </div>
+          </details>
         </section>
         <section id="p-season" hidden>
           <h2>Super Bowl odds</h2>
@@ -148,16 +151,6 @@
           <h3 class="sec">Playoff race</h3>
           <div class="row" id="conf" style="margin-bottom: 10px"></div>
           <div id="race"></div>
-        </section>
-        <section id="p-matchup" hidden>
-          <h2>Matchup lab</h2>
-          <p class="dim" style="margin: 6px 0 18px">Pick any two teams and starting quarterbacks.</p>
-          <div class="two" id="mu-pick"></div>
-          <label class="row small" style="margin-top: 14px"
-            ><input type="checkbox" id="neutral" style="width: 22px; height: 22px" /> Neutral site, like the
-            Super Bowl</label
-          >
-          <div id="mu-out" style="margin-top: 22px"></div>
         </section>
         <section id="p-record" hidden></section>
         <section id="p-about" hidden>
@@ -183,17 +176,19 @@
         </p>
       </div>
     </footer>
-    <script src="art.js?v=3"></script>
-    <script src="team-list.js?v=3"></script>
-    <script src="advice.js?v=3"></script>
-    <script src="app.js?v=3"></script>
-    <script src="features/sim.js?v=3"></script>
-    <script src="features/core.js?v=3"></script>
-    <script src="features/scorecard.js?v=3"></script>
-    <script src="features/whatif.js?v=3"></script>
-    <script src="features/mock.js?v=3"></script>
-    <script src="features/office.js?v=3"></script>
-    <script src="features/gm.js?v=3"></script>
-    <script src="features/players.js?v=3"></script>
+    <script src="art.js?v=4"></script>
+    <script src="team-list.js?v=4"></script>
+    <script src="advice.js?v=4"></script>
+    <script src="takes.js?v=4"></script>
+    <script src="app.js?v=4"></script>
+    <script src="features/sim.js?v=4"></script>
+    <script src="features/core.js?v=4"></script>
+    <script src="features/scorecard.js?v=4"></script>
+    <script src="features/whatif.js?v=4"></script>
+    <script src="features/mock.js?v=4"></script>
+    <script src="features/office.js?v=4"></script>
+    <script src="features/gm.js?v=4"></script>
+    <script src="features/players.js?v=4"></script>
+    <script src="features/links.js?v=4"></script>
   </body>
 </html>
