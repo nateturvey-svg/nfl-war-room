@@ -81,7 +81,7 @@
         ? ''
         : g.hs === g.as
           ? 'A tie, so it doesn’t count either way.'
-          : `<b class="${ok ? 'good' : 'bad'}">${ok ? '✓ Right' : '✗ Wrong'}.</b> I had the ${short(t)}.${r.saved ? '' : ' <span class="dim">Worked out after the game, so it isn’t counted.</span>'}`;
+          : `<b class="${ok ? 'good' : 'bad'}">${ok ? '✓ Right' : '✗ Wrong'}.</b> I had the ${short(t)}.${r.saved ? '' : ' <span class="dim">Not saved before kickoff.</span>'}`;
       return `<div class="game"><div>${side(g.away, '', g.as, g.hs)}${side(g.home, 'at ', g.hs, g.as)}</div><div class="say"><p>${say}</p></div></div>`;
     };
     return `<div class="slot"><div class="side"><b>Finished</b><span>I said</span><span>Final</span></div></div>${L.map(game).join('')}${saved.length ? `<p class="small dim" style="margin-top:10px">${w} of ${saved.length} right this week, counting only picks saved before kickoff. <a href="#record">Every pick this season</a></p>` : ''}`;

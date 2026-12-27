@@ -667,3 +667,10 @@
   font-size: 28px;
   text-align: right;
 }
+/* the first round, inside Draft */
+#mock-fold {
+  margin-top: 18px;
+}
+#mock-out {
+  padding-left: 0;
+}
