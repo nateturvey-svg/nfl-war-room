@@ -136,7 +136,7 @@
     const spot = n ? p1.join(', ') : usual;
     el.innerHTML = `<h2>What if?</h2><p>Tap a winner. The odds, the bracket and the draft order all follow.</p>
   <div class="row" style="margin:12px 0">${U.left.length ? `<button class="chip" data-do="win">${short(T)} win out</button><button class="chip" data-do="lose">${short(T)} lose out</button><button class="chip" data-do="fav">All favorites win</button>` : ''}<button class="chip" data-do="clear"${n ? '' : ' disabled'}>Clear${n ? ` ${n} ${n === 1 ? 'pick' : 'picks'}` : ''}</button></div>
-  <div class="wi-strip">${PX.helmet(T)}<dl class="moves">${tile('Playoffs', 'playoffs')}${tile('Division', 'division')}${tile('Super Bowl', 'champion')}<div><dt>First-round ${spot.includes(',') ? 'picks' : 'pick'}</dt><dd><b>${spot || 'none'}</b></dd></div></dl></div>
+  <div class="wi-strip">${PX.helmet(T)}<dl class="moves">${tile('Playoffs', 'playoffs')}${tile('Division', 'division')}${tile('Super Bowl', 'champion')}<div><dt>Likely first-round ${spot.includes(',') ? 'picks' : 'pick'}</dt><dd><b>${spot || 'none'}</b></dd></div></dl></div>
   ${n ? '<p class="small dim">The draft spot assumes favorites win every game you haven’t picked.</p>' : ''}
   ${movers.length ? `<p><b>Who else it moves:</b> ${movers.map(([t, d]) => `${short(t)} ${d > 0 ? 'up' : 'down'} ${Math.abs(Math.round(100 * d))}`).join(', ')} points of playoff odds.</p>` : ''}
   ${
