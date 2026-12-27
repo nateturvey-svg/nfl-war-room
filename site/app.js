@@ -1338,7 +1338,7 @@
             split = `<div class="split" aria-hidden="true"><i style="width:${100 - hp}%;background:${ca}"></i><i style="width:${hp}%;background:${ch}"></i></div>`,
             face = (t, k, v, n) =>
               `<div class="${k}">${PX.helmet(t, k === 'home')}<span class="num">${now ? n : v + '%'}</span><b>${esc(last(t))}${now ? ` ${v}%` : ''}</b><span class="small">${rec(t)}${n === '' || now ? '' : `, about ${n} points`}</span></div>`;
-          return `${head}<div class="game${my(p) ? ' my' : ''}${started(p) ? ' past' : ''}" data-g="${p.game_id}"><div>${my(p) ? `<div class="kick">${face(p.away, 'away', 100 - hp, pts[0])}${face(p.home, 'home', hp, pts[1])}</div>` : side(p.away, 'away', 100 - hp, pts[0]) + side(p.home, 'home', hp, pts[1])}${split}</div>
+          return `${head}<div class="game${my(p) ? ' my' : ''}${started(p) && !now ? ' past' : ''}" data-g="${p.game_id}"><div>${my(p) ? `<div class="kick">${face(p.away, 'away', 100 - hp, pts[0])}${face(p.home, 'home', hp, pts[1])}</div>` : side(p.away, 'away', 100 - hp, pts[0]) + side(p.home, 'home', hp, pts[1])}${split}</div>
   <div class="say">${now ? `<p>${my(p) ? '' : `<b>${now.when}.</b> `}${esc(now.ball)}</p>` : ''}${!started(p) && p.inactives ? '<span class="tag new">Inactives are in</span>' : ''}${L.on ? `<p class="dim">Your lineups. It was ${esc(last(p.home))} ${pct(p.home_prob)}.</p>` : ''}${p.locked.map((t) => `<p>The ${esc(last(t))} may rest starters.</p>`).join('')}${now ? '' : argue(p, h)}<details data-d="why"${o.includes('why') ? ' open' : ''}><summary>${now ? pregame(p, now) : reason(q, fav, p.home)}${my(p) || started(p) || now ? '' : `<span class="at">${clock(p.time).replace(' ET', '')}</span>`}</summary>${pushes(q, p.home, p.away)}${moved(p)}
   ${
     edit

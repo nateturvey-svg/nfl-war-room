@@ -49,7 +49,7 @@ self.ROOTING = (() => {
       picks = mine(t).map((o) => o.pick),
       one = picks.length === 1;
     if (!others.length) return ''; // nothing worth watching for this team
-    const was = self.LIVE?.on; // once games are on, these are the numbers from before them
+    const was = globalThis.LIVE?.on; // once games are on, these are the numbers from before them
     const why = draft
       ? `The ${T} are out of the race, so this is about the draft. ${one ? `Their first-round pick projects to ${picks[0]}.` : `Their first-round picks project to ${and(picks)}.`}`
       : `${was ? 'Before these games, the' : 'The'} ${T} ${was ? 'had' : 'have'} a ${pct(WR.F.teams[t][what])} chance to ${CHANCE[what]}. These games move it most.`;
