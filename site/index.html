@@ -6,17 +6,17 @@
 <meta name="claude:search" content="An NFL prediction and team-building site. Pick a team to see how each position group compares with league average, then see which free agents and draft prospects fit the need. Each player has two price estimates. Each team gets a recommended game plan and a prediction of what its GM will do. Also shows cap room and deadlines, how the ratings did on past seasons, weekly win chances with editable lineups, playoff and Super Bowl odds, and a matchup tool. Retro pixel-art football look: a stadium header with a play that runs, team-coloured helmets and chunky menu boxes on a striped field.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Handjet:wght@400..700&family=Jersey+10&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <link rel="stylesheet" href="features/features.css">
 </head>
 <body>
 <div id="bar" class="menu">
-  <div class="band"><div class="top in"><b>NFL war room</b><nav id="tabs" aria-label="Sections"></nav><label id="bar-team"><span id="bar-helm"></span><select id="bar-pick" aria-label="Your team"></select></label><nav id="extra" aria-label="More"></nav></div></div>
+  <div class="band"><div class="top in"><b>NFL war room</b><nav id="tabs" aria-label="Sections"></nav><div id="bar-team"><span id="bar-helm"></span><select id="bar-pick" aria-label="Your team"></select><button type="button" class="open-teams" data-for="bar-pick"></button></div><nav id="extra" aria-label="More"></nav></div></div>
   <div class="sub band"><nav id="subtabs" class="in" aria-label="Pages in this section"></nav></div>
 </div>
 <header>
   <div id="hero" class="band"><canvas id="scene" aria-hidden="true"></canvas><button id="run-play" type="button"><span>Tap the field to run a play</span></button>
-    <div class="score"><div class="pick"><span id="pick-helm"></span><label><span class="small">Your team</span><select id="team-pick"></select></label></div><div id="stats"></div></div></div>
+    <div class="score"><div class="pick"><span id="pick-helm"></span><div class="who"><span class="small">Your team</span><select id="team-pick" aria-label="Your team"></select></div><button type="button" class="open-teams" data-for="team-pick"></button></div><div id="stats"></div></div></div>
 </header>
 <main class="band"><div class="in">
 <p id="status">Loading this week’s numbers…</p>
@@ -52,7 +52,7 @@
 <section id="p-about" hidden><div class="two"><div style="display:grid;gap:14px;align-content:start" id="about"></div><div><h2>What the win model weighs</h2><p class="dim small" style="margin:6px 0 14px">Share of the total weight.</p><div id="factors" class="odds"></div></div></div></section>
 </div></main>
 <script src="art.js"></script>
-<script src="picker.js"></script>
+<script src="team-list.js"></script>
 <script src="advice.js"></script>
 <script src="app.js"></script>
 <script src="features/sim.js"></script>
