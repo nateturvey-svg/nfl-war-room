@@ -6,7 +6,6 @@ or worse than its ratings all season long, so the season simulation gives each t
 strength shift per simulated season. Both sizes come from past seasons: python -m backtests.win_model
 """
 import numpy as np
-import pandas as pd
 
 FADE = 0.053     # share of the strength gap lost per week ahead
 WOBBLE = 0.53    # typical size of a team's hidden strength shift, in log-odds

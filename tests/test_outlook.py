@@ -1,4 +1,4 @@
-"""python -m pytest test_outlook.py"""
+"""python -m pytest tests/test_outlook.py"""
 import json
 from pathlib import Path
 
@@ -8,8 +8,8 @@ import pandas as pd
 from engine import outlook
 from engine.season import DIVISIONS, TEAMS, simulate
 
-ROOT = Path(__file__).parent
-F = json.loads((ROOT / "output" / "latest.json").read_text(encoding="utf-8"))
+ROOT = Path(__file__).parent.parent
+F = json.loads((ROOT / "site" / "data" / "forecast.json").read_text(encoding="utf-8"))
 
 
 def test_the_wobble_keeps_each_games_stated_chance():
@@ -28,8 +28,7 @@ def test_only_strength_goes_stale():
 
 def test_pushes_scores_and_chances_agree():
     for p in F["predictions"]:
-        for chance, push in (("home_prob", "push"), ("extra_prob", "extra_push")):
-            assert np.isclose(outlook.sigmoid(sum(p[push].values())), p[chance]), p["game_id"]
+        assert np.isclose(outlook.sigmoid(sum(p["push"].values())), p["home_prob"], atol=2e-4), p["game_id"]   # both are published to four decimals
         assert (p["margin"] >= 0) == (p["home_prob"] >= .5) == (p["home_score"] > p["away_score"]), p["game_id"]
         assert 0 <= min(p["home_score"], p["away_score"]) and p["home_score"] + p["away_score"] < 80, p["game_id"]
 
@@ -55,8 +54,7 @@ def test_the_published_numbers_replay_a_playoff_game():
 
 
 def test_betting_lines_stay_out_of_the_model():
-    for f in [*(ROOT / "engine").glob("*.py"), ROOT / "update.py"]:
+    for f in (ROOT / "engine").glob("*.py"):
         text = f.read_text(encoding="utf-8")
         assert "outside_check" not in text and "spread_line" not in text, f.name
-    for f in ("latest.json", "model.json"):
-        assert not any(w in (ROOT / "output" / f).read_text(encoding="utf-8") for w in ("spread_line", "moneyline", "favorites"))
+    assert not any(w in json.dumps(F) for w in ("spread_line", "moneyline", "favorites"))

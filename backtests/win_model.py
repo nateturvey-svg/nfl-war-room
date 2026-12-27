@@ -6,7 +6,6 @@ earlier seasons. That sets the two sizes in engine/outlook.py and checks them on
 Results go to data/boards/win_tests.json.
 """
 import json
-from collections import defaultdict
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -37,6 +36,9 @@ REJECTED = [
     ("Late season", "Teams already eliminated", -0.1, 0.1, "No help."),
     ("Late season", "Teams with something still to play for", -0.1, 0.4, "No help."),
     ("Late season", "Extra weight on injuries from Week 14", -0.8, 0.7, "No help."),
+    ("Recent form", "Last three games: margin, wins and wins above expectation", -0.1, 0.4, "No help."),
+    ("Fatigue", "Byes, travel, time zones, road trips and games abroad", 0.3, 1.3, "Could be luck: better in 2018-21, worse since."),
+    ("Recent form and fatigue", "Both together, plus head-to-head results", -0.3, 1.3, "No help."),
 ]
 
 
@@ -75,7 +77,7 @@ def freeze(tables, history):
         r.start_season(g.season)
         key = (g.season, g.week)
         if g.season >= FIRST and key not in snaps:
-            w = dict(zip(fits[g.season].cols, fits[g.season].coef))
+            w = dict(zip(model.COLS, fits[g.season].coef))
             left = games[(games.season == g.season) & (games.week >= g.week)]
             strength = {}
             for t in set(left.home_team) | set(left.away_team):

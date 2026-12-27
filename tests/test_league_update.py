@@ -1,4 +1,4 @@
-"""python -m pytest test_league_update.py   (no internet needed)"""
+"""python -m pytest tests/test_league_update.py   (no internet needed)"""
 import json
 import shutil
 

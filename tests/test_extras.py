@@ -1,4 +1,4 @@
-"""Checks for scout/extras.py: python -m pytest test_extras.py"""
+"""Checks for scout/extras.py: python -m pytest tests/test_extras.py"""
 import json
 from datetime import date
 

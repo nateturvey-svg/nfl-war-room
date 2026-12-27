@@ -1,4 +1,4 @@
-"""python -m pytest test_inactives.py"""
+"""python -m pytest tests/test_inactives.py"""
 from datetime import datetime, timezone
 
 import pytest

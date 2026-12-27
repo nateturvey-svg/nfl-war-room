@@ -22,7 +22,8 @@ from .gm import CODE
 ROOT = Path(__file__).resolve().parent.parent
 SNAPS = ROOT / "data" / "snapshots"
 LOCKED = ROOT / "data" / "predictions"
-OUT = ROOT / "site" / "data" / "extras.json"
+SITE = ROOT / "site" / "data"
+OUT = SITE / "extras.json"
 
 _read = lambda f: json.loads(Path(f).read_text(encoding="utf-8"))
 _num = lambda x: None if x is None or x != x else float(x)
@@ -143,7 +144,7 @@ def either(season):
 
 def run(today=None, log=print):
     today = today or date.today()
-    f, s = _read(ROOT / "output" / "latest.json"), _read(ROOT / "output" / "scouting.json")
+    f, s = _read(SITE / "forecast.json"), _read(SITE / "scouting.json")
     season = f["season"]
     old = _read(OUT) if OUT.exists() else None
     games = schedule(pd.read_parquet(base.CACHE / "games.parquet"), season)
@@ -179,20 +180,17 @@ def rewind(tables, season, week):
 
 def rebuild(week, today=None):
     """Forecast an earlier week again, using only results from before it, and save it marked as rebuilt."""
-    import tempfile
+    from engine import forecast
 
-    import update
     from .build import draft_order
     season, tables = base.current_season(), base.load()
-    was, folder = base.load, update.OUT
+    was = base.load
     t = rewind(tables, season, week)
     try:
         base.load = lambda: t
-        with tempfile.TemporaryDirectory() as d:
-            update.OUT = Path(d)
-            f = update.run(download=False)
+        f = forecast.run(download=False)
     finally:
-        base.load, update.OUT = was, folder
+        base.load = was
     days = t["games"][(t["games"].season == season) & (t["games"].week == week)].gameday
     s = snapshot(f, None, date.fromisoformat(min(days))) | {"rebuilt": True}
     first = firsts(draft_order(season, f))

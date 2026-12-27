@@ -224,6 +224,27 @@
    "gain": -0.8,
    "se": 0.7,
    "result": "No help."
+  },
+  {
+   "idea": "Recent form",
+   "tried": "Last three games: margin, wins and wins above expectation",
+   "gain": -0.1,
+   "se": 0.4,
+   "result": "No help."
+  },
+  {
+   "idea": "Fatigue",
+   "tried": "Byes, travel, time zones, road trips and games abroad",
+   "gain": 0.3,
+   "se": 1.3,
+   "result": "Could be luck: better in 2018-21, worse since."
+  },
+  {
+   "idea": "Recent form and fatigue",
+   "tried": "Both together, plus head-to-head results",
+   "gain": -0.3,
+   "se": 1.3,
+   "result": "No help."
   }
  ]
 }

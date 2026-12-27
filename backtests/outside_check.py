@@ -1,7 +1,7 @@
 """Grade the finished forecast against betting favorites: python -m backtests.outside_check
 
 This is an outside check only. It runs after the forecast is written, reads the lines straight from the public
-schedule file and saves only who was favored, in its own file. Nothing in engine/ or update.py reads that file.
+schedule file and saves only who was favored, in its own file. Nothing in engine/ reads that file.
 """
 import json
 from pathlib import Path

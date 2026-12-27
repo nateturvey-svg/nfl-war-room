@@ -1,4 +1,4 @@
-"""Put team needs, free agents and prospects together: python -m scout.build"""
+"""Put team needs, free agents and prospects together. build_site.py runs this and publishes the result."""
 import json
 from datetime import date
 from pathlib import Path
@@ -158,8 +158,7 @@ def run(season=None, log=print):
     prospects, missing = college.run(board) if board is not None else ([], [])
     if missing:
         log(f"  No college stats found for: {', '.join(missing)}")
-    f = ROOT / "output" / "latest.json"
-    forecast = json.loads(f.read_text(encoding="utf-8"))
+    forecast = json.loads((ROOT / "site" / "data" / "forecast.json").read_text(encoding="utf-8"))
     order = draft_order(season, forecast)
     worth = {i: real[i] / 100 * next_cap for i in pl.index if i in real.index}   # one value per player everywhere on the site
     room = caps.run(season, names, team, worth, end, N["positions"], sources.load("players"))
@@ -178,10 +177,4 @@ def run(season=None, log=print):
            "room": room, "plans": plans}
     record = ROOT / "data" / "boards" / "track_record.json"
     out["record"] = json.loads(record.read_text(encoding="utf-8")) if record.exists() else None
-    (ROOT / "output" / "scouting.json").write_text(json.dumps(out), encoding="utf-8")
     return out
-
-
-if __name__ == "__main__":
-    sources.refresh()
-    run()

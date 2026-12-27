@@ -1,8 +1,6 @@
 """Next year's cap room, the contracts that decide it, and the dates that matter."""
 import json
 
-import pandas as pd
-
 from engine import data as base
 
 from . import sources

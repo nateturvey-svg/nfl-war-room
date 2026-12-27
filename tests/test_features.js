@@ -1,6 +1,6 @@
-// Checks the code behind the extra pages, without a browser: node test_features.js
+// Checks the code behind the extra pages, without a browser: node tests/test_features.js
 // A stand-in page lets app.js and site/features/*.js load as they are, then every new page is drawn for every team.
-const fs=require('fs'),path=require('path'),assert=require('assert'),dir=path.join(__dirname,'site');
+const fs=require('fs'),path=require('path'),assert=require('assert'),dir=path.join(__dirname,'../site');
 const nodes={},fake=id=>nodes[id]??=new Proxy(function(){}, {get:(o,k)=>k in o&&k!=='name'?o[k]:k===Symbol.toPrimitive?()=>'':k===Symbol.iterator?function*(){}:k==='innerHTML'?'':k==='then'?undefined:k==='length'?0:k==='querySelectorAll'?()=>[]:fake(id+'.'+String(k)),set:(o,k,v)=>{o[k]=v;return true},has:()=>true,apply:()=>fake(id+'()'),construct:()=>fake(id+'{}')});
 const G=globalThis;G.self=G;G.window=G;
 for(const k of ['document','history','MutationObserver','IntersectionObserver','ResizeObserver','matchMedia','Image','getComputedStyle'])G[k]=fake(k);

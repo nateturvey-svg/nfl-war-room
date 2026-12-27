@@ -1,10 +1,10 @@
 __pycache__/
 *.py[cod]
-venv/
+.pytest_cache/
 .venv/
+venv/
 .DS_Store
-.streamlit/
-original/data_files/
+# past seasons, downloaded by scout/history.py
 data/history/
 
 # never commit
@@ -13,8 +13,3 @@ data/history/
 *.pem
 *.key
 secrets*
-.DS_Store
-.venv/
-venv/
-.pytest_cache/
-__pycache__/

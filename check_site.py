@@ -27,7 +27,7 @@ def forecast(d):
     total = lambda k: sum(t[k] for t in T)
     tests = {
         "there are not 32 teams": len(T) == 32,
-        "a win chance is not between 1% and 99%": all(.01 <= p[k] <= .99 for p in P for k in ("home_prob", "extra_prob")),
+        "a win chance is not between 1% and 99%": all(.01 <= p["home_prob"] <= .99 for p in P),
         "a game is listed twice": len({p["game_id"] for p in P}) == len(P),
         "every game has nearly the same chance": len(P) < 8 or max(p["home_prob"] for p in P) - min(p["home_prob"] for p in P) > .1,
         "title odds don't add up to one champion": abs(total("champion") - 1) < .02,

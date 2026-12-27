@@ -20,9 +20,9 @@ ROOT = Path(__file__).resolve().parent.parent
 FOLDER = ROOT / "data" / "predictions"
 EASTERN = ZoneInfo("America/New_York")
 AHEAD = timedelta(days=7)  # going by date, not week, so one postponed game can't hold up the next week's
-KEEP = ("game_id", "type", "home", "away", "date", "time", "neutral", "home_prob", "extra_prob", "home_qb", "away_qb", "inactives", "lists",
+KEEP = ("game_id", "type", "home", "away", "date", "time", "neutral", "home_prob", "home_qb", "away_qb", "inactives", "lists",
         "home_score", "away_score", "margin")
-BEFORE = ("home_prob", "extra_prob", "home_score", "away_score", "margin", "home_qb", "away_qb", "odds", "out", "saved_at")
+BEFORE = ("home_prob", "home_score", "away_score", "margin", "home_qb", "away_qb", "odds", "out", "saved_at")
 
 
 def kickoff(day, clock):
@@ -61,7 +61,7 @@ def keep_before(line, old):
 def save(forecast, games, now=None, folder=FOLDER):
     """Save the coming week's predictions. Returns the files that changed.
 
-    forecast: the latest forecast (output/latest.json or site/data/forecast.json)
+    forecast: the latest forecast (site/data/forecast.json)
     games:    the season schedule, used for current kickoff times and missed games
     """
     now = now or datetime.now(timezone.utc)

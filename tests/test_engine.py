@@ -1,4 +1,7 @@
-"""python -m pytest test_engine.py   (or: python test_engine.py)"""
+"""python -m pytest tests/test_engine.py"""
+import json
+from pathlib import Path
+
 import numpy as np
 
 from engine import data, features, model, season
@@ -6,6 +9,7 @@ from engine import data, features, model, season
 TABLES = data.load()
 HISTORY, _ = features.build_history(TABLES)
 G = TABLES["games"]
+SCOUTING = json.loads((Path(__file__).parent.parent / "site" / "data" / "scouting.json").read_text(encoding="utf-8"))
 
 
 def test_no_betting_data():
@@ -25,7 +29,6 @@ def test_ratings_ignore_the_future():
     early, _ = features.build_history({**TABLES, "games": G[G.gameday <= day]})
     row = early.set_index("game_id").loc[cut.game_id]
     assert np.allclose(row[model.COLS].astype(float), cut[model.COLS].astype(float))
-    assert np.allclose(row[model.EXTRA_COLS].astype(float), cut[model.EXTRA_COLS].astype(float))
 
 
 def test_seeding_matches_real_playoffs():
@@ -46,36 +49,8 @@ def test_locked_seeds_use_only_earlier_weeks():
     assert locked_teams(hidden, 2024, 18) == locked_teams(G, 2024, 18)
 
 
-def test_game_day_changes_match_a_full_recalculation():
-    import json
-    from pathlib import Path
-    from engine.gameday import adjust
-    out = Path(__file__).parent / "output"
-    d = json.loads((out / "latest.json").read_text(encoding="utf-8"))
-    win = model.WinModel.load(out / "model.json")
-    w = dict(zip(win.cols, win.coef))
-    _, r = features.build_history(TABLES)
-    p = next(p for p in d["predictions"] if p["week"] == d["week"])
-    t = d["teams"][p["home"]]
-    star = max((x for x in t["regulars"] if x["on_team"] and x["pos"] != "QB"), key=lambda x: x["off"])["id"]
-    ids = lambda s, gone: {x["id"] for x in d["teams"][p[s]]["regulars"] if x["on_team"]} - gone
-    new = adjust(p, w, {"home": (p["home_qb"], {star}), "away": (p["away_qb"], set())}, d["teams"])
-    want = r.availability(p["home"], ids("home", {star}))[0] - r.availability(p["away"], ids("away", set()))[0]
-    assert np.isclose(new["avail_off"], w["avail_off"] * want)
-    assert np.isclose(new["qb_change"], p["push"]["qb_change"])
-
-
-def test_every_stadium_is_on_the_map():
-    from engine.situations import PLACES, miles, venue
-    g = G[G.season >= 2015]
-    assert {venue(r) for r in g.itertuples()} <= set(PLACES)
-    assert 5200 < miles("SFO01", "LON02") < 5500
-
-
 def test_scouting_board_is_complete():
-    import json
-    from pathlib import Path
-    d = json.loads((Path(__file__).parent / "output" / "scouting.json").read_text(encoding="utf-8"))
+    d = SCOUTING
     assert len(d["teams"]) == 32
     for p in d["positions"]:
         assert sorted(t[p]["rank"] for t in d["teams"].values()) == list(range(1, 33)), p
@@ -88,9 +63,7 @@ def test_scouting_board_is_complete():
 
 
 def test_every_team_has_a_plan():
-    import json
-    from pathlib import Path
-    d = json.loads((Path(__file__).parent / "output" / "scouting.json").read_text(encoding="utf-8"))
+    d = SCOUTING
     plans = d["plans"]["teams"]
     assert set(plans) == set(d["teams"])
     for t, x in plans.items():
@@ -113,10 +86,3 @@ def test_direction_ties_keep_the_core():
     x["ways"]["retool"], x["sure"] = way(.15), {"build": .1, "retool": .9, "tear": 0, "allin": 0}
     assert choose(x)["best"] == "retool" and not choose(x)["close"]
     assert "tear" in ruled_out(.84, [1, 2, 3]) and "tear" not in ruled_out(.1, [1, 2, 3])
-
-
-if __name__ == "__main__":
-    for n, f in list(globals().items()):
-        if n.startswith("test_"):
-            f()
-            print("ok ", n)
