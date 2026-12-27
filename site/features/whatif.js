@@ -130,7 +130,8 @@
     );
     // both numbers let favorites win the rest, so a changed game is the only difference
     const spot = p1.join(', '),
-      before = mineIn(was, T).join(', ');
+      before = mineIn(was, T).join(', '),
+      shifted = s.order.slice(0, 32).some((t, i) => was[i] !== t);
     el.innerHTML = `<h2>What if?</h2><p>Tap a winner. The odds, the bracket and the draft order all follow.</p>
   <div class="row" style="margin:12px 0">${U.left.length ? `<button class="chip" data-do="win">${short(T)} win out</button><button class="chip" data-do="lose">${short(T)} lose out</button><button class="chip" data-do="fav">All favorites win</button>` : ''}<button class="chip" data-do="clear"${n ? '' : ' disabled'}>Clear${n ? ` ${n} ${n === 1 ? 'pick' : 'picks'}` : ''}</button></div>
   <div class="wi-strip">${PX.helmet(T)}<dl class="moves">${tile('Playoffs', 'playoffs')}${tile('Division', 'division')}${tile('Super Bowl', 'champion')}<div><dt>First-round ${spot.includes(',') ? 'picks' : 'pick'} if favorites win the rest</dt><dd>${before === spot ? '' : `<span class="dim">${before || 'none'}</span> → `}<b>${spot || 'none'}</b></dd></div></dl></div>
@@ -178,10 +179,10 @@
     ),
   )}</div>
   <div><h3>Draft order</h3><p class="small dim" style="margin:8px 0">If the bracket above happens.</p>${table(
-    ['#Pick', 'Team', '#Moved'],
+    ['#Pick', 'Team', ...(shifted ? ['#Moved'] : [])],
     s.order.slice(0, 32).map((t, i) => {
       const d = was.indexOf(t) - i;
-      return `<tr class="${own[t] === T ? 'mine' : ''}"><td class="n">${i + 1}<td>${PX.helmet(own[t])}${short(own[t])}${own[t] !== t ? ` <span class="small dim">from ${short(t)}</span>` : ''}<td class="n">${d ? `${d > 0 ? '▲' : '▼'} ${Math.abs(d)}` : ''}</tr>`;
+      return `<tr class="${own[t] === T ? 'mine' : ''}"><td class="n">${i + 1}<td>${PX.helmet(own[t])}${short(own[t])}${own[t] !== t ? ` <span class="small dim">from ${short(t)}</span>` : ''}${shifted ? `<td class="n">${d ? `${d > 0 ? '▲' : '▼'} ${Math.abs(d)}` : ''}` : ''}</tr>`;
     }),
     'wi-order',
   )}</div></div>
