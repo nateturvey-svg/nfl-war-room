@@ -787,7 +787,7 @@
   },
   "LV": {
    "game_id": "2026_16_TEN_LV",
-   "seen_at": "2026-12-27T19:35Z",
+   "seen_at": "2026-12-27T19:56Z",
    "final": false,
    "qbs": [
     4837248,
@@ -809,9 +809,7 @@
     {
      "espn_id": 4429086,
      "name": "Mayer"
-    }
-   ],
-   "unsure": [
+    },
     {
      "espn_id": 4430896,
      "name": "Pegues"
@@ -821,16 +819,18 @@
      "name": "Thornton Jr."
     },
     {
+     "espn_id": 4685978,
+     "name": "Luter Jr."
+    }
+   ],
+   "unsure": [
+    {
      "espn_id": 4603186,
      "name": "Bech"
     },
     {
      "espn_id": 4682488,
      "name": "D. Johnson"
-    },
-    {
-     "espn_id": 4685978,
-     "name": "Luter Jr."
     },
     {
      "espn_id": 5155825,
@@ -840,7 +840,7 @@
   },
   "TEN": {
    "game_id": "2026_16_TEN_LV",
-   "seen_at": "2026-12-27T19:35Z",
+   "seen_at": "2026-12-27T19:56Z",
    "final": false,
    "qbs": [
     4688380,
@@ -858,6 +858,14 @@
     {
      "espn_id": 4426987,
      "name": "Crenshaw-Dickson"
+    },
+    {
+     "espn_id": 4431426,
+     "name": "Thornton"
+    },
+    {
+     "espn_id": 4710661,
+     "name": "Zavala"
     },
     {
      "espn_id": 4871023,
@@ -880,14 +888,6 @@
     {
      "espn_id": 4429007,
      "name": "Capehart"
-    },
-    {
-     "espn_id": 4431426,
-     "name": "Thornton"
-    },
-    {
-     "espn_id": 4710661,
-     "name": "Zavala"
     }
    ]
   }
