@@ -25,6 +25,8 @@ for the whole season. Both sizes were measured on past seasons.
 | `engine/forecast.py` | Runs all of the above to forecast the season |
 | `backtests/win_model.py` | Checks forecasts made weeks ahead, season odds and scores (`python -m backtests.win_model`) |
 | `backtests/outside_check.py` | Grades the finished forecast against betting favorites. The model never reads its output |
+| `backtests/live_model.py` | Trains and tests the in-game win chance (`python -m backtests.live_model`); run it once a year, after the season |
+| `site/features/live.js` | Reads live scores in the visitor's browser and moves the win chances and season odds |
 | `tests/test_engine.py` | Checks for leaks from the future, betting data and wrong seeding |
 
 To add a factor: add it to `FEATURES` and `Ratings.team_features` in
@@ -41,6 +43,28 @@ Every season is predicted by a model trained only on earlier seasons.
 - Predicted margins miss by 10.0 points on average, total points by 10.6
 - Outside check only: betting favorites won 66.3% of the same 2,445 games. In the 323 where the model disagreed, it was right 48% of the time
 - Seeding logic matches all 36 wild-card matchups from 2020 to 2025
+
+### Live games
+
+While games are on, the This week page asks ESPN's free scoreboard for scores every 30 seconds, straight from
+the visitor's browser. ESPN doesn't document that address, so it could change or stop; the page then keeps the
+numbers from before kickoff. The feed also carries betting lines, which are never read.
+
+The live win chance uses the chance before kickoff, the score, the clock, field position, down and timeouts. It
+is 120 small decision trees trained on every play since 2007 (overtime has its own four-number formula). A team that
+is ahead and can kneel out the clock gets 99.7%, which is how often such teams have won. The rest
+of the season is then replayed 4,000 times in the browser with those chances. Tested on 1,364 games since 2022,
+each season predicted from earlier ones:
+
+| | Live model | Team ahead | Pick before kickoff |
+|---|---|---|---|
+| After one quarter | 69.7% | 66.6% | 65.7% |
+| At halftime | 75.5% | 74.3% | 65.7% |
+| After three quarters | 80.8% | 80.9% | 65.7% |
+| Five minutes left | 85.2% | 85.5% | 65.7% |
+
+Only the first-quarter gain is clearly more than luck. After that the model's use is in how safe a lead is, and it
+runs slightly too sure: chances near 96% came in 95% of the time, and chances near 85% came in 82%.
 
 ### Ideas that were tested
 

@@ -367,6 +367,95 @@ setTimeout(() => {
     }
     assert.equal(FINALS.html(99), '');
   });
+  const M = JSON.parse(fs.readFileSync(path.join(dir, 'data/live_model.json'))),
+    play = (o) => ({
+      state: 'in',
+      hs: 0,
+      as: 0,
+      q: 4,
+      left: 120,
+      halfLeft: 120,
+      timeouts: { home: 3, away: 3 },
+      ball: 'home',
+      down: 1,
+      togo: 10,
+      yards: 60,
+      ...o,
+    });
+  test('the live win chance matches the trained model', () => {
+    const L = JSON.parse(fs.readFileSync(path.join(dir, '../data/boards/live_tests.json')));
+    for (const s of L.samples) assert(Math.abs(LIVE.run(M, s.x) - s.p) < 0.001, `${LIVE.run(M, s.x)} ${s.p}`);
+  });
+  test('the live win chance is the same from either side, and moves the right way', () => {
+    const flip = { home: 'away', away: 'home' };
+    for (const g of [
+      play({ hs: 3 }),
+      play({ q: 1, left: 3000, halfLeft: 1200, as: 7, yards: 20 }),
+      play({ q: 5, left: 400, halfLeft: 400 }),
+      play({ ball: null, as: 3 }),
+    ]) {
+      const m = { ...g, hs: g.as, as: g.hs, ball: g.ball && flip[g.ball] };
+      for (const p of [0.2, 0.5, 0.7])
+        assert(Math.abs(LIVE.chance(M, g, p) + LIVE.chance(M, m, 1 - p) - 1) < 1e-9);
+      assert(LIVE.chance(M, { ...g, hs: g.hs + 7 }, 0.5) > LIVE.chance(M, g, 0.5));
+      assert(LIVE.chance(M, g, 0.7) >= LIVE.chance(M, g, 0.3));
+    }
+    assert(
+      LIVE.chance(M, play({ hs: 1, left: 60, halfLeft: 60, timeouts: { home: 0, away: 0 } }), 0.5) > 0.9,
+    );
+    assert(LIVE.chance(M, play({ hs: 1, left: 60, halfLeft: 60 }), 0.5) < 0.95); // three timeouts can still stop the clock
+    assert(LIVE.chance(M, play({ hs: 24 }), 0.2) > 0.98);
+    assert.equal(LIVE.chance(M, play({ state: 'post', hs: 3 }), 0.1), 1);
+    assert.equal(LIVE.chance(M, play({ state: 'pre' }), 0.61), 0.61);
+  });
+  test('the score feed is read the right way round', () => {
+    const g = LIVE.read({
+      date: '2026-12-27T18:00Z',
+      competitions: [
+        {
+          status: {
+            period: 3,
+            clock: 522,
+            type: { state: 'in', completed: false, name: 'STATUS_IN_PROGRESS' },
+          },
+          competitors: [
+            { homeAway: 'home', score: '17', team: { id: '20', abbreviation: 'NYJ' } },
+            { homeAway: 'away', score: '10', team: { id: '28', abbreviation: 'WSH' } },
+          ],
+          situation: {
+            possession: '28',
+            down: 2,
+            distance: 7,
+            possessionText: 'WSH 35',
+            homeTimeouts: 1,
+            awayTimeouts: 2,
+          },
+        },
+      ],
+    });
+    assert.deepEqual([g.away, g.hs, g.as, g.left, g.halfLeft], ['WAS', 17, 10, 1422, 1422]);
+    assert.deepEqual([g.ball, g.yards, g.togo, g.timeouts.home, g.date], ['away', 65, 7, 1, '2026-12-27']);
+  });
+  test('live season odds follow the scores, and hold every first-round pick', () => {
+    const own = D.order.filter((o) => o.round === 1),
+      job = {
+        fixed,
+        todo,
+        model: F.sim,
+        sims: 400,
+        owner: Object.fromEntries(own.map((o) => [o.from, o.owner])),
+        either: X.either.filter((e) => e.round === 1),
+      };
+    const a = Z.outlook(job);
+    for (const t of Z.TEAMS) assert.equal(a[t].picks.length, own.filter((o) => o.owner === t).length, t);
+    if (!todo.length) return;
+    const [h, w] = todo[0],
+      end = (x) => Z.outlook({ ...job, todo: [[h, w, x, 0], ...todo.slice(1)] }),
+      won = end(1),
+      lost = end(0);
+    assert(Math.abs(won[h].wins - lost[h].wins - 1) < 1e-9);
+    assert(won[h].playoffs >= lost[h].playoffs && won[w].playoffs <= lost[w].playoffs);
+  });
   test('old addresses still lead somewhere', () => {
     for (const [a, b] of [
       ['free-agents-NYJ-DT', 'team'],

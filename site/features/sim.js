@@ -185,14 +185,33 @@ self.SEASON = (() => {
 
   // fixed: finished or chosen results. todo: [[home, away, chance home wins]]. known(home, away): winner if settled.
   // Playoff games use model (see above) when there is one, otherwise prob(home, away, neutral, bye).
-  function simulate({ fixed, todo, prob, model, known = () => null, sims = 2000, seed = 7 }) {
-    const rnd = dice(seed),
-      flip = (n) => Math.floor(rnd() * n),
+  // For games being played now, a fourth value in todo says how much of the hidden strength shift still counts
+  // (1 at kickoff, 0 at the end), and cup(home, away) gives the home team's chance in a playoff game.
+  // each(standings, bracket) is called for every season played out.
+  function simulate({
+    fixed,
+    todo,
+    prob,
+    model,
+    known = () => null,
+    cup = () => null,
+    each,
+    sims = 2000,
+    seed = 7,
+  }) {
+    let rnd;
+    const flip = (n) => Math.floor(rnd() * n),
       memo = new Map(),
       n = {},
       Z = {};
     if (model)
-      todo = todo.map(([h, a, q]) => [h, a, model.amp * logit(Math.min(1 - 1e-9, Math.max(1e-9, q)))]);
+      todo = todo.map(([h, a, q, part = 1]) => [
+        h,
+        a,
+        (part === 1 ? model.amp : Math.sqrt(1 + (Math.PI / 4) * (part * model.wobble) ** 2)) *
+          logit(Math.min(1 - 1e-9, Math.max(1e-9, q))),
+        part,
+      ]);
     for (const t of TEAMS)
       n[t] = { wins: 0, playoffs: 0, division: 0, seed1: 0, conf_game: 0, super_bowl: 0, champion: 0 };
     const p = (h, a, x, b) => {
@@ -200,24 +219,31 @@ self.SEASON = (() => {
       if (!memo.has(k)) memo.set(k, prob(h, a, x, b));
       return memo.get(k);
     };
-    const play = (h, a, x, b, r) =>
-      known(h, a) ||
-      (rnd() < (model ? sig(cupEdge(model, h, a, x, b, r) + Z[h] - Z[a]) : p(h, a, x, b)) ? h : a);
-    let settled;
+    const play = (h, a, x, b, r) => {
+      const u = rnd(),
+        q = cup(h, a);
+      return (
+        known(h, a) ||
+        (u < (q ?? (model ? sig(cupEdge(model, h, a, x, b, r) + Z[h] - Z[a]) : p(h, a, x, b))) ? h : a)
+      );
+    };
+    let settled, last;
     for (let i = 0; i < sims; i++) {
+      rnd = dice(seed + i); // the same luck in season i whatever changed, so two runs differ only by what changed
       let seeds = settled;
       const r = fixed.slice();
       if (model)
         for (const t of TEAMS)
           Z[t] = model.wobble * Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd()); // one draw per team, kept all season
-      for (const [h, a, q] of todo) r.push([h, a, rnd() < (model ? sig(q + Z[h] - Z[a]) : q) ? 1 : 0]);
+      for (const [h, a, q, part] of todo)
+        r.push([h, a, rnd() < (model ? sig(q + part * (Z[h] - Z[a])) : q) ? 1 : 0]);
       for (const [h, a, w] of r) {
         n[h].wins += w;
         n[a].wins += 1 - w;
       }
       if (!seeds) {
-        const st = standings(r, flip);
-        seeds = { AFC: st.seeds('AFC'), NFC: st.seeds('NFC') };
+        last = standings(r, flip);
+        seeds = { AFC: last.seeds('AFC'), NFC: last.seeds('NFC') };
         if (!todo.length) settled = seeds;
       }
       for (const c of ['AFC', 'NFC']) {
@@ -237,9 +263,40 @@ self.SEASON = (() => {
           n[g.away].super_bowl++;
         }
       n[b.champion].champion++;
+      each?.(last, b);
     }
     for (const t of TEAMS) for (const k in n[t]) n[t][k] /= sims;
     return n;
   }
-  return { DIVISIONS, DIV, CONF, TEAMS, standings, bracket, draftOrder, simulate, cupChance, dice };
+
+  // Season odds plus every team's first-round picks, from plain data, so it can run in a background worker.
+  // owner: {original team: who has the pick}. either: swapped picks, where one side takes the earlier of two.
+  // settled: {"BUF-NYJ": winner} and cup: {"home-away": home team's chance} for playoff games.
+  function outlook({ owner, either, settled = {}, cup = {}, ...o }) {
+    const spots = {};
+    let n = 0;
+    const odds = simulate({
+      ...o,
+      known: (h, a) => settled[[h, a].sort().join('-')],
+      cup: (h, a) => cup[h + '-' + a],
+      each(st, b) {
+        const at = {},
+          got = {};
+        draftOrder(st, b).forEach((t, i) => (at[t] = i + 1));
+        const own = { ...owner };
+        for (const e of either) {
+          const [first, second] = [...e.teams].sort((a, b) => at[a] - at[b]);
+          own[first] = e.take;
+          own[second] = e.keep;
+        }
+        for (const t of TEAMS) (got[own[t]] ??= []).push(at[t]);
+        for (const t in got)
+          got[t].sort((a, b) => a - b).forEach((x, i) => ((spots[t] ??= [])[i] = (spots[t][i] || 0) + x));
+        n++;
+      },
+    });
+    for (const t of TEAMS) odds[t].picks = (spots[t] || []).map((x) => x / n);
+    return odds;
+  }
+  return { outlook, DIVISIONS, DIV, CONF, TEAMS, standings, bracket, draftOrder, simulate, cupChance, dice };
 })();

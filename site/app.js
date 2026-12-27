@@ -362,13 +362,16 @@
     }
     const t = F.teams[S.team],
       g = F.predictions.find((p) => p.home === S.team || p.away === S.team),
-      P = D.order.filter((o) => o.round === 1 && o.owner === S.team).map((o) => o.pick);
+      P = D.order.filter((o) => o.round === 1 && o.owner === S.team).map((o) => o.pick),
+      live = page === 'games' ? self.LIVE : null, // This week follows the scores, so the bar above it does too
+      now = live?.odds(S.team) || t;
     const next =
       g &&
       (() => {
-        const h = g.home === S.team;
+        const h = g.home === S.team,
+          p = live?.game(g.game_id)?.p ?? g.home_prob;
         return [
-          pct(h ? g.home_prob : 1 - g.home_prob),
+          pct(h ? p : 1 - p),
           `to win ${h ? 'vs' : 'at'} ${nm(h ? g.away : g.home)
             .split(' ')
             .pop()}`,
@@ -383,8 +386,8 @@
       ...(isOut(t)
         ? [['Out', 'of the playoff race']]
         : [
-            [pct(t.playoffs), 'to make playoffs'],
-            [pct(t.champion), 'to win Super Bowl'],
+            [pct(now.playoffs), 'to make playoffs'],
+            [pct(now.champion), 'to win Super Bowl'],
           ]),
       [m0(room(S.team)), '2027 cap room', 1],
       [
@@ -805,6 +808,7 @@
   <p style="margin-top:12px">Across ${G.all.games.toLocaleString()} games in seasons the model hadn’t seen, it got ${pct(G.all.accuracy)}. Always taking the home team gets ${pct(G.home_always)}.</p>${O ? `<p style="margin-top:12px">Since ${O.since} it’s at ${pct(O.model, 1)}, and betting favorites won ${pct(O.favorite, 1)} of the same ${O.games.toLocaleString()} games. Betting lines are only this outside check and never go into the model.</p>` : ''}</div>
   <div class="cal"><div class="small dim"><span>I said</span><span></span><span>They won</span><span>Games</span></div>${cal.map((b) => `<div><b>${pct(b.said)}</b><span class="track"><i style="width:${b.happened * 100}%"></i><u style="left:${b.said * 100}%"></u></span><b>${pct(b.happened)}</b><span class="dim">${b.games}</span></div>`).join('')}</div></div>
   <div style="margin-top:30px">${W ? fold('r-win', 'What I tested in the win model', 'Distant games, title odds and scores', W) : ''}
+  <div id="live-tests"></div>
   ${fold(
     'r-moves',
     'Would the moves have worked?',
@@ -1269,39 +1273,50 @@
     $('week').innerHTML = opts(W, S.week);
     nowET = new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' });
     const my = (p) => S.picked && (p.home === S.team || p.away === S.team);
+    const playing = (p) => {
+      const g = self.LIVE?.game(p.game_id);
+      return !!g && !g.over;
+    };
     const list = F.predictions
       .filter((p) => p.week === S.week)
       .sort(
         (x, y) =>
           my(y) - my(x) ||
+          playing(y) - playing(x) ||
           started(x) - started(y) ||
           (x.date + (x.time || '99') < y.date + (y.time || '99') ? -1 : 1),
       );
     let slot = '';
-    const rooting = self.ROOTING?.html(S.team, S.week) || '', // goes under your team's game, or first when it has none left
+    const rooting =
+        (S.week === F.week ? self.LIVE?.panel() || '' : '') + (self.ROOTING?.html(S.team, S.week) || ''), // goes under your team's game, or first when it has none left
       mine = list.some(my);
     $('games').innerHTML =
       (mine ? '' : rooting) +
       (list
         .map((p) => {
-          const q = current(p),
+          const now = self.LIVE?.game(p.game_id), // the score and win chance as it's played
+            q = now ? p.push : current(p),
             z = sum(q),
-            h = sig(z),
-            fav = z >= 0 ? p.home : p.away,
+            h = now ? now.p : sig(z),
+            fav = h >= 0.5 ? p.home : p.away,
             L = S.lines[p.game_id] || start(p),
-            edit = p.week === F.week,
+            edit = p.week === F.week && !now,
             o = S.open[p.game_id] || '',
-            pts = points(p, z),
-            when = `${day(p.date)}, ${clock(p.time)}`,
+            pts = now ? [now.away, now.home] : points(p, z),
+            when = now ? now.when : `${day(p.date)}, ${clock(p.time)}`,
             name = my(p)
               ? `Your team: ${when}`
-              : started(p)
-                ? 'Already kicked off'
-                : new Date(p.date + 'T12:00').toLocaleDateString('en-US', {
-                    weekday: 'long',
-                    month: 'long',
-                    day: 'numeric',
-                  });
+              : now
+                ? now.over
+                  ? 'Just finished'
+                  : 'Playing now'
+                : started(p)
+                  ? 'Already kicked off'
+                  : new Date(p.date + 'T12:00').toLocaleDateString('en-US', {
+                      weekday: 'long',
+                      month: 'long',
+                      day: 'numeric',
+                    });
           const head =
             name === slot
               ? ''
@@ -1313,9 +1328,9 @@
           const [ca, ch] = PX.pair(p.away, p.home),
             split = `<div class="split" aria-hidden="true"><i style="width:${100 - hp}%;background:${ca}"></i><i style="width:${hp}%;background:${ch}"></i></div>`,
             face = (t, k, v, n) =>
-              `<div class="${k}">${PX.helmet(t, k === 'home')}<span class="num">${v}%</span><b>${esc(last(t))}</b><span class="small">${rec(t)}${n === '' ? '' : `, about ${n} points`}</span></div>`;
+              `<div class="${k}">${PX.helmet(t, k === 'home')}<span class="num">${now ? n : v + '%'}</span><b>${esc(last(t))}${now ? ` ${v}%` : ''}</b><span class="small">${rec(t)}${n === '' || now ? '' : `, about ${n} points`}</span></div>`;
           return `${head}<div class="game${my(p) ? ' my' : ''}${started(p) ? ' past' : ''}" data-g="${p.game_id}"><div>${my(p) ? `<div class="kick">${face(p.away, 'away', 100 - hp, pts[0])}${face(p.home, 'home', hp, pts[1])}</div>` : side(p.away, 'away', 100 - hp, pts[0]) + side(p.home, 'home', hp, pts[1])}${split}</div>
-  <div class="say">${!started(p) && p.inactives ? '<span class="tag new">Inactives are in</span>' : ''}${L.on ? `<p class="dim">Your lineups. It was ${esc(last(p.home))} ${pct(p.home_prob)}.</p>` : ''}${p.locked.map((t) => `<p>The ${esc(last(t))} may rest starters.</p>`).join('')}${argue(p, h)}<details data-d="why"${o.includes('why') ? ' open' : ''}><summary>${reason(q, fav, p.home)}${my(p) || started(p) ? '' : `<span class="at">${clock(p.time).replace(' ET', '')}</span>`}</summary>${pushes(q, p.home, p.away)}${moved(p)}
+  <div class="say">${now ? `<p>${my(p) ? '' : `<b>${now.when}.</b> `}${esc(now.ball)}</p>` : ''}${!started(p) && p.inactives ? '<span class="tag new">Inactives are in</span>' : ''}${L.on ? `<p class="dim">Your lineups. It was ${esc(last(p.home))} ${pct(p.home_prob)}.</p>` : ''}${p.locked.map((t) => `<p>The ${esc(last(t))} may rest starters.</p>`).join('')}${now ? '' : argue(p, h)}<details data-d="why"${o.includes('why') ? ' open' : ''}><summary>${now ? `Before kickoff: ${esc(last(z >= 0 ? p.home : p.away))} ${pct(Math.max(p.home_prob, 1 - p.home_prob))}` : reason(q, fav, p.home)}${my(p) || started(p) || now ? '' : `<span class="at">${clock(p.time).replace(' ET', '')}</span>`}</summary>${pushes(q, p.home, p.away)}${moved(p)}
   ${
     edit
       ? `<details data-d="line"${o.includes('line') ? ' open' : ''}><summary>Change lineups</summary><label class="row"><input type="checkbox" data-on style="width:22px;height:22px"${L.on ? ' checked' : ''}> Use these lineups</label><div class="two" style="margin-top:10px;gap:20px">${[
@@ -1429,6 +1444,7 @@
 <details class="fold" data-fold="h-expectedscores"${S.folds['h-expectedscores'] ? ' open' : ''}><summary><b>Expected scores</b><span class="dim small">A rough guide</span></summary><div><p>The margin comes straight from the win chance. Total points come from how much both teams score and allow. A typical miss is about 10 points, so treat a score as a rough guide.</p></div></details>`
         : ''
     }
+<details class="fold" data-fold="h-livegames"${S.folds['h-livegames'] ? ' open' : ''}><summary><b>Live games</b><span class="dim small">Win chances that follow the score</span></summary><div><p>While games are on, This week reads the score, clock and field position from ESPN every 30 seconds. A second model, trained on every play since 2007, turns those and the chance before kickoff into a live one. Then the rest of the season is played out again with the scores as they stand.</p></div></details>
 <details class="fold" data-fold="h-teamneeds"${S.folds['h-teamneeds'] ? ' open' : ''}><summary><b>Team needs</b><span class="dim small">Skills against the other 31 teams</span></summary><div><p>Every position group is measured on the skills that define it, such as pressures per pass snap and run stops per run snap for defensive tackles, then compared with the other 31 teams. Expiring contracts raise the need, and you set how much.</p></div></details>
 <details class="fold" data-fold="h-quarterbackneed"${S.folds['h-quarterbackneed'] ? ' open' : ''}><summary><b>Quarterback need</b><span class="dim small">Will someone new start?</span></summary><div><p>This mostly uses the chance that the 2027 starter isn’t on the roster yet, learned from who kept the job in past years.</p></div></details>
 <details class="fold" data-fold="h-freeagentfit"${S.folds['h-freeagentfit'] ? ' open' : ''}><summary><b>Free agent fit</b><span class="dim small">Mostly future production</span></summary><div><p>65% is how much the player should produce next year, from snaps, pay, age and grades. 35% is how well they do the skills this team lacks, counting steadier skills more. Choosing one skill makes it an even split. Players who don’t fit under the team’s cap lose up to 20 points.</p></div></details>
@@ -1789,6 +1805,11 @@
     m1,
     save,
     draw,
+    redrawGames() {
+      hero();
+      games();
+    },
+    fold,
     addPage,
     get F() {
       return F;
