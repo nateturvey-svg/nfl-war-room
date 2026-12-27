@@ -163,6 +163,15 @@
   .wi-cup .r4 {
     order: 9;
   }
+  .wi-cup .NFC.r1 {
+    order: 1;
+  }
+  .wi-cup .NFC.r2 {
+    order: 2;
+  }
+  .wi-cup .NFC.r3 {
+    order: 3;
+  }
   .wi-games {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -691,4 +700,28 @@
     margin: 0;
     align-self: start;
   }
+}
+
+/* on a phone the cap total stays in view under the menu while you make moves */
+@media (max-width: 860px) {
+  .gm-top {
+    display: contents;
+  }
+  .gm-cap {
+    position: sticky;
+    top: 91px;
+    z-index: 4;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 12px 0;
+    padding: 8px 12px;
+    background: var(--soft);
+  }
+  .gm-cap .num {
+    font-size: 30px;
+  }
+}
+#games > .span:last-child {
+  margin-bottom: 18px;
 }
