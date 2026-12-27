@@ -2,7 +2,7 @@
 
 Teams name their inactive players 90 minutes before kickoff. This looks at
 games about to start and saves each new list in
-data/inactives/{season}_week{NN}.json, where update.py picks it up.
+data/inactives/{season}_week{NN}.json, where engine/forecast.py picks it up.
 
 Before a list is posted, ESPN shows last week's instead, so a list only counts
 once it differs from the team's previous one. In the rare week a team sits

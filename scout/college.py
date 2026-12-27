@@ -1,6 +1,7 @@
 """Rate draft prospects on college production, against regulars at the same position."""
 import re
 import unicodedata
+from functools import cache
 
 import numpy as np
 import pandas as pd
@@ -26,6 +27,7 @@ POOL = {"QB": {"QB"}, "RB": {"RB"}, "WR": {"WR"}, "TE": {"TE"}, "IDL": {"DT", "N
         "CB": {"CB", "DB"}, "S": {"S", "DB"}, "OL": {"OL", "OT", "OG", "C", "G", "T"}}
 
 
+@cache   # the same few thousand names come up millions of times
 def norm(s):
     s = unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().lower()
     return re.sub(r"\b(jr|sr|ii|iii|iv|v)\b", "", re.sub(r"[^a-z ]", "", s)).replace(" ", "")

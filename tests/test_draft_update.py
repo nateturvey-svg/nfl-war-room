@@ -1,4 +1,4 @@
-"""python -m pytest test_draft_update.py   (no internet needed)"""
+"""python -m pytest tests/test_draft_update.py   (no internet needed)"""
 import json
 
 import pytest

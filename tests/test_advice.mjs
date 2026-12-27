@@ -1,10 +1,10 @@
-// Checks the advice on the site's real data: node test_advice.mjs (after build_site.py)
+// Checks the advice on the site's real data: node tests/test_advice.mjs (after build_site.py)
 import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-await import('./site/advice.js');
-const read = f => JSON.parse(fs.readFileSync(new URL(`./site/data/${f}.json`, import.meta.url)));
+await import('../site/advice.js');
+const read = f => JSON.parse(fs.readFileSync(new URL(`../site/data/${f}.json`, import.meta.url)));
 const F = read('forecast'), D = read('scouting'), A = globalThis.Advice, TEAMS = Object.keys(D.teams);
 const at = (cap = D.room.cap, exp = 35) => A.use(F, D, {cap, exp});
 at();

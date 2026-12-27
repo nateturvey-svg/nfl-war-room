@@ -71,8 +71,7 @@ jobs:
         continue-on-error: true
       - name: Check the advice and extra pages for all 32 teams
         id: advice
-        if: ${{ hashFiles('test_advice.mjs') != '' }}
-        run: node test_advice.mjs && node test_features.js || { git checkout -- site/data; exit 1; }
+        run: node tests/test_advice.mjs && node tests/test_features.js || { git checkout -- site/data; exit 1; }
         continue-on-error: true
       - name: Lock predictions for games that haven't kicked off
         run: python -m engine.locks
@@ -80,7 +79,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p data/snapshots data/inactives
           git add data/boards data/inactives data/predictions data/snapshots site/data
           git diff --cached --quiet && exit 0
           git commit -m "Refresh boards, predictions and site data"

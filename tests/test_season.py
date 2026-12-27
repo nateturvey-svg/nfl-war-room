@@ -1,4 +1,4 @@
-"""python -m pytest test_season.py"""
+"""python -m pytest tests/test_season.py"""
 from datetime import date
 
 from engine import data

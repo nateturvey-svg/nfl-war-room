@@ -1,4 +1,4 @@
-"""python -m pytest test_locks.py"""
+"""python -m pytest tests/test_locks.py"""
 import json
 from datetime import datetime, timedelta, timezone
 
@@ -21,7 +21,7 @@ def games(**score):
 def forecast(made, prob=.6):
     return {"season": 2026, "updated": made.isoformat(), "predictions": [
         {"game_id": g.game_id, "week": g.week, "type": "REG", "home": g.home_team, "away": g.away_team, "date": g.gameday,
-         "time": g.gametime, "neutral": False, "home_prob": prob, "extra_prob": prob, "home_qb": "H", "away_qb": "W"}
+         "time": g.gametime, "neutral": False, "home_prob": prob, "home_qb": "H", "away_qb": "W"}
         for g in games().itertuples()]}
 
 

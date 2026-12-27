@@ -10,7 +10,6 @@ import pandas as pd
 
 from . import stakes
 from .outlook import both
-from .situations import Situations
 
 # name -> (label, plain-English meaning)
 FEATURES = {
@@ -58,7 +57,10 @@ class Ratings:
 
     @staticmethod
     def _group(df, cols):
-        return {k: list(g[cols].itertuples(index=False, name=None)) for k, g in df.groupby(["season", "week", "team"])}
+        out = defaultdict(list)   # filled row by row: far quicker than a pandas groupby with this many small groups
+        for season, week, team, *row in df[["season", "week", "team", *cols]].itertuples(index=False, name=None):
+            out[season, week, team].append(tuple(row))
+        return dict(out)
 
     # ---- reading ratings ----
     def rate(self, team, stat):
@@ -137,10 +139,6 @@ class Ratings:
         teams = self.locked.get((g.season, g.week), ()) if g.game_type == "REG" else ()
         return g.home_team in teams, g.away_team in teams
 
-    def win_chance(self, g):
-        diff = self.elo[g.home_team] - self.elo[g.away_team] + (0 if g.location == "Neutral" else 45)
-        return 1 / (1 + 10 ** (-diff / 400))
-
     def update(self, g):
         h, a, margin = g.home_team, g.away_team, g.home_score - g.away_score
         hfa = 0 if g.location == "Neutral" else 45
@@ -204,12 +202,10 @@ def build_history(tables, params=None):
     r = Ratings(tables, params)
     games = tables["games"]
     games = games[(games.season >= 2005) & games.home_score.notna()].sort_values(["gameday", "game_id"])
-    sit = r.situations = Situations(tables["games"])
     r.locked = stakes.table(tables["games"])
     out = []
     for g in games.itertuples():
         r.start_season(g.season)
-        sit.start(g.season)
         if g.season >= 2016:  # weekly rosters are unreliable before 2016
             feats = []
             for t, qb in ((g.home_team, g.home_qb_id), (g.away_team, g.away_qb_id)):
@@ -222,8 +218,6 @@ def build_history(tables, params=None):
             sums = {f"both_{k}": v for k, v in sums.items()}
             out.append({"game_id": g.game_id, "season": g.season, "week": g.week, "game_type": g.game_type,
                         "home_team": g.home_team, "away_team": g.away_team, "margin": g.home_score - g.away_score, "total": g.home_score + g.away_score,
-                        **x, **sums, **sit.gaps(g)})
-        if g.season >= 2015:
-            sit.update(g, r.win_chance(g))
+                        **x, **sums})
         r.update(g)
     return pd.DataFrame(out), r

@@ -19,38 +19,22 @@ def trim(x, n=3):
 
 
 def publish(name, data):
-    (ROOT / "site" / "data").mkdir(parents=True, exist_ok=True)
     (ROOT / "site" / "data" / name).write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
 
 
-def read(name):
-    return json.loads((ROOT / "output" / name).read_text(encoding="utf-8"))
-
-
-def write_forecast():
-    d, m = read("latest.json"), read("model.json")
+def forecast(download):
+    from engine import forecast
+    d = forecast.run(download=download)
     for t in d["teams"].values():
         t["regulars"] = [r for r in t["regulars"] if r["off"] + r["def"] > .02]
-    d.pop("results")
-    publish("forecast.json", trim(d, 4) | {"weights": dict(zip(m["features"], m["coef"]))})
-
-
-def write_scouting():
-    publish("scouting.json", read("scouting.json"))
-
-
-def forecast(download):
-    import update
-    update.run(download=download)
-    write_forecast()
+    publish("forecast.json", trim(d, 4) | {"weights": d["weights"]})
 
 
 def scouting(download):
     from scout import build, sources
     if download:
         sources.refresh()
-    build.run()
-    write_scouting()
+    publish("scouting.json", build.run())
 
 
 if __name__ == "__main__":

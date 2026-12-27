@@ -5,26 +5,18 @@
 It is a logistic regression with no intercept, so swapping the two teams gives
 exactly the mirrored probability, and every prediction splits into factors.
 """
-import json
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
 
 from .features import FEATURES
-from .situations import FACTORS
 
 COLS = list(FEATURES)
-EXTRA_COLS = COLS + list(FACTORS)    # the optional form-and-fatigue version
 C = 0.03             # regularisation strength, chosen on 2018-21
 TEST_FROM = 2022     # seasons never used for choosing settings
 
 
 class WinModel:
-    def __init__(self, cols=COLS):
-        self.cols = list(cols)
-
     def fit(self, X, y):
         X = np.asarray(X, float)
         self.scale = np.sqrt((X ** 2).mean(axis=0))    # a "typical" gap in each factor
@@ -38,26 +30,16 @@ class WinModel:
 
     def explain(self, x):
         """Factor -> push toward the home team, in log-odds. They sum to the prediction."""
-        return {c: float(x[c] * w) for c, w in zip(self.cols, self.coef)}
-
-    def save(self, path):
-        Path(path).write_text(json.dumps({"features": self.cols, "coef": self.coef.tolist(), "scale": self.scale.tolist()}, indent=1))
-
-    @classmethod
-    def load(cls, path):
-        d = json.loads(Path(path).read_text())
-        m = cls(d["features"])
-        m.coef, m.scale = np.array(d["coef"]), np.array(d["scale"])
-        return m
+        return {c: float(x[c] * w) for c, w in zip(COLS, self.coef)}
 
 
-def _xy(h, cols=COLS):
+def _xy(h):
     h = h[h.margin != 0]
-    return h[cols].values, (h.margin > 0).astype(int).values
+    return h[COLS].values, (h.margin > 0).astype(int).values
 
 
-def train(history, cols=COLS):
-    return WinModel(cols).fit(*_xy(history, cols))
+def train(history):
+    return WinModel().fit(*_xy(history))
 
 
 def log_loss(y, p):
