@@ -805,6 +805,7 @@
       W = winTests();
     $('p-record').innerHTML =
       `<h2 id="rec-title">${pct(G.this_season.accuracy)} of games right this season</h2><div id="sc"></div>
+  <div id="rewind" style="margin-top:34px"></div>
   <div class="two" style="margin-top:34px"><div><h3>Are the percentages honest?</h3>
   <p style="margin-top:8px">When I say 70%, teams should win about 7 times in 10. The closer each bar ends to its yellow marker, the more you can trust the number.</p>
   <p style="margin-top:12px">Across ${G.all.games.toLocaleString()} games in seasons the model hadn’t seen, it got ${pct(G.all.accuracy)}. Always taking the home team gets ${pct(G.home_always)}.</p>${O ? `<p style="margin-top:12px">Since ${O.since} it’s at ${pct(O.model, 1)}, and betting favorites won ${pct(O.favorite, 1)} of the same ${O.games.toLocaleString()} games. Betting lines are only this outside check and never go into the model.</p>` : ''}</div>

@@ -25,6 +25,7 @@ for the whole season. Both sizes were measured on past seasons.
 | `engine/locks.py` | Keeps the last prediction before each kickoff in `data/predictions/` and never changes it afterwards |
 | `engine/forecast.py` | Runs all of the above to forecast the season |
 | `backtests/win_model.py` | Checks forecasts made weeks ahead, season odds and scores (`python -m backtests.win_model`) |
+| `backtests/rewind.py` | Replays every week since 2020 for "Rewind a season" (`python -m backtests.rewind`); run it once a year, after the Super Bowl |
 | `backtests/wind.py` | Checks the wind trim on past forecasts (`python -m backtests.wind`) |
 | `backtests/outside_check.py` | Grades the finished forecast against betting favorites. The model never reads its output |
 | `backtests/live_model.py` | Trains and tests the in-game win chance (`python -m backtests.live_model`); run it once a year, after the season |
@@ -123,6 +124,7 @@ Each lives in its own file in `site/features/` and joins the menu through `WR.ad
 | File | Page |
 |---|---|
 | `scorecard.js` | This season's picks against results and the betting favorite, this week's finished games, and what changed for each team since last week |
+| `rewind.js` | Rewind a season, on the Track record page: any week since 2020, worked out afterwards and kept apart from saved picks |
 | `whatif.js`, `sim.js` | Choose winners, replay the season, see the bracket and draft order. `sim.js` copies the rules in `engine/season.py` |
 | `rooting.js` | Who to root for, on This week. The numbers come from `engine/rooting.py` |
 | `mock.js` | First-round mock, inside the Draft page. Its likeliest version is the forecast in `advice.js`; trades appear when you shuffle or make one. `MOCK.run()` returns `picks: [{pick, team, player}]` |

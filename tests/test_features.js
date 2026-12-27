@@ -577,6 +577,24 @@ setTimeout(() => {
       assert(!/undefined|NaN|\[object/.test(a.v + a.say + a.picture), t);
     }
   });
+  test('every past week can be rewound, and says it was worked out afterwards', () => {
+    G.location.hash = '#record';
+    on.hashchange();
+    const T = JSON.parse(fs.readFileSync(path.join(dir, 'data/rewind.json')));
+    for (const [s, Y] of Object.entries(T)) {
+      assert(+s < D.season, 'only finished seasons');
+      for (const [w, W] of Object.entries(Y.weeks)) {
+        assert(W.games.every((g) => g[2] > 0 && g[2] < 1));
+        const h = REWIND.at(T, +s, +w);
+        assert(!/undefined|NaN|\[object/.test(h), `${s} week ${w}`);
+        assert(h.includes('worked out afterwards') && h.includes('stays out of the record'));
+        if (W.odds) {
+          const sum = (k) => Object.values(W.odds).reduce((a, x) => a + x[k], 0);
+          assert(Math.abs(sum(0) - 14) < 0.05 && Math.abs(sum(1) - 1) < 0.02, `${s} week ${w} odds`);
+        }
+      }
+    }
+  });
   test('a claim holds only when the ranks back it', () => {
     const { verdict } = NARRATIVES;
     assert.equal(verdict('bad', [30, 25]), 'Yes');
