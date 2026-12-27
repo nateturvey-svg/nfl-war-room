@@ -39,7 +39,10 @@ self.LIVE = (() => {
         left: q > 4 ? clock : (4 - q) * 900 + clock,
         halfLeft: q > 4 ? clock : (q % 2) * 900 + clock,
         timeouts: { home: at.homeTimeouts ?? 3, away: at.awayTimeouts ?? 3 },
-        ball: who(at.possession),
+        // right after a kickoff nobody is listed with the ball yet, but the play belongs to the team that returned it
+        ball: who(at.possession ?? (at.lastPlay?.type?.text === 'Kickoff' ? at.lastPlay.team?.id : null)),
+        play: at.lastPlay?.id,
+        scored: /^(Passing Touchdown|Rushing Touchdown|Field Goal Good)$/.test(at.lastPlay?.type?.text),
       };
     // "NYJ 35" with the Jets on offense is 65 yards to go; with anyone else, 35.
     const m = /^([A-Z]+) (\d+)$/.exec(at.possessionText || ''),
@@ -49,8 +52,26 @@ self.LIVE = (() => {
       g.togo = at.distance;
       g.yards = !m ? 50 : code(m[1]) === g[g.ball] ? 100 - m[2] : +m[2];
       g.spot = m ? `${code(m[1])} ${m[2]}` : 'the 50';
-    } else g.ball = null;
+    } else {
+      // No spot means a kickoff is next. The feed gives the ball to the team kicking, on its own 35, or names who just scored.
+      const by = /^(Passing Touchdown|Rushing Touchdown|Field Goal Good|Extra Point Good)$/.test(
+          at.lastPlay?.type?.text,
+        )
+          ? who(at.lastPlay.team?.id)
+          : null,
+        kicks = g.ball && at.yardLine === (g.ball === 'home' ? 35 : 65) ? g.ball : by;
+      g.gets = !kicks || g.half ? null : kicks === 'home' ? 'away' : 'home';
+      g.ball = null;
+    }
     return g;
+  }
+
+  // The feed can name a score before adding the points, or add the points before naming the play. For those few
+  // seconds the two disagree, so the last number that made sense stays up.
+  function lagging(was, g) {
+    if (!was || g.state !== 'in' || was.state !== 'in') return false;
+    const same = was.hs === g.hs && was.as === g.as;
+    return same ? g.scored && was.play !== g.play : !!g.ball && was.play === g.play;
   }
 
   // ---- the win chance ----
@@ -92,11 +113,12 @@ self.LIVE = (() => {
       }
       return s > 0 ? p : 1 - p;
     };
-    // Between drives nobody has the ball yet, so split the difference between the two receiving the kickoff.
+    // Before a kickoff, the receiving team is about to have it. If that isn't known, as at halftime, split the difference.
+    if (!g.ball && g.gets) return from(g.gets, 1, 10, M.kickoff);
     if (!g.ball) return (from('home', 1, 10, M.kickoff) + from('away', 1, 10, M.kickoff)) / 2;
     return from(g.ball, g.down, g.togo, g.yards);
   }
-  if (!self.WR) return { read, chance, run };
+  if (!self.WR) return { read, lagging, chance, run };
 
   // ---- the page ----
   const { S, esc, pct, last } = WR,
@@ -216,7 +238,10 @@ self.LIVE = (() => {
         );
         if (!g) continue;
         if (g.state === 'pre') wait = Math.min(wait, Math.max(EVERY, g.kick - Date.now()));
-        else next.set(p.game_id, { ...g, p: chance(M, g, before(p)) });
+        else {
+          const was = now.get(p.game_id);
+          next.set(p.game_id, lagging(was, g) ? was : { ...g, p: chance(M, g, before(p)) });
+        }
         if (g.state === 'in') wait = EVERY;
       }
       now = next;
@@ -363,6 +388,7 @@ self.LIVE = (() => {
   }
   return {
     read,
+    lagging,
     chance,
     run,
     game,

@@ -436,6 +436,63 @@ setTimeout(() => {
     assert.deepEqual([g.away, g.hs, g.as, g.left, g.halfLeft], ['WAS', 17, 10, 1422, 1422]);
     assert.deepEqual([g.ball, g.yards, g.togo, g.timeouts.home, g.date], ['away', 65, 7, 1, '2026-12-27']);
   });
+  test('after a score, the other team is about to get the ball', () => {
+    const feed = (situation, name = 'STATUS_IN_PROGRESS') =>
+      LIVE.read({
+        date: '2026-12-27T18:00Z',
+        competitions: [
+          {
+            status: { period: 1, clock: 438, type: { state: 'in', completed: false, name } },
+            competitors: [
+              { homeAway: 'home', score: '0', team: { id: '1', abbreviation: 'ATL' } },
+              { homeAway: 'away', score: '7', team: { id: '27', abbreviation: 'TB' } },
+            ],
+            situation,
+          },
+        ],
+      });
+    // as ESPN sent them on December 27
+    const td = {
+        down: -1,
+        distance: 10,
+        yardLine: 0,
+        lastPlay: { type: { text: 'Passing Touchdown' }, team: { id: '27' } },
+      },
+      kick = {
+        possession: '27',
+        down: -1,
+        distance: 0,
+        yardLine: 65,
+        lastPlay: { type: { text: 'Official Timeout' } },
+      };
+    for (const s of [td, kick]) {
+      const g = feed(s);
+      assert.deepEqual([g.ball, g.gets], [null, 'home']);
+      const p = LIVE.chance(M, g, 0.5);
+      assert(p > LIVE.chance(M, { ...g, gets: null }, 0.5) && p < 0.5);
+    }
+    const back = feed({
+      down: 1,
+      distance: 10,
+      yardLine: 26,
+      possessionText: 'ATL 26',
+      lastPlay: { type: { text: 'Kickoff' }, team: { id: '1' } },
+    });
+    assert.deepEqual([back.ball, back.yards], ['home', 74]);
+    assert.equal(feed({ down: -1, yardLine: 0 }).gets, null);
+    assert.equal(feed(kick, 'STATUS_HALFTIME').gets, null);
+    assert.equal(feed(undefined).ball, null);
+  });
+  test('a score only counts once the feed has both the play and the points', () => {
+    const a = { state: 'in', hs: 0, as: 0, play: '1', ball: 'away' },
+      td = { ...a, play: '2', scored: true, ball: null };
+    assert(LIVE.lagging(a, td)); // the play, not yet the points
+    assert(!LIVE.lagging(a, { ...td, as: 6 }));
+    assert(LIVE.lagging(a, { ...a, as: 6 })); // the points, not yet the play
+    assert(!LIVE.lagging(a, { ...a, play: '2' }));
+    assert(!LIVE.lagging(undefined, td));
+    assert(!LIVE.lagging(a, { ...a, state: 'post', as: 6 }));
+  });
   test('the live card shows the saved pick, not a later forecast or the live number', () => {
     const real = LIVE.game,
       p = F.predictions.find((x) => x.week === F.week && x.home !== 'NYJ' && x.away !== 'NYJ'),
