@@ -40,6 +40,17 @@ def choose_qb(team, listed, available, depth):
     return listed if isinstance(listed, str) else None
 
 
+def starters(now, week, espn_qbs, out):
+    """team -> (the schedule's listed starter, the real one) where ESPN's order overruled the schedule this week."""
+    changed = {}
+    for g in now[now.week == week].itertuples():
+        for t, listed in ((g.home_team, g.home_qb_id), (g.away_team, g.away_qb_id)):
+            first = next((q for q in espn_qbs.get(t, []) if q and q not in out), None)
+            if first and first != listed:
+                changed[t] = listed, first
+    return changed
+
+
 def run(sims=10_000, download=True, log=print):
     if download:
         data.refresh(log=log)
@@ -91,12 +102,15 @@ def run(sims=10_000, download=True, log=print):
     # ESPN's quarterback order, read with each list, beats the schedule's listed starter.
     espn_qbs = {t: [tables["ids"].get(i) for i in x.get("qbs", [])] for t, x in lists.items()}
     depth = tables["depth"].groupby("team").gsis_id.apply(list).to_dict()
+    changed = starters(now, week, espn_qbs, out_now)
 
     def feats(team, listed, this_week):
         # Out/Doubtful is a one-week tag; injured reserve is treated as out for the season.
         avail = on_team[team] - (out_now if this_week else set())
         if this_week:
             listed = next((q for q in espn_qbs.get(team, []) if q in avail), listed)
+        elif team in changed and listed == changed[team][0]:   # next week's listing repeats this week's wrong one
+            listed = changed[team][1]
         qb = choose_qb(team, listed, avail, depth)
         chance = {p: features.QUESTIONABLE if this_week and p in doubt else 1.0 for p in avail}
         return ratings.team_features(team, qb, chance), qb

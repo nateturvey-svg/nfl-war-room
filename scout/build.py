@@ -82,6 +82,8 @@ def run(season=None, log=print):
         moved = sources.load("players").dropna(subset=["latest_team"])
         moved = dict(zip(moved.gsis_id, moved.latest_team.replace(base.FRANCHISE)))
         team = {i: moved.get(i, t) for i, t in team.items()}
+    else:
+        team = {i: t for i, t in team.items() if status[i] not in ("CUT", "RET")}   # released players aren't on the team any more
     act = con[con.is_active & (con.end > 0)].groupby("gsis_id")
     end = act.end.max().to_dict()
     cap = con[(con.year_signed == season) & (con.apy > 5)]
@@ -98,7 +100,7 @@ def run(season=None, log=print):
     habits = gm.run(season, panel)
     stay = plan.expiring(panel, season)
     recent = form.players(season, tables, N["positions"], N["week"])
-    qbs = form.quarterbacks(season, tables, sources.load("players"), con)
+    qbs = form.quarterbacks(season, tables, sources.load("players"), con, now=team)
     rates, line_rates, rate_info = win_rates(season, team, names)
     next_cap = json.loads((ROOT / "data" / "boards" / f"cap_{season + 1}.json").read_text(encoding="utf-8"))["cap"]
 

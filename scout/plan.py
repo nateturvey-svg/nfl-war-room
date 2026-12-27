@@ -279,7 +279,7 @@ def run(season, players, team, end, names, pay_next, ages, impact, order, hits, 
                   "next": round(f1["keep"] * float(now.s[t]) + f1["draft"] * (capital - f1["avg"]) + lift[0], 1), "qb": {"name": q["name"], "chance": round(q["chance"], 2), "rating": round(star, 1)}, "settled": bool(q["chance"] >= .6),
                   "capital": round(capital), "sell": sell, "ways": d,
                   "coach": {"name": heat.coach[t], "years": int(heat.years[t]), "win": round(float(heat.win[t]), 3), "p": round(float(heat.p[t]), 2)},
-                  "history": {"playoff_win": None if won != won else int(won), "title": None if ring != ring else int(ring), "coaches": int(z[z.season > season - 10].coach.nunique())}}
+                  "history": {"playoff_win": None if won != won else int(won), "title": None if ring != ring else int(ring), "coaches": int(z[z.season > season - 10].opened.nunique())}}
     # Exactly one team wins each year, so scale every team's odds until the staying-the-course league adds up.
     want = {"title": 1, "final": 2, "playoffs": 14}
     scale = [{o: want[o] / sum(x["ways"]["build"][h][o] for x in out.values()) for o in POINTS} for h in range(5)]
