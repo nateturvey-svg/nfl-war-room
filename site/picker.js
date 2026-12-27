@@ -5,6 +5,8 @@
 const DIV=['East','North','South','West'],T='BUF MIA NE NYJ BAL CIN CLE PIT HOU IND JAX TEN DEN KC LAC LV DAL NYG PHI WAS CHI DET GB MIN ATL CAR NO TB ARI LA SEA SF'.split(' ');
 let panel=null,owner=null;
 const teams=s=>s?.tagName==='SELECT'&&s.options.length>8&&[...s.options].every(o=>T.includes(o.value)),phone=()=>matchMedia('(pointer:coarse)').matches;
+// A click on a menu's label, or anywhere on the team bar, counts as a click on the menu. Otherwise the browser opens its own list.
+const menuAt=e=>{if(phone()||!e.target.closest)return null;const s=e.target.closest('label')?.control||e.target.closest('.pick')?.querySelector('select')||e.target;return teams(s)?s:null};
 function close(back){if(!panel)return;panel.remove();panel=null;const o=owner;owner=null;if(back)(o.isConnected?o:document.querySelector(o.id?'#'+o.id:Object.entries(o.dataset).map(([k,v])=>`select[data-${k}="${v}"]`)[0]))?.focus()}
 function open(s){
   close();owner=s;panel=document.createElement('div');panel.className='teams';panel.setAttribute('role','listbox');panel.setAttribute('aria-label','Teams');
@@ -18,8 +20,9 @@ function open(s){
   panel.querySelector('[aria-selected=true]')?.focus({preventScroll:true});
 }
 document.addEventListener('mousedown',e=>{
-  if(teams(e.target)&&!phone()&&e.button===0){e.preventDefault();owner===e.target?close(true):open(e.target)}
+  const s=menuAt(e);if(s&&e.button===0){e.preventDefault();owner===s?close(true):open(s)}
   else if(panel&&!panel.contains(e.target))close()});
+document.addEventListener('click',e=>{if(menuAt(e))e.preventDefault()});
 document.addEventListener('keydown',e=>{
   if(!panel){if(teams(e.target)&&!phone()&&['Enter',' ','ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();open(e.target)}return}
   if(e.key==='Escape'){e.preventDefault();return close(true)}
