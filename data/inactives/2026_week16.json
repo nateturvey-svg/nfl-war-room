@@ -947,7 +947,7 @@
   },
   "SF": {
    "game_id": "2026_16_SF_KC",
-   "seen_at": "2026-12-27T20:01Z",
+   "seen_at": "2026-12-27T20:11Z",
    "final": false,
    "qbs": [
     4361741,
@@ -964,8 +964,16 @@
      "name": "Samuel Sr."
     },
     {
+     "espn_id": 4039029,
+     "name": "Kareem"
+    },
+    {
      "espn_id": 4242488,
      "name": "Lenoir"
+    },
+    {
+     "espn_id": 4430431,
+     "name": "Rourke"
     },
     {
      "espn_id": 5092959,
@@ -976,14 +984,6 @@
     {
      "espn_id": 16731,
      "name": "Cooks"
-    },
-    {
-     "espn_id": 4039029,
-     "name": "Kareem"
-    },
-    {
-     "espn_id": 4430431,
-     "name": "Rourke"
     },
     {
      "espn_id": 4575665,
