@@ -533,3 +533,85 @@
     height: 20px;
   }
 }
+/* a media claim about the team, next to the numbers that test it */
+.talk {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 34px;
+  align-items: center;
+  margin: 30px 0 34px;
+  padding-top: 24px;
+  border-top: 2px solid var(--line);
+}
+.talk .big {
+  font-size: 32px;
+  line-height: 1.05;
+}
+.ranks > div {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 44px;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 14px;
+  line-height: 1.2;
+}
+.ranks b {
+  text-align: right;
+}
+.scale {
+  position: relative;
+  height: 14px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--line) 0 calc(100% / 32 - 2px),
+    transparent 0 calc(100% / 32)
+  );
+}
+.scale i {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  left: calc((var(--at) - 1) * 100% / 32 - 2px);
+  width: calc(100% / 32 + 2px);
+  background: var(--blue);
+}
+.ends {
+  display: flex;
+  justify-content: space-between;
+}
+.margins {
+  display: flex;
+  gap: 4px;
+  height: 130px;
+  margin-bottom: 10px;
+  background: linear-gradient(var(--rim), var(--rim)) center / 100% 2px no-repeat;
+}
+.margins span {
+  position: relative;
+  flex: 1;
+}
+.margins i {
+  position: absolute;
+  inset-inline: 0;
+  background: var(--edge);
+}
+.margins .close i {
+  background: var(--blue);
+}
+.margins .won {
+  bottom: 50%;
+}
+.margins .lost {
+  top: 50%;
+}
+@media (max-width: 860px) {
+  .talk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .ranks > div {
+    grid-template-columns: 112px minmax(0, 1fr) 40px;
+    gap: 10px;
+  }
+}

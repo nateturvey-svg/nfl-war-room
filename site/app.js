@@ -965,6 +965,7 @@
         `<div class="${k === w.key ? 'mine' : out.includes(k) ? 'dim' : ''}"><span>${esc(nameOf(k))}${out.includes(k) ? '<br><span class="small">ruled out</span>' : ''}</span><span class="meter"><i style="width:${(v.title / top) * 100}%"></i></span><b>${pct(v.title, 1)}</b></div>`,
     )
     .join('')}</div></div></div>
+  ${NARRATIVES.section(T)}
   ${rest.length ? fold('steps', 'What comes after that', `${rest.length} more ${rest.length === 1 ? 'step' : 'steps'}`, ul(rest)) : ''}
   ${fold(
     'p-draft',

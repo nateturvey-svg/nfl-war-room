@@ -16,7 +16,7 @@ import pandas as pd
 
 from engine import data as base
 
-from . import coaches, sources
+from . import coaches, narratives, sources
 from .gm import CODE
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -151,6 +151,15 @@ def coaching(old, log=print):
         return (old or {}).get("coaching")
 
 
+def talk(old, today, log=print):
+    """What the media is saying about each team. Like the coach market, a problem here keeps the last copy."""
+    try:
+        return narratives.run(today)
+    except Exception as e:
+        log(f"Media narratives kept their last copy: {e}")
+        return (old or {}).get("narratives")
+
+
 def run(today=None, log=print):
     today = today or date.today()
     f, s = _read(SITE / "forecast.json"), _read(SITE / "scouting.json")
@@ -168,7 +177,7 @@ def run(today=None, log=print):
            "games": games, "scorecard": scorecard(games, f["results"], saved, lines(season, old)), "missed": sorted(missed), "first_saved": min((x["kickoff"] for x in saved.values()), default=None),
            "before": changes(now), "either": either(season), "contracts": contracts(season, hits),
            "rookie_cap": rookie_cap(season, hits, sources.load("draft"), s["cap"], s["room"]["cap"]),
-           "coaching": coaching(old, log)}
+           "coaching": coaching(old, log), "narratives": talk(old, today, log)}
     OUT.write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     log(f"Extra pages: {len(out['scorecard'])} finished games, {sum(r['saved'] for r in out['scorecard'])} saved before kickoff")
     return out

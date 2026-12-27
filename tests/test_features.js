@@ -371,6 +371,26 @@ setTimeout(() => {
     for (const x of Object.values(COACHES.board()).slice(1))
       assert.equal(new Set(Object.values(x)).size, Object.keys(x).length, 'one person was given two jobs');
   });
+  test('every team has a media claim with a source, and an answer from the numbers', () => {
+    const N = X.narratives;
+    if (!Object.keys(N.teams).length) return; // hidden once the claims are old
+    assert.equal(Object.keys(N.teams).length, 32);
+    for (const [t, x] of Object.entries(N.teams)) {
+      assert(/^https:/.test(x.url) && x.outlet && /^\d{4}-\d\d-\d\d$/.test(x.date), t);
+      assert(['good', 'bad', 'close'].includes(x.claim), t);
+      const a = NARRATIVES.answer(t, x);
+      assert(!/undefined|NaN|\[object/.test(a.v + a.say + a.picture), t);
+    }
+  });
+  test('a claim holds only when the ranks back it', () => {
+    const { verdict } = NARRATIVES;
+    assert.equal(verdict('bad', [30, 25]), 'Yes');
+    assert.equal(verdict('bad', [2, 5]), 'No');
+    assert.equal(verdict('good', [2, 5]), 'Yes');
+    assert.equal(verdict('good', [15, 18]), 'Not really');
+    assert.equal(verdict('bad', [3, 30]), 'Half right');
+    assert.equal(verdict('bad', [15, 30]), 'Mostly yes');
+  });
   console.log(`${ran} checks passed`);
   process.exit(0);
 }, 900);

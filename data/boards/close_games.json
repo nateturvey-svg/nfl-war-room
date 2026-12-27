@@ -1,0 +1,15 @@
+{
+ "first": 1999,
+ "last": 2025,
+ "carry": 0.08,
+ "lucky": {
+  "teams": 81,
+  "won": 0.823,
+  "next": 0.517
+ },
+ "unlucky": {
+  "teams": 180,
+  "won": 0.257,
+  "next": 0.471
+ }
+}
