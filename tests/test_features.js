@@ -39,5 +39,10 @@ setTimeout(()=>{
     G.location.hash='#gm-'+t;on.hashchange();const click=d=>byId['p-gm'].onclick({target:{closest:()=>({dataset:d})}});
     for(const step of ['trade','sign','draft','report']){click({step});clean('gm',step)}
     click({step:'draft'});click({act:'autoall'});clean('gm','finished draft');const n=Object.values(FX.mine().gm[t].draft);assert.equal(new Set(n).size,D.order.filter(o=>o.owner===t).length,t+' did not use every pick once');click({step:'report'});clean('gm','report after the draft')}});
+  test('the coach and GM section draws for all 32 teams, and suggests names only for unsettled jobs',()=>{
+    const C=X.coaching;assert.equal(Object.keys(C.teams).length,32);
+    for(const t of Object.keys(F.teams)){const h=COACHES.body(t)+COACHES.teaser(t);assert(!/undefined|NaN|\[object/.test(h),t);assert.equal(h.includes('If they make a change'),COACHES.looking(t,'hc')||COACHES.looking(t,'gm'),t);
+      const fits=COACHES.coachFits(t).map(c=>c.name);assert.equal(new Set(fits).size,3);assert(!fits.includes(C.teams[t].coach))}
+    const {coach,gm}=COACHES.board();for(const x of [coach,gm])assert.equal(new Set(Object.values(x)).size,Object.keys(x).length,'one person was given two jobs')});
   console.log(`${ran} checks passed`);process.exit(0)},900);
 process.on('uncaughtException',e=>{console.error(e.message.slice(0,600));process.exit(1)});
