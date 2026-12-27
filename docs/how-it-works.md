@@ -107,8 +107,6 @@ this). Each team then weighs the board first and its needs second. Every page us
 still there, the likeliest mock, and the picks in each plan. The mix of the two was set by hand, not learned from past
 drafts, so treat single percentages as rough.
 
-`site/takes.js` holds Nate's own opinions on teams. They never feed the model.
-
 ## Where the numbers come from
 
 Scores, rosters, injuries, snaps, contracts and play-by-play come from [nflverse](https://github.com/nflverse/nflverse-data),

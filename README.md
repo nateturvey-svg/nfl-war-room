@@ -14,7 +14,7 @@ I wanted to play around with Claude Projects, and to try building and improving 
 weights inside one work. It seemed like a very cool side project in stat analysis.
 
 I don't have an extensive computer science background, so Claude did most of the coding and website building. The
-creative decisions and overall choices were mine, and so are the team takes in `site/takes.js`.
+creative decisions and overall choices were mine.
 
 ## How good is it?
 

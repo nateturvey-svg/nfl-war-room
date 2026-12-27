@@ -317,10 +317,7 @@ setTimeout(() => {
         on.hashchange();
         const h = byId[box].innerHTML;
         assert(h.length > 200 && !/undefined|NaN|\[object/.test(h), `${box} for ${t}`);
-        assert(
-          !/\b([Ww]e|[Oo]ur|[Uu]s)\b/.test(h.replace(/<blockquote.*?<\/blockquote>/gs, '')),
-          `${box} says "we" for ${t}`,
-        );
+        assert(!/\b([Ww]e|[Oo]ur|[Uu]s)\b/.test(h), `${box} says "we" for ${t}`);
       }
       G.location.hash = '#gm-' + t;
       on.hashchange();

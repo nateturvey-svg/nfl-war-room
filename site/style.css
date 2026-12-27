@@ -1616,15 +1616,6 @@ a.to:hover {
   margin: 0;
   font-size: 21px;
 }
-.take {
-  margin: 26px 0;
-  padding-top: 16px;
-  border-top: 2px solid var(--line);
-}
-.take p {
-  font-size: 20px;
-  margin-top: 6px;
-}
 .why p {
   margin-top: 8px;
 }

@@ -965,7 +965,6 @@
         `<div class="${k === w.key ? 'mine' : out.includes(k) ? 'dim' : ''}"><span>${esc(nameOf(k))}${out.includes(k) ? '<br><span class="small">ruled out</span>' : ''}</span><span class="meter"><i style="width:${(v.title / top) * 100}%"></i></span><b>${pct(v.title, 1)}</b></div>`,
     )
     .join('')}</div></div></div>
-  ${self.TAKES?.[T] ? `<blockquote class="take"><b>Nate’s take</b>${self.TAKES[T].map((x) => `<p>${esc(x)}</p>`).join('')}</blockquote>` : ''}
   ${rest.length ? fold('steps', 'What comes after that', `${rest.length} more ${rest.length === 1 ? 'step' : 'steps'}`, ul(rest)) : ''}
   ${fold(
     'p-draft',
@@ -1348,7 +1347,7 @@
   function about() {
     const a = F.accuracy;
     $('about').innerHTML = `<h2>How it works</h2>
-<div class="why"><h3>Why I built this</h3>${self.WHY.map((x) => `<p>${esc(x)}</p>`).join('')}</div>
+<div class="why"><h3>Why I built this</h3><p>I wanted to play around with Claude Projects, and to try building and improving a model myself, including how the weights inside one work. It seemed like a very cool side project in stat analysis.</p><p>I don’t have an extensive computer science background, so Claude did most of the coding and website building. The creative decisions and overall choices were mine.</p></div>
 <p><b>Win chances.</b> Each game compares two teams on ${Object.keys(F.weights).length} factors. A model trained on ${F.training_games.toLocaleString()} games weighs each gap and adds them up. No betting data is used. Tested on seasons it hadn’t seen, it picked ${pct(a.all.accuracy)} of games; always taking the home team gets ${pct(a.home_always)}.</p>
 <div>${
       F.sim
