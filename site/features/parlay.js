@@ -47,7 +47,7 @@ self.PARLAY = (() => {
     if (!T) return '';
     const cents = Math.round(Math.abs(T.profit) * 1000) / 100, // on a $10 bet
       luck = Math.abs(T.profit) < 2 * T.error;
-    return `<p><b>Would it have worked?</b> I replayed it on ${T.weeks} weeks since ${T.since}. It hit ${pct(T.hits / T.weeks)} of the time, and I’d have expected ${pct(T.said)}. A $10 bet every week would have ${T.profit < 0 ? 'lost' : 'made'} about ${money(cents)} a week. ${luck ? 'That’s small enough to be luck.' : ''}</p>`;
+    return `<p><b>Would it have worked?</b> I replayed it on ${T.weeks} weeks since ${T.since}. It hit ${pct(T.hits / T.weeks)} of the time, and I’d have expected ${pct(T.said)}. A $10 bet every week would have ${T.profit < 0 ? 'lost' : 'made'} about ${money(cents)} a week. ${luck ? 'That’s small enough to be luck.' : ''} With a cut the size of Fliff’s, the same bets would have ${T.fliff < 0 ? 'lost' : 'made'} about ${money(Math.abs(10 * T.fliff))} a week.</p>`;
   }
   function html(week) {
     if (!P) return '';
