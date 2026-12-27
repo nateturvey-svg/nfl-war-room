@@ -176,7 +176,7 @@
   },
   "NO": {
    "game_id": "2026_16_ARI_NO",
-   "seen_at": "2026-12-27T16:57Z",
+   "seen_at": "2026-12-27T17:18Z",
    "out": [
     {
      "espn_id": 3925350,
@@ -187,50 +187,40 @@
      "name": "Shepherd"
     },
     {
-     "espn_id": 4241993,
-     "name": "Werner"
-    },
-    {
      "espn_id": 4360689,
      "name": "Shough"
-    },
-    {
-     "espn_id": 4361259,
-     "name": "Z. Wilson"
     },
     {
      "espn_id": 4430379,
      "name": "Richards"
     },
     {
-     "espn_id": 4698597,
-     "name": "Brown"
-    },
-    {
      "espn_id": 4879276,
      "name": "Lance"
+    }
+   ],
+   "unsure": [
+    {
+     "espn_id": 4241993,
+     "name": "Werner"
+    },
+    {
+     "espn_id": 4361259,
+     "name": "Z. Wilson"
+    },
+    {
+     "espn_id": 4698597,
+     "name": "Brown"
     }
    ]
   },
   "ARI": {
    "game_id": "2026_16_ARI_NO",
-   "seen_at": "2026-12-27T16:57Z",
+   "seen_at": "2026-12-27T17:18Z",
    "out": [
-    {
-     "espn_id": 11394,
-     "name": "J. Johnson"
-    },
-    {
-     "espn_id": 4427401,
-     "name": "Harrison-Hunte"
-    },
     {
      "espn_id": 4428512,
      "name": "Slovis"
-    },
-    {
-     "espn_id": 4431214,
-     "name": "H. Conner"
     },
     {
      "espn_id": 4566198,
@@ -241,16 +231,30 @@
      "name": "Hull"
     },
     {
-     "espn_id": 4613029,
-     "name": "R. Wilson"
-    },
-    {
      "espn_id": 4709695,
      "name": "Sharar"
     },
     {
      "espn_id": 5099542,
      "name": "W. Williams Jr."
+    }
+   ],
+   "unsure": [
+    {
+     "espn_id": 11394,
+     "name": "J. Johnson"
+    },
+    {
+     "espn_id": 4427401,
+     "name": "Harrison-Hunte"
+    },
+    {
+     "espn_id": 4431214,
+     "name": "H. Conner"
+    },
+    {
+     "espn_id": 4613029,
+     "name": "R. Wilson"
     },
     {
      "espn_id": 5151948,
@@ -260,12 +264,8 @@
   },
   "PIT": {
    "game_id": "2026_16_CAR_PIT",
-   "seen_at": "2026-12-27T16:57Z",
+   "seen_at": "2026-12-27T17:18Z",
    "out": [
-    {
-     "espn_id": 17372,
-     "name": "Boswell"
-    },
     {
      "espn_id": 2972515,
      "name": "Rush"
@@ -279,12 +279,26 @@
      "name": "Rudolph"
     },
     {
-     "espn_id": 4240759,
-     "name": "Otomewo"
-    },
-    {
      "espn_id": 4361411,
      "name": "Freiermuth"
+    },
+    {
+     "espn_id": 5081338,
+     "name": "Wetjen"
+    },
+    {
+     "espn_id": 5081508,
+     "name": "Heidenreich"
+    }
+   ],
+   "unsure": [
+    {
+     "espn_id": 17372,
+     "name": "Boswell"
+    },
+    {
+     "espn_id": 4240759,
+     "name": "Otomewo"
     },
     {
      "espn_id": 4429955,
@@ -297,20 +311,12 @@
     {
      "espn_id": 4714771,
      "name": "Allar"
-    },
-    {
-     "espn_id": 5081338,
-     "name": "Wetjen"
-    },
-    {
-     "espn_id": 5081508,
-     "name": "Heidenreich"
     }
    ]
   },
   "CAR": {
    "game_id": "2026_16_CAR_PIT",
-   "seen_at": "2026-12-27T16:57Z",
+   "seen_at": "2026-12-27T17:18Z",
    "out": [
     {
      "espn_id": 2576925,
@@ -319,10 +325,6 @@
     {
      "espn_id": 4036063,
      "name": "Jones II"
-    },
-    {
-     "espn_id": 4243256,
-     "name": "Lloyd"
     },
     {
      "espn_id": 4427132,
@@ -340,31 +342,25 @@
      "espn_id": 4874515,
      "name": "Hecht"
     }
+   ],
+   "unsure": [
+    {
+     "espn_id": 4243256,
+     "name": "Lloyd"
+    }
    ]
   },
   "BAL": {
    "game_id": "2026_16_CLE_BAL",
-   "seen_at": "2026-12-27T16:57Z",
+   "seen_at": "2026-12-27T17:18Z",
    "out": [
     {
      "espn_id": 15846,
      "name": "J. Jenkins"
     },
     {
-     "espn_id": 2969961,
-     "name": "R. Jenkins"
-    },
-    {
-     "espn_id": 3701582,
-     "name": "Edoga"
-    },
-    {
      "espn_id": 3858276,
      "name": "Hawkins"
-    },
-    {
-     "espn_id": 4429582,
-     "name": "Fagnano"
     },
     {
      "espn_id": 4565311,
@@ -379,18 +375,32 @@
      "name": "Randall"
     },
     {
-     "espn_id": 4685736,
-     "name": "E. Jones Jr."
-    },
-    {
      "espn_id": 4694334,
      "name": "Martin"
+    }
+   ],
+   "unsure": [
+    {
+     "espn_id": 2969961,
+     "name": "R. Jenkins"
+    },
+    {
+     "espn_id": 3701582,
+     "name": "Edoga"
+    },
+    {
+     "espn_id": 4429582,
+     "name": "Fagnano"
+    },
+    {
+     "espn_id": 4685736,
+     "name": "E. Jones Jr."
     }
    ]
   },
   "CLE": {
    "game_id": "2026_16_CLE_BAL",
-   "seen_at": "2026-12-27T16:57Z",
+   "seen_at": "2026-12-27T17:18Z",
    "out": [
     {
      "espn_id": 3115336,
@@ -401,24 +411,12 @@
      "name": "Campbell"
     },
     {
-     "espn_id": 4427238,
-     "name": "Gabriel"
-    },
-    {
      "espn_id": 4431325,
      "name": "Green"
     },
     {
      "espn_id": 4600415,
      "name": "Hall Jr."
-    },
-    {
-     "espn_id": 4685702,
-     "name": "Judkins"
-    },
-    {
-     "espn_id": 4698598,
-     "name": "Pride Jr."
     },
     {
      "espn_id": 4808839,
@@ -432,11 +430,25 @@
      "espn_id": 5150249,
      "name": "Jefferson"
     }
+   ],
+   "unsure": [
+    {
+     "espn_id": 4427238,
+     "name": "Gabriel"
+    },
+    {
+     "espn_id": 4685702,
+     "name": "Judkins"
+    },
+    {
+     "espn_id": 4698598,
+     "name": "Pride Jr."
+    }
    ]
   },
   "MIA": {
    "game_id": "2026_16_LAC_MIA",
-   "seen_at": "2026-12-27T16:57Z",
+   "seen_at": "2026-12-27T17:18Z",
    "out": [
     {
      "espn_id": 3932335,
@@ -455,12 +467,22 @@
      "name": "Brents"
     },
     {
-     "espn_id": 4362135,
-     "name": "Haynes"
-    },
-    {
      "espn_id": 4429435,
      "name": "Cook"
+    },
+    {
+     "espn_id": 4819257,
+     "name": "Savaiinaea"
+    },
+    {
+     "espn_id": 5164879,
+     "name": "Herron"
+    }
+   ],
+   "unsure": [
+    {
+     "espn_id": 4362135,
+     "name": "Haynes"
     },
     {
      "espn_id": 4431664,
@@ -471,30 +493,18 @@
      "name": "Gordon II"
     },
     {
-     "espn_id": 4819257,
-     "name": "Savaiinaea"
-    },
-    {
      "espn_id": 4875079,
      "name": "Dial Jr."
-    },
-    {
-     "espn_id": 5164879,
-     "name": "Herron"
     }
    ]
   },
   "LAC": {
    "game_id": "2026_16_LAC_MIA",
-   "seen_at": "2026-12-27T16:57Z",
+   "seen_at": "2026-12-27T17:18Z",
    "out": [
     {
      "espn_id": 3886812,
      "name": "Browning"
-    },
-    {
-     "espn_id": 4241597,
-     "name": "Henley"
     },
     {
      "espn_id": 4427695,
@@ -503,6 +513,20 @@
     {
      "espn_id": 4429018,
      "name": "Mickens"
+    },
+    {
+     "espn_id": 4691889,
+     "name": "Desrosiers Jr."
+    },
+    {
+     "espn_id": 5082660,
+     "name": "Harkey"
+    }
+   ],
+   "unsure": [
+    {
+     "espn_id": 4241597,
+     "name": "Henley"
     },
     {
      "espn_id": 4429020,
@@ -517,16 +541,8 @@
      "name": "T. Harris"
     },
     {
-     "espn_id": 4691889,
-     "name": "Desrosiers Jr."
-    },
-    {
      "espn_id": 5082312,
      "name": "Spomer"
-    },
-    {
-     "espn_id": 5082660,
-     "name": "Harkey"
     }
    ]
   },
@@ -562,15 +578,11 @@
   },
   "NE": {
    "game_id": "2026_16_NE_NYJ",
-   "seen_at": "2026-12-27T16:57Z",
+   "seen_at": "2026-12-27T17:18Z",
    "out": [
     {
      "espn_id": 4431452,
      "name": "Maye"
-    },
-    {
-     "espn_id": 4431465,
-     "name": "Morton"
     },
     {
      "espn_id": 4431526,
@@ -588,23 +600,21 @@
      "espn_id": 4688779,
      "name": "Canada"
     }
+   ],
+   "unsure": [
+    {
+     "espn_id": 4431465,
+     "name": "Morton"
+    }
    ]
   },
   "ATL": {
    "game_id": "2026_16_TB_ATL",
-   "seen_at": "2026-12-27T16:57Z",
+   "seen_at": "2026-12-27T17:18Z",
    "out": [
     {
      "espn_id": 3043275,
      "name": "Hooper"
-    },
-    {
-     "espn_id": 3917792,
-     "name": "Jones"
-    },
-    {
-     "espn_id": 3917914,
-     "name": "Zaccheaus"
     },
     {
      "espn_id": 4240596,
@@ -619,6 +629,24 @@
      "name": "Bi. Robinson"
     },
     {
+     "espn_id": 4685590,
+     "name": "Williams"
+    },
+    {
+     "espn_id": 5344782,
+     "name": "Strand"
+    }
+   ],
+   "unsure": [
+    {
+     "espn_id": 3917792,
+     "name": "Jones"
+    },
+    {
+     "espn_id": 3917914,
+     "name": "Zaccheaus"
+    },
+    {
      "espn_id": 4431194,
      "name": "Bowman Jr."
     },
@@ -629,28 +657,16 @@
     {
      "espn_id": 4685477,
      "name": "Miller"
-    },
-    {
-     "espn_id": 4685590,
-     "name": "Williams"
-    },
-    {
-     "espn_id": 5344782,
-     "name": "Strand"
     }
    ]
   },
   "TB": {
    "game_id": "2026_16_TB_ATL",
-   "seen_at": "2026-12-27T16:57Z",
+   "seen_at": "2026-12-27T17:18Z",
    "out": [
     {
      "espn_id": 3120590,
      "name": "Stick"
-    },
-    {
-     "espn_id": 3915777,
-     "name": "Skule"
     },
     {
      "espn_id": 4034790,
@@ -661,12 +677,22 @@
      "name": "Keegan"
     },
     {
-     "espn_id": 4566165,
-     "name": "JJ Roberts"
-    },
-    {
      "espn_id": 4596448,
      "name": "Irving"
+    },
+    {
+     "espn_id": 4837252,
+     "name": "Pyburn"
+    }
+   ],
+   "unsure": [
+    {
+     "espn_id": 3915777,
+     "name": "Skule"
+    },
+    {
+     "espn_id": 4566165,
+     "name": "JJ Roberts"
     },
     {
      "espn_id": 4596472,
@@ -675,10 +701,6 @@
     {
      "espn_id": 4690795,
      "name": "E. Roberts"
-    },
-    {
-     "espn_id": 4837252,
-     "name": "Pyburn"
     }
    ]
   }

@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 17,
- "locked_at": "2026-12-27T16:57Z",
+ "locked_at": "2026-12-27T17:19Z",
  "games": [
   {
    "game_id": "2026_17_BAL_CIN",
@@ -21,8 +21,8 @@
    "margin": 8.281,
    "odds": {
     "CIN": {
-     "playoffs": 0.9854,
-     "champion": 0.0476
+     "playoffs": 0.9858,
+     "champion": 0.0477
     },
     "BAL": {
      "playoffs": 0.0,
@@ -37,19 +37,17 @@
      "Swayze Bozeman"
     ],
     "BAL": [
-     "Joe Fagnano",
      "Rashod Bateman",
      "Devontez Walker",
      "Mike Green",
      "Trey Hendrickson",
      "Keyon Martin",
-     "Chuma Edoga",
      "Nate Wiggins",
      "Jaylinn Hawkins"
     ]
    },
    "kickoff": "2027-01-01T01:15Z",
-   "saved_at": "2026-12-27T16:57Z"
+   "saved_at": "2026-12-27T17:18Z"
   },
   {
    "game_id": "2026_17_WAS_JAX",
@@ -70,7 +68,7 @@
    "odds": {
     "JAX": {
      "playoffs": 1.0,
-     "champion": 0.0675
+     "champion": 0.0678
     },
     "WAS": {
      "playoffs": 0.1841,
@@ -91,7 +89,7 @@
     ]
    },
    "kickoff": "2027-01-02T21:30Z",
-   "saved_at": "2026-12-27T16:57Z"
+   "saved_at": "2026-12-27T17:18Z"
   },
   {
    "game_id": "2026_17_KC_LAC",
@@ -115,25 +113,23 @@
      "champion": 0.0
     },
     "KC": {
-     "playoffs": 0.9702,
-     "champion": 0.0381
+     "playoffs": 0.9707,
+     "champion": 0.0383
     }
    },
    "out": {
     "LAC": [
      "Tre Harris",
-     "Kimani Vidal",
      "R.J. Mickens",
      "Deane Leonard",
-     "Denzel Perryman",
-     "DJ Uiagalelei"
+     "Denzel Perryman"
     ],
     "KC": [
      "Felix Anudike-Uzomah"
     ]
    },
    "kickoff": "2027-01-03T01:00Z",
-   "saved_at": "2026-12-27T16:57Z"
+   "saved_at": "2026-12-27T17:18Z"
   }
  ],
  "missed": []
