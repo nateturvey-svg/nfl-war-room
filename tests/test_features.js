@@ -436,6 +436,26 @@ setTimeout(() => {
     assert.deepEqual([g.away, g.hs, g.as, g.left, g.halfLeft], ['WAS', 17, 10, 1422, 1422]);
     assert.deepEqual([g.ball, g.yards, g.togo, g.timeouts.home, g.date], ['away', 65, 7, 1, '2026-12-27']);
   });
+  test('the live card shows the saved pick, not a later forecast or the live number', () => {
+    const real = LIVE.game,
+      p = F.predictions.find((x) => x.week === F.week && x.home !== 'NYJ' && x.away !== 'NYJ'),
+      card = (o) => {
+        LIVE.game = (id) =>
+          id === p.game_id
+            ? { p: 0.93, over: false, when: '4th quarter', ball: '', home: 20, away: 10, ...o }
+            : null;
+        S.week = F.week;
+        WR.redrawGames();
+        return byId.games.innerHTML.split(`data-g="${p.game_id}"`)[1].split('</summary>')[0];
+      };
+    if (!p) return;
+    S.team = 'NYJ';
+    assert(/93%[\s\S]*My pick before kickoff: [^<]*61%/.test(card({ was: 0.39 }).replace(/<b>|<\/b>/g, '')));
+    assert(card({ was: 0.61, over: true, p: 1 }).includes('✓ Right'));
+    assert(card({ was: 0.39, over: true, p: 1 }).includes('✗ Wrong'));
+    assert(card({ was: null }).includes('not saved in time to count'));
+    LIVE.game = real;
+  });
   test('live season odds follow the scores, and hold every first-round pick', () => {
     const own = D.order.filter((o) => o.round === 1),
       job = {

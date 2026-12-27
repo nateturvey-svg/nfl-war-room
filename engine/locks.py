@@ -112,6 +112,13 @@ def changes(season, folder=FOLDER):
     return sorted(out, key=lambda g: g["kickoff"], reverse=True)
 
 
+def picks(season, folder=FOLDER, weeks=2):
+    """The saved win chance of every game in the latest weeks. This week shows these beside the live ones, so the
+    pregame pick on the page is the one that gets scored, even if the forecast is made again after kickoff."""
+    files = sorted(folder.glob(f"{season}_week*.json"))[-weeks:]
+    return {g["game_id"]: g["home_prob"] for f in files for g in json.loads(f.read_text(encoding="utf-8"))["games"]}
+
+
 if __name__ == "__main__":
     import pandas as pd
 
@@ -119,4 +126,5 @@ if __name__ == "__main__":
     files = save(latest, pd.read_parquet(ROOT / "data" / "cache" / "games.parquet"))
     (ROOT / "site" / "data" / "changes.json").write_text(
         json.dumps({"season": latest["season"], "games": changes(latest["season"])}, separators=(",", ":")), encoding="utf-8")
+    (ROOT / "site" / "data" / "saved_picks.json").write_text(json.dumps(picks(latest["season"]), separators=(",", ":")), encoding="utf-8")
     print("Saved " + ", ".join(f.name for f in files) if files else "Nothing new to save before kickoff")

@@ -102,7 +102,9 @@ self.LIVE = (() => {
   const { S, esc, pct, last } = WR,
     v = /\?v=\d+/.exec(String(document.currentScript?.src || ''))?.[0] || '';
   let M = null,
+    saved = null, // each game's last forecast from before its kickoff, the one that gets scored
     now = new Map(), // game id -> what the feed says, for games the site's numbers don't include yet
+    started = -1,
     seen = 0,
     failed = false,
     timer = 0,
@@ -110,6 +112,7 @@ self.LIVE = (() => {
     odds = null,
     base = null,
     asked = {};
+  const before = (p) => saved?.[p.game_id] ?? p.home_prob;
   const waiting = () => {
     // games the forecast still treats as unplayed that have kicked off, or will today
     const today = et(Date.now()),
@@ -168,7 +171,7 @@ self.LIVE = (() => {
           j.todo.push(
             x
               ? [g.home, g.away, x.p, x.state === 'post' ? 0 : Math.sqrt(Math.min(1, x.left / 3600))]
-              : [g.home, g.away, p.home_prob],
+              : [g.home, g.away, before(p)],
           );
       } else if (g.hs != null) j.settled[[g.home, g.away].sort().join('-')] = g.hs > g.as ? g.home : g.away;
       else if (x) j.cup[g.home + '-' + g.away] = x.p;
@@ -195,6 +198,14 @@ self.LIVE = (() => {
     try {
       M ??= await get('data/live_model.json');
       const all = (await get(FEED)).events.map(read);
+      // the saved picks can still change until kickoff, so read them again whenever a game starts
+      const begun = all.filter((g) => g.state !== 'pre').length;
+      if (begun !== started) {
+        saved = await get('data/saved_picks.json').catch(() => saved);
+        started = begun;
+        base = null;
+        asked.key = null;
+      }
       const next = new Map();
       for (const p of G) {
         const g = all.find(
@@ -205,7 +216,7 @@ self.LIVE = (() => {
         );
         if (!g) continue;
         if (g.state === 'pre') wait = Math.min(wait, Math.max(EVERY, g.kick - Date.now()));
-        else next.set(p.game_id, { ...g, p: chance(M, g, p.home_prob) });
+        else next.set(p.game_id, { ...g, p: chance(M, g, before(p)) });
         if (g.state === 'in') wait = EVERY;
       }
       now = next;
@@ -271,6 +282,7 @@ self.LIVE = (() => {
   const QUARTER = ['', '1st', '2nd', '3rd', '4th'],
     clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   // One game as the page needs it, or nothing if it hasn't started.
+  // `was` is the home team's saved chance from before kickoff, or null if none was saved in time to count.
   function game(id) {
     const g = now.get(id);
     if (!g) return null;
@@ -286,7 +298,15 @@ self.LIVE = (() => {
         g.ball && !over && !g.half
           ? `${last(g[g.ball])} ball, ${QUARTER[g.down]} and ${g.yards <= g.togo ? 'goal' : g.togo} at ${g.spot}`
           : '';
-    return { p: over ? g.p : Math.min(0.99, Math.max(0.01, g.p)), over, when, ball, home: g.hs, away: g.as };
+    return {
+      p: over ? g.p : Math.min(0.99, Math.max(0.01, g.p)),
+      over,
+      was: saved ? (saved[id] ?? null) : undefined,
+      when,
+      ball,
+      home: g.hs,
+      away: g.as,
+    };
   }
   const CHANCE = { playoffs: 'Playoffs', division: 'Division', seed1: 'Top seed', champion: 'Super Bowl' };
   function panel() {

@@ -66,6 +66,9 @@ each season predicted from earlier ones:
 Only the first-quarter gain is clearly more than luck. After that the model's use is in how safe a lead is, and it
 runs slightly too sure: chances near 96% came in 95% of the time, and chances near 85% came in 82%.
 
+Live numbers are only for watching. They are never saved or scored. The pick saved before kickoff in
+`data/predictions/` stays on the game's card beside the live number, and it is the only one Track record counts.
+
 ### Ideas that were tested
 
 Recent form and fatigue: 11 factors for last-3-game form, head-to-head, byes, travel, time zones and games abroad.

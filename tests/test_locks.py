@@ -63,6 +63,13 @@ def test_older_forecast_never_replaces_a_newer_one(tmp_path):
     assert read(tmp_path)[0][SUN] == .7
 
 
+def test_the_page_gets_the_saved_pick_even_if_the_forecast_changes_later(tmp_path):
+    (tmp_path / "2026_week16.json").write_text(json.dumps({"games": [{"game_id": "a", "home_prob": .61}], "missed": []}))
+    (tmp_path / "2026_week14.json").write_text(json.dumps({"games": [{"game_id": "old", "home_prob": .5}], "missed": []}))
+    (tmp_path / "2026_week17.json").write_text(json.dumps({"games": [{"game_id": "b", "home_prob": .3}], "missed": []}))
+    assert locks.picks(2026, tmp_path) == {"a": .61, "b": .3}
+
+
 def test_a_postponed_game_does_not_block_the_next_week(tmp_path):
     tue = datetime(2027, 1, 5, 15, tzinfo=UTC)
     g = games(**{THU: 20.0})

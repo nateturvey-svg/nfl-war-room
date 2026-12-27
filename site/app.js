@@ -1267,6 +1267,15 @@
       ? `<p class="small" ><b>Shaky pick.</b> Betting favorites lean ${esc(nm(f))}. When the two have disagreed since ${O.since}, this model was right ${pct(O.apart.model)} of the time (${O.apart.games} games).</p>`
       : '';
   }
+  // My pick from before kickoff, which stays put while the live number moves. It's the one that counts on Track record.
+  function pregame(p, now) {
+    const h = now.was ?? p.home_prob,
+      t = `${esc(last(h >= 0.5 ? p.home : p.away))} ${pct(Math.max(h, 1 - h))}`,
+      ok = h >= 0.5 === now.home > now.away;
+    if (now.was === null) return `Before kickoff: ${t}, not saved in time to count`;
+    if (!now.over || now.home === now.away) return `My pick before kickoff: ${t}`;
+    return `<span class="${ok ? 'good' : 'bad'}">${ok ? '✓ Right' : '✗ Wrong'}</span> My pick before kickoff: ${t}`;
+  }
   function games() {
     const W = [...new Set(F.predictions.map((p) => p.week))];
     S.week = W.includes(+S.week) ? +S.week : W[0];
@@ -1330,7 +1339,7 @@
             face = (t, k, v, n) =>
               `<div class="${k}">${PX.helmet(t, k === 'home')}<span class="num">${now ? n : v + '%'}</span><b>${esc(last(t))}${now ? ` ${v}%` : ''}</b><span class="small">${rec(t)}${n === '' || now ? '' : `, about ${n} points`}</span></div>`;
           return `${head}<div class="game${my(p) ? ' my' : ''}${started(p) ? ' past' : ''}" data-g="${p.game_id}"><div>${my(p) ? `<div class="kick">${face(p.away, 'away', 100 - hp, pts[0])}${face(p.home, 'home', hp, pts[1])}</div>` : side(p.away, 'away', 100 - hp, pts[0]) + side(p.home, 'home', hp, pts[1])}${split}</div>
-  <div class="say">${now ? `<p>${my(p) ? '' : `<b>${now.when}.</b> `}${esc(now.ball)}</p>` : ''}${!started(p) && p.inactives ? '<span class="tag new">Inactives are in</span>' : ''}${L.on ? `<p class="dim">Your lineups. It was ${esc(last(p.home))} ${pct(p.home_prob)}.</p>` : ''}${p.locked.map((t) => `<p>The ${esc(last(t))} may rest starters.</p>`).join('')}${now ? '' : argue(p, h)}<details data-d="why"${o.includes('why') ? ' open' : ''}><summary>${now ? `Before kickoff: ${esc(last(z >= 0 ? p.home : p.away))} ${pct(Math.max(p.home_prob, 1 - p.home_prob))}` : reason(q, fav, p.home)}${my(p) || started(p) || now ? '' : `<span class="at">${clock(p.time).replace(' ET', '')}</span>`}</summary>${pushes(q, p.home, p.away)}${moved(p)}
+  <div class="say">${now ? `<p>${my(p) ? '' : `<b>${now.when}.</b> `}${esc(now.ball)}</p>` : ''}${!started(p) && p.inactives ? '<span class="tag new">Inactives are in</span>' : ''}${L.on ? `<p class="dim">Your lineups. It was ${esc(last(p.home))} ${pct(p.home_prob)}.</p>` : ''}${p.locked.map((t) => `<p>The ${esc(last(t))} may rest starters.</p>`).join('')}${now ? '' : argue(p, h)}<details data-d="why"${o.includes('why') ? ' open' : ''}><summary>${now ? pregame(p, now) : reason(q, fav, p.home)}${my(p) || started(p) || now ? '' : `<span class="at">${clock(p.time).replace(' ET', '')}</span>`}</summary>${pushes(q, p.home, p.away)}${moved(p)}
   ${
     edit
       ? `<details data-d="line"${o.includes('line') ? ' open' : ''}><summary>Change lineups</summary><label class="row"><input type="checkbox" data-on style="width:22px;height:22px"${L.on ? ' checked' : ''}> Use these lineups</label><div class="two" style="margin-top:10px;gap:20px">${[
