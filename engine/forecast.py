@@ -68,15 +68,20 @@ def run(sims=10_000, download=True, log=print):
     lists = inactives.read(season, week)["teams"]
     for t, x in lists.items():
         out = {tables["ids"].get(p["espn_id"]) for p in x["out"]} - {None}
-        plays = on_team.get(t, set()) - out - {i for i in out_now if injury.get(i, ("",))[0] == "Out"}
+        unsure = {tables["ids"].get(p["espn_id"]) for p in x.get("unsure", [])}     # maybe last week's names: no news either way
+        plays = on_team.get(t, set()) - out - unsure - {i for i in out_now if injury.get(i, ("",))[0] == "Out"}
         out_now = (out_now | out) - plays
         doubt -= plays | out
         injury = {i: v for i, v in injury.items() if i not in plays} | {i: ("Inactive", injury.get(i, ("", ""))[1]) for i in out}
+    # ESPN's quarterback order, read with each list, beats the schedule's listed starter.
+    espn_qbs = {t: [tables["ids"].get(i) for i in x.get("qbs", [])] for t, x in lists.items()}
     depth = tables["depth"].groupby("team").gsis_id.apply(list).to_dict()
 
     def feats(team, listed, this_week):
         # Out/Doubtful is a one-week tag; injured reserve is treated as out for the season.
         avail = on_team[team] - (out_now if this_week else set())
+        if this_week:
+            listed = next((q for q in espn_qbs.get(team, []) if q in avail), listed)
         qb = choose_qb(team, listed, avail, depth)
         chance = {p: features.QUESTIONABLE if this_week and p in doubt else 1.0 for p in avail}
         return ratings.team_features(team, qb, chance), qb
