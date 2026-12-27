@@ -994,6 +994,104 @@
      "name": "Cruz Jr."
     }
    ]
+  },
+  "DAL": {
+   "game_id": "2026_16_JAX_DAL",
+   "seen_at": "2026-12-27T23:56Z",
+   "final": false,
+   "qbs": [
+    2577417,
+    4426875
+   ],
+   "out": [
+    {
+     "espn_id": 3121415,
+     "name": "Hooker"
+    },
+    {
+     "espn_id": 4367210,
+     "name": "Ogbonnia"
+    },
+    {
+     "espn_id": 4426332,
+     "name": "Z. Pickens"
+    }
+   ],
+   "unsure": [
+    {
+     "espn_id": 3920591,
+     "name": "Leverett"
+    },
+    {
+     "espn_id": 4362066,
+     "name": "Klein"
+    },
+    {
+     "espn_id": 4426875,
+     "name": "Howell"
+    },
+    {
+     "espn_id": 4429249,
+     "name": "Barron"
+    },
+    {
+     "espn_id": 4595352,
+     "name": "A. Clark"
+    }
+   ]
+  },
+  "JAX": {
+   "game_id": "2026_16_JAX_DAL",
+   "seen_at": "2026-12-27T23:56Z",
+   "final": false,
+   "qbs": [
+    4360310,
+    4889929
+   ],
+   "out": [
+    {
+     "espn_id": 4360964,
+     "name": "Faalele"
+    },
+    {
+     "espn_id": 4685415,
+     "name": "Hunter"
+    },
+    {
+     "espn_id": 4911851,
+     "name": "Allen Jr."
+    }
+   ],
+   "unsure": [
+    {
+     "espn_id": 4360310,
+     "name": "Lawrence"
+    },
+    {
+     "espn_id": 4360502,
+     "name": "Merriweather"
+    },
+    {
+     "espn_id": 4576129,
+     "name": "McLeod"
+    },
+    {
+     "espn_id": 4612298,
+     "name": "Regis"
+    },
+    {
+     "espn_id": 4836472,
+     "name": "Bry. Thomas Jr."
+    },
+    {
+     "espn_id": 4912185,
+     "name": "Huskey"
+    },
+    {
+     "espn_id": 5085024,
+     "name": "CJ Williams"
+    }
+   ]
   }
  }
 }
