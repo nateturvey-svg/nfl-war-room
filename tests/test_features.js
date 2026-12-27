@@ -1,43 +1,312 @@
 // Checks the code behind the extra pages, without a browser: node tests/test_features.js
 // A stand-in page lets app.js and site/features/*.js load as they are, then every new page is drawn for every team.
-const fs=require('fs'),path=require('path'),assert=require('assert'),dir=path.join(__dirname,'../site');
-const nodes={},fake=id=>nodes[id]??=new Proxy(function(){}, {get:(o,k)=>k in o&&k!=='name'?o[k]:k===Symbol.toPrimitive?()=>'':k===Symbol.iterator?function*(){}:k==='innerHTML'?'':k==='then'?undefined:k==='length'?0:k==='querySelectorAll'?()=>[]:fake(id+'.'+String(k)),set:(o,k,v)=>{o[k]=v;return true},has:()=>true,apply:()=>fake(id+'()'),construct:()=>fake(id+'{}')});
-const G=globalThis;G.self=G;G.window=G;
-for(const k of ['document','history','MutationObserver','IntersectionObserver','ResizeObserver','matchMedia','Image','getComputedStyle'])G[k]=fake(k);
-const byId={};G.document=new Proxy(function(){}, {get:(o,k)=>k==='getElementById'?i=>byId[i]??=fake('#'+i):k==='querySelectorAll'?()=>[]:fake('doc.'+String(k)),set:()=>true});
-G.location={hash:'#plan-NYJ'};G.innerWidth=1200;G.innerHeight=900;G.scrollY=0;G.scrollTo=()=>{};G.localStorage={getItem:()=>null,setItem(){}};const on={};G.addEventListener=(k,f)=>{on[k]=f};G.requestAnimationFrame=()=>0;
-G.fetch=async f=>{const p=path.join(dir,f);return {ok:fs.existsSync(p),json:async()=>JSON.parse(fs.readFileSync(p))}};
-G.PX={helmet:t=>`<img alt="${t}">`,scene(){},color:()=>'#000'};
-const html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),files=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]).filter(f=>f!=='art.js');
+const fs = require('fs'),
+  path = require('path'),
+  assert = require('assert'),
+  dir = path.join(__dirname, '../site');
+const nodes = {},
+  fake = (id) =>
+    (nodes[id] ??= new Proxy(function () {}, {
+      get: (o, k) =>
+        k in o && k !== 'name'
+          ? o[k]
+          : k === Symbol.toPrimitive
+            ? () => ''
+            : k === Symbol.iterator
+              ? function* () {}
+              : k === 'innerHTML'
+                ? ''
+                : k === 'then'
+                  ? undefined
+                  : k === 'length'
+                    ? 0
+                    : k === 'querySelectorAll'
+                      ? () => []
+                      : fake(id + '.' + String(k)),
+      set: (o, k, v) => {
+        o[k] = v;
+        return true;
+      },
+      has: () => true,
+      apply: () => fake(id + '()'),
+      construct: () => fake(id + '{}'),
+    }));
+const G = globalThis;
+G.self = G;
+G.window = G;
+for (const k of [
+  'document',
+  'history',
+  'MutationObserver',
+  'IntersectionObserver',
+  'ResizeObserver',
+  'matchMedia',
+  'Image',
+  'getComputedStyle',
+])
+  G[k] = fake(k);
+const byId = {};
+G.document = new Proxy(function () {}, {
+  get: (o, k) =>
+    k === 'getElementById'
+      ? (i) => (byId[i] ??= fake('#' + i))
+      : k === 'querySelectorAll'
+        ? () => []
+        : fake('doc.' + String(k)),
+  set: () => true,
+});
+G.location = { hash: '#plan-NYJ' };
+G.innerWidth = 1200;
+G.innerHeight = 900;
+G.scrollY = 0;
+G.scrollTo = () => {};
+G.localStorage = { getItem: () => null, setItem() {} };
+const on = {};
+G.addEventListener = (k, f) => {
+  on[k] = f;
+};
+G.requestAnimationFrame = () => 0;
+G.fetch = async (f) => {
+  const p = path.join(dir, f);
+  return { ok: fs.existsSync(p), json: async () => JSON.parse(fs.readFileSync(p)) };
+};
+G.PX = { helmet: (t) => `<img alt="${t}">`, scene() {}, color: () => '#000' };
+const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8'),
+  files = [...html.matchAll(/<script src="([^"]+)"/g)]
+    .map((m) => m[1].split('?')[0])
+    .filter((f) => f !== 'art.js');
 // One scope for all files, as on the page, with top-level blocks left alone.
-(0,eval)(files.map(f=>fs.readFileSync(path.join(dir,f),'utf8')).join('\n;\n'));
-let ran=0;const test=(n,f)=>{f();ran++;console.log('ok  '+n)};
-setTimeout(()=>{
-  const {F,D,S}=WR,X=FX.X,Z=SEASON;assert(F&&D&&X,'data loaded');
-  const reg=X.games.filter(g=>g.type==='REG'),fixed=reg.filter(g=>g.hs!=null).map(g=>[g.home,g.away,g.hs>g.as?1:g.hs<g.as?0:.5]),P=new Map(F.predictions.map(p=>[p.game_id,p.home_prob])),todo=reg.filter(g=>g.hs==null).map(g=>[g.home,g.away,P.get(g.id)]);
-  const prob=(h,a,n,b)=>{let s=0;for(const k in F.weights)s+=F.weights[k]*(k==='home'?(n?0:1):k==='rest'?(b?7:0):k in F.teams[h].features?F.teams[h].features[k]-F.teams[a].features[k]:0);return FX.sig(s)};
-  const known=(h,a)=>{const g=X.games.find(g=>g.type!=='REG'&&g.hs!=null&&[g.home,g.away].sort().join()===[h,a].sort().join());return g&&(g.hs>g.as?g.home:g.away)};
-  test('every game left has a prediction',()=>assert(todo.every(g=>g[2]>0&&g[2]<1)));
-  test('the browser replay matches the published odds',()=>{const n=Z.simulate({fixed,todo,prob,model:F.sim,known,sims:10000});for(const t of Z.TEAMS)for(const k of ['playoffs','division','seed1','super_bowl','champion'])assert(Math.abs(n[t][k]-F.teams[t][k])<.03,`${t} ${k}: ${n[t][k]} against ${F.teams[t][k]}`)});
-  test('records match the standings',()=>{for(const t of Z.TEAMS){const r=F.teams[t].record,g=fixed.filter(x=>x[0]===t||x[1]===t);assert.equal(r[0]+r[1]+r[2],g.length)}});
-  test('draft order holds every team once, champion last',()=>{const st=Z.standings([...fixed,...todo.map(g=>[g[0],g[1],g[2]>=.5?1:0])]),b=Z.bracket({AFC:st.seeds('AFC'),NFC:st.seeds('NFC')},h=>h),o=Z.draftOrder(st,b);assert.equal(new Set(o).size,32);assert.equal(o[31],b.champion);assert.equal(b.games.length,13)});
-  const mockOk=(m,n)=>{assert.equal(m.picks.length,n);assert.equal(new Set(m.picks.map(p=>p.player.name)).size,n,'a player went twice');assert.deepEqual(m.picks.map(p=>p.pick),[...m.picks.map(p=>p.pick)].sort((a,b)=>a-b))};
-  test('mock drafts take each player once and hold every pick, with 60 shuffles',()=>{const n=D.order.filter(o=>o.round===1).length;for(let s=0;s<60;s++){const m=MOCK.run({seed:s});mockOk(m,n);for(const d of m.deals){const a=MOCK.price(D.order,d.up,d.from,d.to);assert(FX.sum(d.add.map(x=>x.value))>=Math.min(a.gap*.7,a.gap-WR.mv(180)),'a trade was far too cheap')}}});
-  test('a forced pick and a trade are honored',()=>{const o=D.order.filter(o=>o.round===1),a=o[2],b=o.find(x=>x.pick>8&&x.owner!==a.owner),name=D.prospects[20].name,add=MOCK.price(D.order,b.owner,b.pick,a.pick).add,m=MOCK.run({set:{[a.pick]:name},swaps:[{up:b.owner,down:a.owner,from:b.pick,to:a.pick,add}]});const p=m.picks.find(p=>p.pick===a.pick);assert.equal(p.team,b.owner);assert.equal(p.player.name,name);mockOk(m,o.length)});
-  test('top quarterbacks go earlier than they rank, and nobody else does',()=>{const {slot,pull,there}=Advice,qb=r=>({pos:'QB',rank:r}),wr=r=>({pos:'WR',rank:r});assert(slot(qb(4))<2);assert(slot(qb(15))<15);assert(Math.abs(slot(qb(30))-30)<.1);assert.equal(slot(wr(4)),4);assert.equal(pull(wr(4)),.86);assert(there(qb(4),6)<there(wr(4),6));for(let r=2;r<60;r++)assert(slot(qb(r))>slot(qb(r-1)),'order kept at '+r)});
-  test('nobody is told to trade up with a team that needs the quarterback itself',()=>{for(const t of Object.keys(D.teams)){const u=Advice.moveUp(t);if(u){const o=D.order.find(o=>o.pick===u.k).owner;assert(!(Advice.openings(o,'QB')&&Advice.starterQB(o).chance<.45),t)}}});
-  test('no settled team drafts a first-round quarterback',()=>{for(const p of MOCK.run().picks)if(p.player.pos==='QB')assert(WR.openings(p.team,'QB'),p.team)});
-  for(const t of Object.keys(F.teams)){const st=OFFICE.state(t,OFFICE.fresh());assert.equal(st.room,st.start,t);for(const p of D.positions)assert.equal(OFFICE.after(st,p),WR.need(t,p),t+p)}
-  test('with no moves, cap room and needs are the site’s own numbers',()=>{});
-  test('moves go the right way',()=>{for(const t of Object.keys(F.teams)){const g=OFFICE.fresh(),r=OFFICE.roster(t),cut=r.filter(p=>p.cap-p.dead>1).sort((a,b)=>(b.impact||0)-(a.impact||0))[0];g.cut=[cut.id];let st=OFFICE.state(t,g);assert(Math.abs(st.room-st.start-(cut.cap-cut.dead))<.01);if(D.positions.includes(cut.pos)&&cut.impact>70)assert(OFFICE.after(st,cut.pos)>=WR.need(t,cut.pos)-.01,t+' '+cut.name);
-    for(const pos of D.positions){const s=D.free_agents.filter(p=>p.team!==t&&p.pos===pos).sort((a,b)=>b.impact-a.impact)[0],h={...OFFICE.fresh(),sign:[s.id]};st=OFFICE.state(t,h);assert(st.room<st.start);assert(OFFICE.after(st,pos)<=WR.need(t,pos)+.01,`${t} ${pos} got worse after signing ${s.name}`);const v=OFFICE.after(st,pos);assert(v>=0&&v<=100)}}});
-  test('trades move picks, players and cap together',()=>{const a='NYJ',b='ARI',p=OFFICE.roster(b).find(x=>x.worth>5&&x.pos!=='QB'),k=D.order.find(o=>o.owner===a),st=OFFICE.state(a,{...OFFICE.fresh(),trades:[{with:b,give:[{kind:'pick',id:'p'+k.pick,pick:k.pick}],get:[{...p,kind:'player'}]}]});assert.equal(st.order.find(o=>o.pick===k.pick).owner,b);assert(Math.abs(st.room-st.start+(p.cap-p.left))<.01);assert(!OFFICE.deal([],[{kind:'pick',pick:1}]).ok);assert(!OFFICE.deal([{kind:'pick',pick:200}],[{kind:'pick',pick:1}]).ok);assert(OFFICE.deal([{kind:'pick',pick:1}],[{kind:'pick',pick:20}]).ok)});
-  test('franchise quarterbacks aren’t for sale',()=>{const q=OFFICE.roster('BUF').find(p=>p.name==='Josh Allen');if(q)assert(OFFICE.untouchable(q))});
-  test('scorecard rows are sound',()=>{assert(X.scorecard.length);for(const r of X.scorecard){assert(r.prob>0&&r.prob<1);assert(r.margin!==undefined);if(r.saved)assert(!X.missed.includes(r.id))}});
-  test('all new pages draw for all 32 teams',()=>{for(const t of Object.keys(F.teams)){S.team=t;const clean=(id,step='')=>{const h=byId['p-'+id]?.innerHTML;assert(typeof h==='string'&&h.length>200,`${id} ${step} for ${t} is empty`);assert(!/undefined|NaN|\[object/.test(h),`${id} ${step} for ${t}: ${h.match(/.{0,60}(undefined|NaN|\[object).{0,40}/)?.[0]}`)};
-    for(const id of ['mock','gm','what-if','players','scorecard']){G.location.hash='#'+id+'-'+t;on.hashchange();assert.equal(WR.page,id);clean(id)}
-    G.location.hash='#gm-'+t;on.hashchange();const click=d=>byId['p-gm'].onclick({target:{closest:()=>({dataset:d})}});
-    for(const step of ['trade','sign','draft','report']){click({step});clean('gm',step)}
-    click({step:'draft'});click({act:'autoall'});clean('gm','finished draft');const n=Object.values(FX.mine().gm[t].draft);assert.equal(new Set(n).size,D.order.filter(o=>o.owner===t).length,t+' did not use every pick once');click({step:'report'});clean('gm','report after the draft')}});
-  console.log(`${ran} checks passed`);process.exit(0)},900);
-process.on('uncaughtException',e=>{console.error(e.message.slice(0,600));process.exit(1)});
+(0, eval)(files.map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n;\n'));
+let ran = 0;
+const test = (n, f) => {
+  f();
+  ran++;
+  console.log('ok  ' + n);
+};
+setTimeout(() => {
+  const { F, D, S } = WR,
+    X = FX.X,
+    Z = SEASON;
+  assert(F && D && X, 'data loaded');
+  const reg = X.games.filter((g) => g.type === 'REG'),
+    fixed = reg
+      .filter((g) => g.hs != null)
+      .map((g) => [g.home, g.away, g.hs > g.as ? 1 : g.hs < g.as ? 0 : 0.5]),
+    P = new Map(F.predictions.map((p) => [p.game_id, p.home_prob])),
+    todo = reg.filter((g) => g.hs == null).map((g) => [g.home, g.away, P.get(g.id)]);
+  const prob = (h, a, n, b) => {
+    let s = 0;
+    for (const k in F.weights)
+      s +=
+        F.weights[k] *
+        (k === 'home'
+          ? n
+            ? 0
+            : 1
+          : k === 'rest'
+            ? b
+              ? 7
+              : 0
+            : k in F.teams[h].features
+              ? F.teams[h].features[k] - F.teams[a].features[k]
+              : 0);
+    return FX.sig(s);
+  };
+  const known = (h, a) => {
+    const g = X.games.find(
+      (g) => g.type !== 'REG' && g.hs != null && [g.home, g.away].sort().join() === [h, a].sort().join(),
+    );
+    return g && (g.hs > g.as ? g.home : g.away);
+  };
+  test('every game left has a prediction', () => assert(todo.every((g) => g[2] > 0 && g[2] < 1)));
+  test('the browser replay matches the published odds', () => {
+    const n = Z.simulate({ fixed, todo, prob, model: F.sim, known, sims: 10000 });
+    for (const t of Z.TEAMS)
+      for (const k of ['playoffs', 'division', 'seed1', 'super_bowl', 'champion'])
+        assert(Math.abs(n[t][k] - F.teams[t][k]) < 0.03, `${t} ${k}: ${n[t][k]} against ${F.teams[t][k]}`);
+  });
+  test('records match the standings', () => {
+    for (const t of Z.TEAMS) {
+      const r = F.teams[t].record,
+        g = fixed.filter((x) => x[0] === t || x[1] === t);
+      assert.equal(r[0] + r[1] + r[2], g.length);
+    }
+  });
+  test('draft order holds every team once, champion last', () => {
+    const st = Z.standings([...fixed, ...todo.map((g) => [g[0], g[1], g[2] >= 0.5 ? 1 : 0])]),
+      b = Z.bracket({ AFC: st.seeds('AFC'), NFC: st.seeds('NFC') }, (h) => h),
+      o = Z.draftOrder(st, b);
+    assert.equal(new Set(o).size, 32);
+    assert.equal(o[31], b.champion);
+    assert.equal(b.games.length, 13);
+  });
+  const mockOk = (m, n) => {
+    assert.equal(m.picks.length, n);
+    assert.equal(new Set(m.picks.map((p) => p.player.name)).size, n, 'a player went twice');
+    assert.deepEqual(
+      m.picks.map((p) => p.pick),
+      [...m.picks.map((p) => p.pick)].sort((a, b) => a - b),
+    );
+  };
+  test('mock drafts take each player once and hold every pick, with 60 shuffles', () => {
+    const n = D.order.filter((o) => o.round === 1).length;
+    for (let s = 0; s < 60; s++) {
+      const m = MOCK.run({ seed: s });
+      mockOk(m, n);
+      for (const d of m.deals) {
+        const a = MOCK.price(D.order, d.up, d.from, d.to);
+        assert(
+          FX.sum(d.add.map((x) => x.value)) >= Math.min(a.gap * 0.7, a.gap - WR.mv(180)),
+          'a trade was far too cheap',
+        );
+      }
+    }
+  });
+  test('a forced pick and a trade are honored', () => {
+    const o = D.order.filter((o) => o.round === 1),
+      a = o[2],
+      b = o.find((x) => x.pick > 8 && x.owner !== a.owner),
+      name = D.prospects[20].name,
+      add = MOCK.price(D.order, b.owner, b.pick, a.pick).add,
+      m = MOCK.run({
+        set: { [a.pick]: name },
+        swaps: [{ up: b.owner, down: a.owner, from: b.pick, to: a.pick, add }],
+      });
+    const p = m.picks.find((p) => p.pick === a.pick);
+    assert.equal(p.team, b.owner);
+    assert.equal(p.player.name, name);
+    mockOk(m, o.length);
+  });
+  test('top quarterbacks go earlier than they rank, and nobody else does', () => {
+    const { slot, pull, there } = Advice,
+      qb = (r) => ({ pos: 'QB', rank: r }),
+      wr = (r) => ({ pos: 'WR', rank: r });
+    assert(slot(qb(4)) < 2);
+    assert(slot(qb(15)) < 15);
+    assert(Math.abs(slot(qb(30)) - 30) < 0.1);
+    assert.equal(slot(wr(4)), 4);
+    assert.equal(pull(wr(4)), 0.86);
+    assert(there(qb(4), 6) < there(wr(4), 6));
+    for (let r = 2; r < 60; r++) assert(slot(qb(r)) > slot(qb(r - 1)), 'order kept at ' + r);
+  });
+  test('nobody is told to trade up with a team that needs the quarterback itself', () => {
+    for (const t of Object.keys(D.teams)) {
+      const u = Advice.moveUp(t);
+      if (u) {
+        const o = D.order.find((o) => o.pick === u.k).owner;
+        assert(!(Advice.openings(o, 'QB') && Advice.starterQB(o).chance < 0.45), t);
+      }
+    }
+  });
+  test('no settled team drafts a first-round quarterback', () => {
+    for (const p of MOCK.run().picks) if (p.player.pos === 'QB') assert(WR.openings(p.team, 'QB'), p.team);
+  });
+  for (const t of Object.keys(F.teams)) {
+    const st = OFFICE.state(t, OFFICE.fresh());
+    assert.equal(st.room, st.start, t);
+    for (const p of D.positions) assert.equal(OFFICE.after(st, p), WR.need(t, p), t + p);
+  }
+  test('with no moves, cap room and needs are the site’s own numbers', () => {});
+  test('moves go the right way', () => {
+    for (const t of Object.keys(F.teams)) {
+      const g = OFFICE.fresh(),
+        r = OFFICE.roster(t),
+        cut = r.filter((p) => p.cap - p.dead > 1).sort((a, b) => (b.impact || 0) - (a.impact || 0))[0];
+      g.cut = [cut.id];
+      let st = OFFICE.state(t, g);
+      assert(Math.abs(st.room - st.start - (cut.cap - cut.dead)) < 0.01);
+      if (D.positions.includes(cut.pos) && cut.impact > 70)
+        assert(OFFICE.after(st, cut.pos) >= WR.need(t, cut.pos) - 0.01, t + ' ' + cut.name);
+      for (const pos of D.positions) {
+        const s = D.free_agents
+            .filter((p) => p.team !== t && p.pos === pos)
+            .sort((a, b) => b.impact - a.impact)[0],
+          h = { ...OFFICE.fresh(), sign: [s.id] };
+        st = OFFICE.state(t, h);
+        assert(st.room < st.start);
+        assert(
+          OFFICE.after(st, pos) <= WR.need(t, pos) + 0.01,
+          `${t} ${pos} got worse after signing ${s.name}`,
+        );
+        const v = OFFICE.after(st, pos);
+        assert(v >= 0 && v <= 100);
+      }
+    }
+  });
+  test('trades move picks, players and cap together', () => {
+    const a = 'NYJ',
+      b = 'ARI',
+      p = OFFICE.roster(b).find((x) => x.worth > 5 && x.pos !== 'QB'),
+      k = D.order.find((o) => o.owner === a),
+      st = OFFICE.state(a, {
+        ...OFFICE.fresh(),
+        trades: [
+          {
+            with: b,
+            give: [{ kind: 'pick', id: 'p' + k.pick, pick: k.pick }],
+            get: [{ ...p, kind: 'player' }],
+          },
+        ],
+      });
+    assert.equal(st.order.find((o) => o.pick === k.pick).owner, b);
+    assert(Math.abs(st.room - st.start + (p.cap - p.left)) < 0.01);
+    assert(!OFFICE.deal([], [{ kind: 'pick', pick: 1 }]).ok);
+    assert(!OFFICE.deal([{ kind: 'pick', pick: 200 }], [{ kind: 'pick', pick: 1 }]).ok);
+    assert(OFFICE.deal([{ kind: 'pick', pick: 1 }], [{ kind: 'pick', pick: 20 }]).ok);
+  });
+  test('franchise quarterbacks aren’t for sale', () => {
+    const q = OFFICE.roster('BUF').find((p) => p.name === 'Josh Allen');
+    if (q) assert(OFFICE.untouchable(q));
+  });
+  test('scorecard rows are sound', () => {
+    assert(X.scorecard.length);
+    for (const r of X.scorecard) {
+      assert(r.prob > 0 && r.prob < 1);
+      assert(r.margin !== undefined);
+      if (r.saved) assert(!X.missed.includes(r.id));
+    }
+  });
+  test('all new pages draw for all 32 teams', () => {
+    for (const t of Object.keys(F.teams)) {
+      S.team = t;
+      const clean = (id, step = '') => {
+        const h = byId['p-' + id]?.innerHTML;
+        assert(typeof h === 'string' && h.length > 200, `${id} ${step} for ${t} is empty`);
+        assert(
+          !/undefined|NaN|\[object/.test(h),
+          `${id} ${step} for ${t}: ${h.match(/.{0,60}(undefined|NaN|\[object).{0,40}/)?.[0]}`,
+        );
+      };
+      for (const id of ['mock', 'gm', 'what-if', 'players', 'scorecard']) {
+        G.location.hash = '#' + id + '-' + t;
+        on.hashchange();
+        assert.equal(WR.page, id);
+        clean(id);
+      }
+      G.location.hash = '#gm-' + t;
+      on.hashchange();
+      const click = (d) => byId['p-gm'].onclick({ target: { closest: () => ({ dataset: d }) } });
+      for (const step of ['trade', 'sign', 'draft', 'report']) {
+        click({ step });
+        clean('gm', step);
+      }
+      click({ step: 'draft' });
+      click({ act: 'autoall' });
+      clean('gm', 'finished draft');
+      const n = Object.values(FX.mine().gm[t].draft);
+      assert.equal(
+        new Set(n).size,
+        D.order.filter((o) => o.owner === t).length,
+        t + ' did not use every pick once',
+      );
+      click({ step: 'report' });
+      clean('gm', 'report after the draft');
+    }
+  });
+  console.log(`${ran} checks passed`);
+  process.exit(0);
+}, 900);
+process.on('uncaughtException', (e) => {
+  console.error(e.message.slice(0, 600));
+  process.exit(1);
+});
