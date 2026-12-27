@@ -256,7 +256,7 @@
         ? ' <span class="tag cold">Lost snaps</span>'
         : '') +
     (p.run >= 20
-      ? ' <span class="tag hot">Hot last 5</span>'
+      ? ' <span class="tag new">Hot last 5</span>'
       : p.run <= -20
         ? ' <span class="tag cold">Cold last 5</span>'
         : '');
@@ -299,7 +299,9 @@
   }
   // the pick worth asking about: your latest one he could reach, or your first if he'll be gone by all of them
   const chance = (p, t) => {
-    const P = picks(t);
+    const P = picks(t),
+      plan = draftPlan(t).find((d) => d.x.name === p.name);
+    if (plan) return [plan.p, plan.o.pick]; // the pick the plan uses on him
     if (!P.length) return null;
     const k = [...P].reverse().find((k) => there(p, k) >= 0.25) || P[0];
     return [there(p, k), k];
@@ -974,7 +976,7 @@
       .map(([k, l]) => `<button class="chip" data-plan="${k}" aria-pressed="${S.plan === k}">${l}</button>`)
       .join('');
     $('plan-out').innerHTML =
-      S.plan === 'do' ? should(T, N, P, w, g) : `<h2>What I think they’ll do</h2>${will(T, N, P, w, g)}`;
+      S.plan === 'do' ? should(T, N, P, w, g) : `<h2>The ${N}’ likely offseason</h2>${will(T, N, P, w, g)}`;
   }
   function should(T, N, P, w, g) {
     const dp = draftPlan(T),
@@ -1023,7 +1025,7 @@
           own.length
             ? `${own.length} expiring ${own.length === 1 ? 'contract' : 'contracts'} worth $3M or more`
             : 'Cuts to consider',
-          `${own.length ? `<h3>Their own free agents</h3><div class="scroll"><table><tbody>${own.map(([p, v, y]) => `<tr><td><b>${esc(p.name)}</b>, ${dt(p.pos)}<td><span class="tag ${v === 'Let him go' ? 'cold' : 'new'}">${v}</span><td class="dim">${esc(y[0].toUpperCase() + y.slice(1))}</tr>`).join('')}</tbody></table></div>` : ''}
+          `${own.length ? `<h3>Their own free agents</h3><div class="scroll"><table class="calls"><tbody>${own.map(([p, v, y]) => `<tr><td><b>${esc(p.name)}</b>, ${dt(p.pos)}<td><span class="tag ${v === 'Let him go' ? 'cold' : 'new'}">${v}</span><td class="dim">${esc(y[0].toUpperCase() + y.slice(1))}</tr>`).join('')}</tbody></table></div>` : ''}
   ${cuts.length && trim ? `<h3 style="margin-top:24px">Cut or restructure</h3>${ul(cuts.slice(0, 3).map((c) => `<b>${esc(c.name)}</b>${c.pos ? `, ${dt(c.pos)}` : ''}: a cut saves ${m1(c.save)} and leaves ${m1(c.dead)} in dead money`))}` : ''}`,
         )
       : ''
@@ -1051,7 +1053,7 @@
     'p-fire',
     'Who should be fired?',
     'Just for fun',
-    `<p class="small dim">Just for fun. The numbers are real, the judgment isn’t.</p><div class="scroll"><table><tbody>${fired(
+    `<p class="small dim">The numbers are real, the judgment isn’t.</p><div class="scroll"><table class="calls"><tbody>${fired(
       T,
     )
       .map(
@@ -1068,7 +1070,8 @@
       own = D.free_agents
         .filter((p) => p.team === T && p.stay != null)
         .sort((a, b) => b.real - a.real)
-        .slice(0, 8),
+        .slice(0, 8)
+        .sort((a, b) => b.stay - a.stay),
       f = D.order.filter((o) => o.owner === T && o.round === 1),
       more = (k, d = 0.12) =>
         g[k] > avg(k) * (1 + d)
@@ -1136,16 +1139,22 @@
     rest: 'extra rest',
     home: 'home field',
   };
-  function reason(push, fav, home) {
+  function reason(push, fav, home, qb) {
     const s = fav === home ? 1 : -1,
       E = Object.entries(push)
         .filter(([, v]) => v * s > 0.02)
         .sort((x, y) => y[1] * s - x[1] * s)
         .slice(0, 2)
         .map(([f]) => EDGE[f] || (FACT[f] || f).toLowerCase());
+    const against = Object.entries(push).sort((x, y) => x[1] * s - y[1] * s)[0],
+      best = Math.max(...Object.values(push).map((v) => v * s));
+    // the quarterback can count against the pick by more than anything counts for it
+    if (E.length && against[0] === 'qb_change' && -against[1] * s > best)
+      return `Why: ${esc(E[0])}, despite ${esc(cut(qb))} at quarterback`;
     return E.length ? `Why: ${esc(E.join(' and '))}` : 'Why it’s close';
   }
   // full name where there's room, last name on a phone
+  const cut = (n) => n.split(' ').slice(1).join(' ') || n;
   const starter = (n) => {
     const [a, ...b] = n.split(' ');
     return b.length ? `<span class="wide">${esc(a)} </span>${esc(b.join(' '))}` : esc(n);
@@ -1263,13 +1272,19 @@
   }
   const windy = (p) => {
     const n = Math.round(p.wind_cost || 0);
-    return n ? `<p class="small"><b>Windy.</b> The forecast is ${Math.round(p.wind)} mph, which takes about ${n} ${n === 1 ? 'point' : 'points'} off the expected total. It doesn’t change the pick.</p>` : '';
-  };
-  function argue(p, h) {
-    const f = O?.favorites?.[p.game_id];
-    return f && f !== (h >= 0.5 ? p.home : p.away)
-      ? `<p class="small" ><b>Shaky pick.</b> Betting favorites lean ${esc(nm(f))}. When the two have disagreed since ${O.since}, this model was right ${pct(O.apart.model)} of the time (${O.apart.games} games).</p>`
+    return n
+      ? `<p class="small"><b>Windy.</b> The forecast is ${Math.round(p.wind)} mph, which takes about ${n} ${n === 1 ? 'point' : 'points'} off the expected total. It doesn’t change the pick.</p>`
       : '';
+  };
+  function argue(p, h, mine) {
+    const f = O?.favorites?.[p.game_id],
+      t = esc(last(h >= 0.5 ? p.home : p.away)),
+      close = Math.abs(h - 0.5) < 0.04;
+    return f && f !== (h >= 0.5 ? p.home : p.away)
+      ? `<p class="small"><b>I have the ${t}${close ? ', barely' : ', but it’s shaky'}.</b> Bettors lean ${esc(last(f))}. When the two have disagreed since ${O.since}, this model was right ${pct(O.apart.model)} of the time (${O.apart.games} games).</p>`
+      : mine && close
+        ? `<p class="small"><b>I have the ${t}, barely.</b></p>`
+        : '';
   }
   // My pick from before kickoff, which stays put while the live number moves. It's the one that counts on Track record.
   function pregame(p, now) {
@@ -1318,7 +1333,7 @@
             pts = now ? [now.away, now.home] : points(p, z),
             when = now ? now.when : `${day(p.date)}, ${clock(p.time)}`,
             name = my(p)
-              ? `Your team: ${when}`
+              ? `Your team: ${started(p) && !now ? `kicked off ${clock(p.time)}` : when}`
               : now
                 ? now.over
                   ? 'Just finished'
@@ -1341,9 +1356,9 @@
           const [ca, ch] = PX.pair(p.away, p.home),
             split = `<div class="split" aria-hidden="true"><i style="width:${100 - hp}%;background:${ca}"></i><i style="width:${hp}%;background:${ch}"></i></div>`,
             face = (t, k, v, n) =>
-              `<div class="${k}">${PX.helmet(t, k === 'home')}<span class="num">${now ? n : v + '%'}</span><b>${esc(last(t))}${now ? ` ${v}%` : ''}</b><span class="small">${rec(t)}${n === '' || now ? '' : `, about ${n} points`}</span></div>`;
+              `<div class="${k}">${PX.helmet(t, k === 'home')}<span class="num">${now ? n : v + '%'}</span><b>${esc(last(t))}${now ? ` ${v}%` : ''}</b><span class="small">${rec(t)}, ${esc(cut(L.on ? L[k].qb : p[k + '_qb']))}${n === '' || now ? '' : `<br>about ${n} points`}</span></div>`;
           return `${head}<div class="game${my(p) ? ' my' : ''}${started(p) && !now ? ' past' : ''}" data-g="${p.game_id}"><div>${my(p) ? `<div class="kick">${face(p.away, 'away', 100 - hp, pts[0])}${face(p.home, 'home', hp, pts[1])}</div>` : side(p.away, 'away', 100 - hp, pts[0]) + side(p.home, 'home', hp, pts[1])}${split}</div>
-  <div class="say">${now ? `<p>${my(p) ? '' : `<b>${now.when}.</b> `}${esc(now.ball)}</p>` : ''}${!started(p) && p.inactives ? '<span class="tag new">Inactives are in</span>' : ''}${L.on ? `<p class="dim">Your lineups. It was ${esc(last(p.home))} ${pct(p.home_prob)}.</p>` : ''}${p.locked.map((t) => `<p>The ${esc(last(t))} may rest starters.</p>`).join('')}${now ? '' : argue(p, h) + windy(p)}<details data-d="why"${o.includes('why') ? ' open' : ''}><summary>${now ? pregame(p, now) : reason(q, fav, p.home)}${my(p) || started(p) || now ? '' : `<span class="at">${clock(p.time).replace(' ET', '')}</span>`}</summary>${pushes(q, p.home, p.away)}${moved(p)}
+  <div class="say">${now ? `<p>${my(p) ? '' : `<b>${now.when}.</b> `}${esc(now.ball)}</p>` : ''}${!started(p) && p.inactives ? '<span class="tag new">Inactives are in</span>' : ''}${L.on ? `<p class="dim">Your lineups. It was ${esc(last(p.home))} ${pct(p.home_prob)}.</p>` : ''}${p.locked.map((t) => `<p>The ${esc(last(t))} may rest starters.</p>`).join('')}${now ? '' : argue(p, h, my(p)) + windy(p)}<details data-d="why"${o.includes('why') ? ' open' : ''}><summary>${now ? pregame(p, now) : reason(q, fav, p.home, L.on ? L[fav === p.home ? 'home' : 'away'].qb : p[(fav === p.home ? 'home' : 'away') + '_qb'])}${my(p) || started(p) || now ? '' : `<span class="at">${clock(p.time).replace(' ET', '')}</span>`}</summary>${pushes(q, p.home, p.away)}${moved(p)}
   ${
     edit
       ? `<details data-d="line"${o.includes('line') ? ' open' : ''}><summary>Change lineups</summary><label class="row"><input type="checkbox" data-on style="width:22px;height:22px"${L.on ? ' checked' : ''}> Use these lineups</label><div class="two" style="margin-top:10px;gap:20px">${[

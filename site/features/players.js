@@ -203,7 +203,7 @@
         lw = lastWeek(x),
         week = lw ? diff(lw, facts(x)) : [],
         new_ = week.filter((d) => !since.includes(d));
-      return `<div class="pl-row">${PX.helmet(x.kind === 'college' ? 'prospect' : x.team)}<div><strong>${esc(x.name)}</strong> ${tag(x)}${since.length || new_.length ? ' <span class="tag hot">Changed</span>' : ''}<div class="small dim">${esc(where(x))}${x.real ? `, about ${m0(x.real)} a year` : ''}</div>${since.length ? `<div class="small">Since ${when(w.at)}: ${since.join('. ')}.</div>` : ''}${new_.length ? `<div class="small">This week: ${new_.join('. ')}.</div>` : ''}${!since.length && !new_.length ? `<div class="small dim">No change since ${when(w.at)}.</div>` : ''}</div><button class="chip" data-cmp="${esc(id)}" aria-pressed="${mine().cmp.includes(id)}">Compare</button>${star(id, x.name)}</div>`;
+      return `<div class="pl-row">${PX.helmet(x.kind === 'college' ? 'prospect' : x.team)}<div><strong>${esc(x.name)}</strong> ${tag(x)}${since.length || new_.length ? ' <span class="tag">Changed</span>' : ''}<div class="small dim">${esc(where(x))}${x.real ? `, about ${m0(x.real)} a year` : ''}</div>${since.length ? `<div class="small">Since ${when(w.at)}: ${since.join('. ')}.</div>` : ''}${new_.length ? `<div class="small">This week: ${new_.join('. ')}.</div>` : ''}${!since.length && !new_.length ? `<div class="small dim">No change since ${when(w.at)}.</div>` : ''}</div><button class="chip" data-cmp="${esc(id)}" aria-pressed="${mine().cmp.includes(id)}">Compare</button>${star(id, x.name)}</div>`;
     }).join('');
   }
   function draw(el) {

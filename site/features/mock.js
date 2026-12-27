@@ -202,7 +202,7 @@ self.MOCK = (() => {
         )
           .map(
             (d) =>
-              `<div class="small"><span class="tag hot">Trade</span> The ${short(d.up)} move up from ${d.from} and send ${list(d.add)} to the ${short(d.down)}.${M.swaps.some((s) => s.to === d.to && s.up === d.up) ? ` <button class="link" data-undo="${d.to}">Undo</button>` : ''}</div>`,
+              `<div class="small"><span class="tag">Trade</span> The ${short(d.up)} move up from ${d.from} and send ${list(d.add)} to the ${short(d.down)}.${M.swaps.some((s) => s.to === d.to && s.up === d.up) ? ` <button class="link" data-undo="${d.to}">Undo</button>` : ''}</div>`,
           )
           .join(
             '',

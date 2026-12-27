@@ -74,7 +74,7 @@
         .sort((a, b) => real(b, S.team) - real(a, S.team)),
       main = ros.filter((p) => all || p.cap >= 4 || (p.impact ?? 0) >= 60),
       traded = new Set(st.gone.map((p) => p.id));
-    return `<h3>Contracts running out</h3><p class="small dim">Keep them at the realistic price, or use the one franchise tag.</p>
+    return `<h3>Contracts running out</h3><p class="small dim">Keep them at the realistic price, or use the one franchise tag. About half of a new deal’s yearly price counts in 2027.</p>
   <div class="gm-list">${
     fa
       .slice(0, all ? 99 : 10)

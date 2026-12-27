@@ -67,6 +67,14 @@ self.COACHES = (() => {
     return why;
   }
 
+  // says so when the first name goes against what the quarterback job calls for
+  const firstName = (team) => {
+    const c = coachFits(team, 1)[0];
+    return c && c.side === 'def' && WR.starterQB(team).chance < 0.6
+      ? ` ${esc(c.name)} coaches defense, and is still my best fit${c.record ? ` with a ${c.record.slice(0, c.record[2] ? 3 : 2).join('-')} record as a head coach` : ''}.`
+      : '';
+  };
+
   const roomRank = (team) => {
     const all = Object.keys(WR.D.room.teams);
     return 1 + all.filter((t) => WR.room(t) > WR.room(team)).length;
@@ -193,13 +201,13 @@ self.COACHES = (() => {
   function boardTable() {
     const { teams } = market();
     const { jobs, coach, gm } = board();
-    const cell = (t, job, name) => `<td>${tag(teams[t][job])}<td>${name ? esc(name) : ''}`;
+    const cell = (t, job, name) => `<td>${tag(teams[t][job])}${name ? `<br>${esc(name)}` : ''}`;
     const rows = jobs.map(
       (t) =>
         `<tr class="${t === S.team ? 'mine' : ''}"><td><b>${short(t)}</b>${cell(t, 'hc', coach[t])}${cell(t, 'gm', gm[t])}</tr>`,
     );
     return `<details><summary>All ${jobs.length} teams that could be hiring</summary>
-      ${table(['Team', 'Head coach', 'Suggested coach', 'GM', 'Suggested GM'], rows)}
+      ${table(['Team', 'Head coach, my pick', 'GM, my pick'], rows)}
       <p class="small dim" style="margin-top:8px">Each person goes to only one team, the same way free agents do on this site.</p></details>`;
   }
 
@@ -230,7 +238,7 @@ self.COACHES = (() => {
       looking(team, 'hc') || looking(team, 'gm')
         ? `<h3 style="margin-top:22px">If they make a change</h3>
           <p class="small dim">These names are my suggestions, not reports of who will be hired.</p>
-          ${looking(team, 'hc') ? `<p style="margin-top:10px"><b>Head coach.</b> ${teamNeed(team)}</p>${people(coachFits(team), coachWhy, team)}${alsoLinked(team)}` : ''}
+          ${looking(team, 'hc') ? `<p style="margin-top:10px"><b>Head coach.</b> ${teamNeed(team)}${firstName(team)}</p>${people(coachFits(team), coachWhy, team)}${alsoLinked(team)}` : ''}
           ${looking(team, 'gm') ? `<p style="margin-top:10px"><b>General manager</b></p>${people(gmFits(team), gmWhy, team)}` : ''}`
         : '';
     return `<p><b>Head coach:</b> ${x.coach ? esc(x.coach) : 'Nobody right now'}${x.interim ? ' (interim)' : ''} ${tag(x.hc)}</p>
