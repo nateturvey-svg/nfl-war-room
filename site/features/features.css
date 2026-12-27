@@ -615,3 +615,55 @@
     gap: 10px;
   }
 }
+/* who to root for, on This week */
+.rooting {
+  max-width: 460px;
+  margin: 26px 0 34px;
+}
+.rooting h3 {
+  margin: 0 0 4px;
+}
+.rooting .head,
+.rooting li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 54px 54px;
+  gap: 0 10px;
+  align-items: center;
+}
+.rooting.draft li {
+  grid-template-columns: 32px minmax(0, 1fr) 54px;
+}
+.rooting .head {
+  margin-top: 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--ink);
+  text-align: right;
+  line-height: 1.2;
+}
+.rooting .head > :first-child {
+  grid-column: 3;
+}
+.rooting.draft .head {
+  display: block;
+  text-align: left;
+}
+.rooting ul {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+}
+.rooting li {
+  padding: 8px 0;
+  border-bottom: 2px solid var(--line);
+}
+.rooting li .helm {
+  width: 32px;
+  height: 24px;
+}
+.rooting li span > .small {
+  display: block;
+}
+.rooting li .num {
+  font-size: 28px;
+  text-align: right;
+}

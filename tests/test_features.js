@@ -339,6 +339,22 @@ setTimeout(() => {
       clean('gm', 'report after the draft');
     }
   });
+  test('who to root for: the right side, for every team and week', () => {
+    if (!F.rooting) return; // forecasts made before this page part existed
+    for (const t of Object.keys(F.teams))
+      for (const w of new Set(F.predictions.map((p) => p.week))) {
+        const what = ROOTING.goal(t, w),
+          h = ROOTING.html(t, w);
+        assert(!/undefined|NaN|\[object/.test(h), `${t} week ${w}: ${h}`);
+        assert(!/\b([Ww]e|[Oo]ur|[Uu]s)\b/.test(h), `${t} week ${w} says "we"`);
+        for (const x of what ? ROOTING.swings(t, w, what) : []) {
+          assert(what === 'picks' ? x.win < x.lose : x.win > x.lose, `${t} ${x.p.game_id}`);
+          if (x.own && what === 'playoffs') assert.equal(x.root, t, `${t} should want to win`);
+          if (x.own && what === 'picks' && WR.D.order.find((o) => o.pick <= 32 && o.from === t).owner === t)
+            assert.notEqual(x.root, t, `${t} drafts earlier by losing`);
+        }
+      }
+  });
   test('old addresses still lead somewhere', () => {
     for (const [a, b] of [
       ['free-agents-NYJ-DT', 'team'],

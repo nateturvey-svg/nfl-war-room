@@ -18,6 +18,7 @@ for the whole season. Both sizes were measured on past seasons.
 | `engine/model.py` | Learns the weights, tests them on past seasons, ranks the factors |
 | `engine/season.py` | Standings, tiebreakers, seeding and season simulation |
 | `engine/outlook.py` | Trims confidence in distant games, and turns a win chance into a margin and score |
+| `engine/rooting.py` | Splits the simulated seasons by who won each game, for "Who to root for" |
 | `engine/stakes.py` | Finds teams whose playoff seed is already locked |
 | `engine/inactives.py` | Reads the inactive lists ESPN shows about 90 minutes before kickoff |
 | `engine/locks.py` | Keeps the last prediction before each kickoff in `data/predictions/` and never changes it afterwards |

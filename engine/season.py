@@ -135,11 +135,12 @@ def last_week(season):
     return 18 if season >= 2021 else 17
 
 
-def simulate(games, week_prob, playoff_prob, sims=10_000, seed=2026, wobble=0.0):
+def simulate(games, week_prob, playoff_prob, sims=10_000, seed=2026, wobble=0.0, runs=None):
     """games: this season's schedule. week_prob: {game_id: P(home wins)} for unplayed games.
     playoff_prob(home, away, neutral, home_bye, round): model probability; round is one of ROUNDS.
     wobble: how far a team's true strength may sit from its rating. Each simulated season draws one
-    shift per team and keeps it, so a team that is better than it looks stays better all the way."""
+    shift per team and keeps it, so a team that is better than it looks stays better all the way.
+    runs: an empty dict to fill with what happened in every simulated season (see engine/rooting.py)."""
     rng = np.random.default_rng(seed)
     reg = games[games.game_type == "REG"]
     done = reg[reg.home_score.notna()]
@@ -168,6 +169,10 @@ def simulate(games, week_prob, playoff_prob, sims=10_000, seed=2026, wobble=0.0)
         h, a = ([spot[g[i]] for g in todo] for i in (0, 1))
         chance = 1 / (1 + np.exp(-(stretch * logit(np.array([p for *_, p in todo])) + shift[:, h] - shift[:, a])))
         home_won = (draws < chance).astype(float)
+    if runs is not None:
+        runs.update(home_won=home_won if todo else np.zeros((sims, 0)), games=list(reg[reg.home_score.isna()].game_id),
+                    seed=np.zeros((sims, len(TEAMS)), int), slot=np.zeros((sims, len(TEAMS)), int))
+        done_st = Standings(fixed, rng) if not todo else None
     fixed_seeds = {c: Standings(fixed, rng).seeds(c) for c in ("AFC", "NFC")} if not todo else None
     for i in range(sims):
         now = shift[i]
@@ -176,7 +181,7 @@ def simulate(games, week_prob, playoff_prob, sims=10_000, seed=2026, wobble=0.0)
             wins[h] += w
             wins[a] += 1 - w
         st = None if fixed_seeds else Standings(results, rng)
-        champs = []
+        champs, lost = [], {}
         for conf in ("AFC", "NFC"):
             s = fixed_seeds[conf] if fixed_seeds else st.seeds(conf)
             rank = {t: k for k, t in enumerate(s)}
@@ -190,9 +195,19 @@ def simulate(games, week_prob, playoff_prob, sims=10_000, seed=2026, wobble=0.0)
             two = sorted([play(left[0], left[3], "DIV", bye=True), play(left[1], left[2], "DIV")], key=rank.get)
             count["conf_game"].update(two)
             champs.append(play(*two, "CON"))
+            if runs is not None:
+                for t in s:
+                    runs["seed"][i, spot[t]] = rank[t] + 1
+                    lost[t] = 1 + (t in left) + (t in two) + (t == champs[-1])
         count["super_bowl"].update(champs)
         finals[tuple(champs)] += 1
-        count["champion"][play(*champs, "SB", neutral=True)] += 1
+        winner = play(*champs, "SB", neutral=True)
+        count["champion"][winner] += 1
+        if runs is not None:   # draft order: worst record first, easier schedule breaking ties, then by playoff exit
+            lost[winner] = 5
+            x = st or done_st
+            for k, t in enumerate(sorted(TEAMS, key=lambda t: (lost.get(t, 0), x.pct[t], x.sos(t)))):
+                runs["slot"][i, spot[t]] = k + 1
     table = {t: {"wins": wins[t] / sims, **{k: c[t] / sims for k, c in count.items()},
                  "seed": seeds_seen[t].most_common(1)[0][0] if seeds_seen[t] else None} for t in TEAMS}
     return table, finals.most_common(10)

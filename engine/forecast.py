@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import data, features, inactives, model, outlook
+from . import data, features, inactives, model, outlook, rooting
 from .season import NAMES, TEAMS, last_week, simulate
 
 TESTS = Path(__file__).resolve().parent.parent / "data" / "boards" / "win_tests.json"   # written by backtests/win_model.py
@@ -123,7 +123,8 @@ def run(sims=10_000, download=True, log=print):
         return softened(x, ahead[rnd])[1]
 
     log(f"Playing out the rest of the season {sims:,} times")
-    table, finals = simulate(now, {p["game_id"]: p["home_prob"] for p in preds}, playoff_prob, sims, wobble=outlook.WOBBLE)
+    runs = {}
+    table, finals = simulate(now, {p["game_id"]: p["home_prob"] for p in preds}, playoff_prob, sims, wobble=outlook.WOBBLE, runs=runs)
 
     # ---- per-team detail ----
     done = now[(now.game_type == "REG") & now.home_score.notna()]
@@ -182,7 +183,7 @@ def run(sims=10_000, download=True, log=print):
     calib = [{"said": float(g.fav.mean()), "happened": float(g.right.mean()), "games": len(g)}
              for _, g in bins.groupby("bucket") if len(g) >= 20]
     return {"season": season, "week": week, "updated": datetime.now(timezone.utc).isoformat(timespec="minutes"),
-              "sims": sims, "sim": sim, "points_per_logodds": scores.points, "training_games": int((history.margin != 0).sum()), "predictions": preds, "teams": teams,
+              "sims": sims, "sim": sim, "points_per_logodds": scores.points, "training_games": int((history.margin != 0).sum()), "predictions": preds, "teams": teams, "rooting": rooting.swings(runs, rooting.first_rounders(season)),
               "finals": [{"afc": a, "nfc": n, "prob": c / sims} for (a, n), c in finals],
               "factors": factors.to_dict("records"), "weights": w, "results": results, "calibration": calib,
               "tests": json.loads(TESTS.read_text(encoding="utf-8")) if TESTS.exists() else None,

@@ -1221,8 +1221,11 @@
           (x.date + (x.time || '99') < y.date + (y.time || '99') ? -1 : 1),
       );
     let slot = '';
+    const rooting = self.ROOTING?.html(S.team, S.week) || '', // goes under your team's game, or first when it has none left
+      mine = list.some(my);
     $('games').innerHTML =
-      list
+      (mine ? '' : rooting) +
+      (list
         .map((p) => {
           const q = current(p),
             z = sum(q),
@@ -1263,9 +1266,9 @@
           )
           .join('')}</div></details>`
       : ''
-  }</div></div></div>`;
+  }</div></div></div>${my(p) ? rooting : ''}`;
         })
-        .join('') || '<p class="dim">No games left to predict.</p>';
+        .join('') || '<p class="dim">No games left to predict.</p>');
     $('lists').innerHTML = listTable();
     $('mu').open = !!S.folds.mu;
     matchup();
