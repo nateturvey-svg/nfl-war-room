@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import data, features, inactives, model, outlook, rooting, wind
+from . import bracket, data, features, inactives, model, outlook, rooting, wind
 from .season import NAMES, TEAMS, last_week, simulate
 
 TESTS = Path(__file__).resolve().parent.parent / "data" / "boards" / "win_tests.json"   # written by backtests/win_model.py
@@ -38,6 +38,17 @@ def choose_qb(team, listed, available, depth):
         if q in available:
             return q
     return listed if isinstance(listed, str) else None
+
+
+def starters(now, week, espn_qbs, out):
+    """team -> (the schedule's listed starter, the real one) where ESPN's order overruled the schedule this week."""
+    changed = {}
+    for g in now[now.week == week].itertuples():
+        for t, listed in ((g.home_team, g.home_qb_id), (g.away_team, g.away_qb_id)):
+            first = next((q for q in espn_qbs.get(t, []) if q and q not in out), None)
+            if first and first != listed:
+                changed[t] = listed, first
+    return changed
 
 
 def run(sims=10_000, download=True, log=print):
@@ -91,12 +102,15 @@ def run(sims=10_000, download=True, log=print):
     # ESPN's quarterback order, read with each list, beats the schedule's listed starter.
     espn_qbs = {t: [tables["ids"].get(i) for i in x.get("qbs", [])] for t, x in lists.items()}
     depth = tables["depth"].groupby("team").gsis_id.apply(list).to_dict()
+    changed = starters(now, week, espn_qbs, out_now)
 
     def feats(team, listed, this_week):
         # Out/Doubtful is a one-week tag; injured reserve is treated as out for the season.
         avail = on_team[team] - (out_now if this_week else set())
         if this_week:
             listed = next((q for q in espn_qbs.get(team, []) if q in avail), listed)
+        elif team in changed and listed == changed[team][0]:   # next week's listing repeats this week's wrong one
+            listed = changed[team][1]
         qb = choose_qb(team, listed, avail, depth)
         chance = {p: features.QUESTIONABLE if this_week and p in doubt else 1.0 for p in avail}
         return ratings.team_features(team, qb, chance), qb
@@ -147,6 +161,8 @@ def run(sims=10_000, download=True, log=print):
     log(f"Playing out the rest of the season {sims:,} times")
     runs = {}
     table, finals = simulate(now, {p["game_id"]: p["home_prob"] for p in preds}, playoff_prob, sims, wobble=outlook.WOBBLE, runs=runs)
+
+    cup = bracket.fill(now, {p["game_id"]: p["home_prob"] for p in preds}, playoff_prob)
 
     # ---- per-team detail ----
     done = now[(now.game_type == "REG") & now.home_score.notna()]
@@ -206,6 +222,7 @@ def run(sims=10_000, download=True, log=print):
              for _, g in bins.groupby("bucket") if len(g) >= 20]
     return {"season": season, "week": week, "updated": datetime.now(timezone.utc).isoformat(timespec="minutes"),
               "sims": sims, "sim": sim, "points_per_logodds": scores.points, "training_games": int((history.margin != 0).sum()), "predictions": preds, "teams": teams, "rooting": rooting.swings(runs, rooting.first_rounders(season)),
+              "bracket": cup,
               "finals": [{"afc": a, "nfc": n, "prob": c / sims} for (a, n), c in finals],
               "factors": factors.to_dict("records"), "weights": w, "results": results, "calibration": calib,
               "tests": json.loads(TESTS.read_text(encoding="utf-8")) if TESTS.exists() else None,

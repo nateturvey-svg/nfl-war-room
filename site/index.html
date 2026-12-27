@@ -29,8 +29,8 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Jersey+10&display=swap"
     />
-    <link rel="stylesheet" href="style.css?v=15" />
-    <link rel="stylesheet" href="features/features.css?v=15" />
+    <link rel="stylesheet" href="style.css?v=17" />
+    <link rel="stylesheet" href="features/features.css?v=17" />
   </head>
   <body>
     <div id="bar" class="menu">
@@ -123,15 +123,16 @@
 
         <section id="p-games" hidden>
           <div class="row" style="justify-content: space-between">
-            <h2>This week’s picks</h2>
+            <h2 id="games-title">This week’s picks</h2>
             <label class="row small"
               >Week
               <select id="week"></select
             ></label>
           </div>
-          <p class="dim" style="margin: 8px 0 6px">
+          <p class="dim" id="games-note" style="margin: 8px 0 6px">
             Updated after teams name their inactive players, 90 minutes before kickoff. Times are Eastern.
           </p>
+          <div id="bracket" hidden></div>
           <div id="games"></div>
           <div id="lists"></div>
           <details class="fold" data-fold="mu" id="mu">
@@ -180,23 +181,24 @@
         </p>
       </div>
     </footer>
-    <script src="art.js?v=15"></script>
-    <script src="team-list.js?v=15"></script>
-    <script src="advice.js?v=15"></script>
-    <script src="app.js?v=15"></script>
-    <script src="features/sim.js?v=15"></script>
-    <script src="features/core.js?v=15"></script>
-    <script src="features/coaches.js?v=15"></script>
-    <script src="features/narratives.js?v=15"></script>
-    <script src="features/rooting.js?v=15"></script>
-    <script src="features/live.js?v=15"></script>
-    <script src="features/scorecard.js?v=15"></script>
-    <script src="features/rewind.js?v=15"></script>
-    <script src="features/whatif.js?v=15"></script>
-    <script src="features/mock.js?v=15"></script>
-    <script src="features/office.js?v=15"></script>
-    <script src="features/gm.js?v=15"></script>
-    <script src="features/players.js?v=15"></script>
-    <script src="features/links.js?v=15"></script>
+    <script src="art.js?v=17"></script>
+    <script src="team-list.js?v=17"></script>
+    <script src="advice.js?v=17"></script>
+    <script src="app.js?v=17"></script>
+    <script src="features/sim.js?v=17"></script>
+    <script src="features/core.js?v=17"></script>
+    <script src="features/coaches.js?v=17"></script>
+    <script src="features/narratives.js?v=17"></script>
+    <script src="features/rooting.js?v=17"></script>
+    <script src="features/live.js?v=17"></script>
+    <script src="features/scorecard.js?v=17"></script>
+    <script src="features/playoffs.js?v=17"></script>
+    <script src="features/rewind.js?v=17"></script>
+    <script src="features/whatif.js?v=17"></script>
+    <script src="features/mock.js?v=17"></script>
+    <script src="features/office.js?v=17"></script>
+    <script src="features/gm.js?v=17"></script>
+    <script src="features/players.js?v=17"></script>
+    <script src="features/links.js?v=17"></script>
   </body>
 </html>

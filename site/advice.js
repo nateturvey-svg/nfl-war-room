@@ -465,7 +465,7 @@ globalThis.Advice = (() => {
         dry >= 9
           ? ` They haven’t won a playoff game since ${dry === 99 ? 'before 1999' : `the ${P.history.playoff_win} season`}.`
           : P.history.coaches >= 4
-            ? ` They’ve had ${P.history.coaches} head coaches in 10 years.`
+            ? ` They’ve had ${P.history.coaches} head coaches in 10 years, not counting interims.`
             : top >= 5 || top <= 2
               ? ` ${top >= 5 ? 'They have ' + top + ' picks' : top ? `Only ${top} of their picks ${top === 1 ? 'is' : 'are'}` : 'None of their picks are'} in the top 100.`
               : '';

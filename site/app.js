@@ -152,8 +152,9 @@
     draft: [posIn(() => S.dr, 'All')],
     games: [
       [
-        () => (S.week === F.week ? '' : 'week' + S.week),
+        () => (S.week === F.week ? '' : S.week === 'playoffs' ? S.week : 'week' + S.week),
         (v) => {
+          if (v === 'playoffs' && F.bracket) return !!(S.week = v);
           const w = v ? +v.replace('week', '') : F.week;
           if (!F.predictions.some((p) => p.week === w)) return;
           S.week = w;
@@ -529,7 +530,6 @@
   const place = (o, t) => ord(1 + Object.values(o).filter((v) => v > o[t]).length);
   function qbBox(t) {
     const Q = D.qbs[t],
-      cur = Q.qbs.find((q) => q.current),
       rest =
         1 - Q.qbs.filter((q) => q.chance >= 0.03).reduce((a, q) => a + Math.round(q.chance * 100), 0) / 100;
     return `<h3>Who starts in Week 1 of 2027?</h3><div class="odds" style="margin:10px 0 8px">${Q.qbs
@@ -540,7 +540,7 @@
       )
       .join(
         '',
-      )}<div><span>Someone else</span><span class="meter"><i style="width:${rest * 100}%"></i></span><b>${pct(rest)}</b></div></div><p class="small dim" style="margin-bottom:18px">Learned from who kept the job each year since 2013: age, contract, draft position, starts and how they played.${cur ? ` ${esc(cur.name)} is the current starter.` : ''}</p>`;
+      )}<div><span>Someone else</span><span class="meter"><i style="width:${rest * 100}%"></i></span><b>${pct(rest)}</b></div></div><p class="small dim" style="margin-bottom:18px">Learned from who kept the job each year since 2013: age, contract, draft position, starts and how they played.${F.teams[t] ? ` ${esc(F.teams[t].qb)} is the current starter.` : ''}</p>`;
   }
   function changes(t) {
     const L = D.movers
@@ -1298,10 +1298,21 @@
     if (!now.over || now.home === now.away) return `My pick before kickoff: ${t}`;
     return `<span class="${ok ? 'good' : 'bad'}">${ok ? '✓ Right' : '✗ Wrong'}</span> My pick before kickoff: ${t}`;
   }
+  const ROUND = { WC: 'Wild card', DIV: 'Divisional', CON: 'Title games', SB: 'Super Bowl' };
   function games() {
-    const W = [...new Set(F.predictions.map((p) => p.week))];
-    S.week = W.includes(+S.week) ? +S.week : W[0];
-    $('week').innerHTML = opts(W, S.week);
+    const W = [...new Set(F.predictions.map((p) => p.week))],
+      cup = !!F.bracket && (S.week === 'playoffs' || !W.length); // with no games left to predict, the bracket is the page
+    S.week = cup ? 'playoffs' : W.includes(+S.week) ? +S.week : W[0];
+    $('week').innerHTML = opts([...W, ...(F.bracket ? ['playoffs'] : [])], S.week, (w) =>
+      w === 'playoffs' ? 'Playoffs' : ROUND[F.predictions.find((p) => p.week === w).type] || w,
+    );
+    $('games-title').textContent = cup ? 'Playoffs' : 'This week’s picks';
+    for (const i of ['games-note', 'games', 'lists', 'mu']) $(i).hidden = cup;
+    $('bracket').hidden = !cup;
+    if (cup) {
+      self.CUP?.show($('bracket'));
+      return;
+    }
     nowET = new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' });
     const my = (p) => S.picked && (p.home === S.team || p.away === S.team);
     const playing = (p) => {
@@ -1701,7 +1712,7 @@
     }
   };
   $('week').onchange = (e) => {
-    S.week = +e.target.value;
+    S.week = e.target.value;
     games();
   };
   $('conf').onclick = (e) => {
@@ -1820,6 +1831,7 @@
     nm,
     last,
     pct,
+    aPct,
     ord,
     opts,
     room,

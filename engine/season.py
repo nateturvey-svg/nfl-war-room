@@ -5,7 +5,7 @@ from math import exp
 
 import numpy as np
 
-from .outlook import amp, logit
+from .outlook import ROUNDS, amp, logit
 
 DIVISIONS = {
     "AFC East": ["BUF", "MIA", "NE", "NYJ"], "AFC North": ["BAL", "CIN", "CLE", "PIT"],
@@ -162,8 +162,15 @@ def simulate(games, week_prob, playoff_prob, sims=10_000, seed=2026, wobble=0.0,
         z = push(home, away, neutral, bye, rnd) + now[spot[home]] - now[spot[away]]
         return home if rng.random() < 1 / (1 + exp(-z)) else away
 
-    count = {k: Counter() for k in ("playoffs", "division", "seed1", "conf_game", "super_bowl", "champion")}
+    count = {k: Counter() for k in ("playoffs", "division", "seed1", "divisional", "conf_game", "super_bowl", "champion")}
     wins, seeds_seen, finals = defaultdict(float), defaultdict(Counter), Counter()
+    met = defaultdict(Counter)   # (round, team) -> who it played there
+
+    def meet(rnd, *pairs):
+        for a, b in pairs:
+            met[rnd, a][b] += 1
+            met[rnd, b][a] += 1
+
     draws = rng.random((sims, len(todo)))
     if todo:
         h, a = ([spot[g[i]] for g in todo] for i in (0, 1))
@@ -190,16 +197,21 @@ def simulate(games, week_prob, playoff_prob, sims=10_000, seed=2026, wobble=0.0,
             count["playoffs"].update(s)
             count["division"].update(s[:4])
             count["seed1"][s[0]] += 1
+            meet("WC", *((s[j], s[7 - j]) for j in (1, 2, 3)))
             left = sorted([s[0], *(play(s[j], s[7 - j], "WC") for j in (1, 2, 3))], key=rank.get)
             # The NFL reseeds: the top seed always hosts the lowest seed left.
+            count["divisional"].update(left)
+            meet("DIV", (left[0], left[3]), (left[1], left[2]))
             two = sorted([play(left[0], left[3], "DIV", bye=True), play(left[1], left[2], "DIV")], key=rank.get)
             count["conf_game"].update(two)
+            meet("CON", two)
             champs.append(play(*two, "CON"))
             if runs is not None:
                 for t in s:
                     runs["seed"][i, spot[t]] = rank[t] + 1
                     lost[t] = 1 + (t in left) + (t in two) + (t == champs[-1])
         count["super_bowl"].update(champs)
+        meet("SB", champs)
         finals[tuple(champs)] += 1
         winner = play(*champs, "SB", neutral=True)
         count["champion"][winner] += 1
@@ -209,5 +221,8 @@ def simulate(games, week_prob, playoff_prob, sims=10_000, seed=2026, wobble=0.0,
             for k, t in enumerate(sorted(TEAMS, key=lambda t: (lost.get(t, 0), x.pct[t], x.sos(t)))):
                 runs["slot"][i, spot[t]] = k + 1
     table = {t: {"wins": wins[t] / sims, **{k: c[t] / sims for k, c in count.items()},
-                 "seed": seeds_seen[t].most_common(1)[0][0] if seeds_seen[t] else None} for t in TEAMS}
+                 "seed": seeds_seen[t].most_common(1)[0][0] if seeds_seen[t] else None,
+                 # likeliest opponents in each round, as a share of the seasons in which the team played that round
+                 "meets": {r: [[o, n / met[r, t].total()] for o, n in met[r, t].most_common(2)] for r in ROUNDS if met[r, t]}}
+             for t in TEAMS}
     return table, finals.most_common(10)

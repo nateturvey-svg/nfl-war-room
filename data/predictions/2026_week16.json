@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 16,
- "locked_at": "2026-12-27T21:34Z",
+ "locked_at": "2026-12-27T21:41Z",
  "games": [
   {
    "game_id": "2026_16_CIN_IND",
@@ -820,14 +820,14 @@
    "date": "2026-12-27",
    "time": "20:20",
    "neutral": false,
-   "home_prob": 0.4247,
+   "home_prob": 0.4253,
    "home_qb": "Dak Prescott",
    "away_qb": "Trevor Lawrence",
    "inactives": false,
    "lists": [],
    "home_score": 25,
    "away_score": 27,
-   "margin": -2.1232,
+   "margin": -2.1084,
    "wind": null,
    "odds": {
     "DAL": {
@@ -836,7 +836,7 @@
     },
     "JAX": {
      "playoffs": 1.0,
-     "champion": 0.0672
+     "champion": 0.0722
     }
    },
    "out": {
@@ -854,7 +854,7 @@
     ]
    },
    "kickoff": "2026-12-28T01:20Z",
-   "saved_at": "2026-12-27T21:33Z"
+   "saved_at": "2026-12-27T21:41Z"
   },
   {
    "game_id": "2026_16_NYG_DET",
@@ -864,23 +864,23 @@
    "date": "2026-12-28",
    "time": "20:15",
    "neutral": false,
-   "home_prob": 0.7928,
+   "home_prob": 0.793,
    "home_qb": "Jared Goff",
    "away_qb": "J.J. McCarthy",
    "inactives": false,
    "lists": [],
    "home_score": 29,
    "away_score": 19,
-   "margin": 9.3941,
+   "margin": 9.402,
    "wind": null,
    "odds": {
     "DET": {
      "playoffs": 1.0,
-     "champion": 0.0692
+     "champion": 0.0674
     },
     "NYG": {
-     "playoffs": 0.8174,
-     "champion": 0.0107
+     "playoffs": 0.8158,
+     "champion": 0.0092
     }
    },
    "out": {
@@ -900,7 +900,7 @@
     ]
    },
    "kickoff": "2026-12-29T01:15Z",
-   "saved_at": "2026-12-27T21:33Z"
+   "saved_at": "2026-12-27T21:41Z"
   }
  ],
  "missed": [
