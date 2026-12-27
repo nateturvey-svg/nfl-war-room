@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 17,
- "locked_at": "2026-12-27T04:34Z",
+ "locked_at": "2026-12-27T16:57Z",
  "games": [
   {
    "game_id": "2026_17_BAL_CIN",
@@ -11,18 +11,18 @@
    "date": "2026-12-31",
    "time": "20:15",
    "neutral": false,
-   "home_prob": 0.7492,
+   "home_prob": 0.7658,
    "home_qb": "Joe Burrow",
    "away_qb": "Jacoby Brissett",
    "inactives": false,
    "lists": [],
-   "home_score": 28,
-   "away_score": 21,
-   "margin": 7.6471,
+   "home_score": 29,
+   "away_score": 20,
+   "margin": 8.281,
    "odds": {
     "CIN": {
-     "playoffs": 0.9849,
-     "champion": 0.0456
+     "playoffs": 0.9854,
+     "champion": 0.0476
     },
     "BAL": {
      "playoffs": 0.0,
@@ -37,15 +37,19 @@
      "Swayze Bozeman"
     ],
     "BAL": [
+     "Joe Fagnano",
      "Rashod Bateman",
      "Devontez Walker",
      "Mike Green",
      "Trey Hendrickson",
-     "Nate Wiggins"
+     "Keyon Martin",
+     "Chuma Edoga",
+     "Nate Wiggins",
+     "Jaylinn Hawkins"
     ]
    },
    "kickoff": "2027-01-01T01:15Z",
-   "saved_at": "2026-12-27T04:34Z"
+   "saved_at": "2026-12-27T16:57Z"
   },
   {
    "game_id": "2026_17_WAS_JAX",
@@ -55,22 +59,22 @@
    "date": "2027-01-02",
    "time": "16:30",
    "neutral": false,
-   "home_prob": 0.6767,
+   "home_prob": 0.666,
    "home_qb": "Trevor Lawrence",
    "away_qb": "Jayden Daniels",
    "inactives": false,
    "lists": [],
    "home_score": 25,
    "away_score": 20,
-   "margin": 5.1619,
+   "margin": 4.824,
    "odds": {
     "JAX": {
      "playoffs": 1.0,
-     "champion": 0.0682
+     "champion": 0.0675
     },
     "WAS": {
-     "playoffs": 0.1709,
-     "champion": 0.0037
+     "playoffs": 0.1841,
+     "champion": 0.0042
     }
    },
    "out": {
@@ -82,12 +86,12 @@
     ],
     "WAS": [
      "Treylon Burks",
-     "Charles Omenihu",
-     "Quan Martin"
+     "Quan Martin",
+     "Charles Omenihu"
     ]
    },
    "kickoff": "2027-01-02T21:30Z",
-   "saved_at": "2026-12-27T04:34Z"
+   "saved_at": "2026-12-27T16:57Z"
   },
   {
    "game_id": "2026_17_KC_LAC",
@@ -97,36 +101,39 @@
    "date": "2027-01-02",
    "time": "20:00",
    "neutral": false,
-   "home_prob": 0.3033,
+   "home_prob": 0.3032,
    "home_qb": "Justin Herbert",
    "away_qb": "Patrick Mahomes",
    "inactives": false,
    "lists": [],
    "home_score": 18,
    "away_score": 24,
-   "margin": -5.813,
+   "margin": -5.8157,
    "odds": {
     "LAC": {
      "playoffs": 0.0,
      "champion": 0.0
     },
     "KC": {
-     "playoffs": 0.9705,
-     "champion": 0.0383
+     "playoffs": 0.9702,
+     "champion": 0.0381
     }
    },
    "out": {
     "LAC": [
      "Tre Harris",
+     "Kimani Vidal",
+     "R.J. Mickens",
      "Deane Leonard",
-     "Denzel Perryman"
+     "Denzel Perryman",
+     "DJ Uiagalelei"
     ],
     "KC": [
      "Felix Anudike-Uzomah"
     ]
    },
    "kickoff": "2027-01-03T01:00Z",
-   "saved_at": "2026-12-27T04:34Z"
+   "saved_at": "2026-12-27T16:57Z"
   }
  ],
  "missed": []
