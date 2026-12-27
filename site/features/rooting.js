@@ -1,7 +1,7 @@
 // Who to root for: the other games this week that matter most to your team. It sits under your team's game on This week.
 // The numbers come from engine/rooting.py, which splits the simulated seasons by who won each game.
 self.ROOTING = (() => {
-  const { S, pct } = WR,
+  const { S, pct, aPct } = WR,
     { short, and } = FX,
     LEAST = { playoffs: 0.02, division: 0.02, seed1: 0.02, picks: 0.3 }, // smaller swings aren't worth a fan's time
     MOST = 4,
@@ -52,7 +52,7 @@ self.ROOTING = (() => {
     const was = globalThis.LIVE?.on; // once games are on, these are the numbers from before them
     const why = draft
       ? `The ${T} are out of the race, so this is about the draft. ${one ? `Their first-round pick projects to ${picks[0]}.` : `Their first-round picks project to ${and(picks)}.`}`
-      : `${was ? 'Before these games, the' : 'The'} ${T} ${was ? 'had' : 'have'} a ${pct(WR.F.teams[t][what])} chance to ${CHANCE[what]}. These games move it most.`;
+      : `${was ? 'Before these games, the' : 'The'} ${T} ${was ? 'had' : 'have'} ${aPct(WR.F.teams[t][what])} chance to ${CHANCE[what]}. These games move it most.`;
     const note = (x) => {
       const o = draft && mine(t).find((o) => o.from !== t && (o.from === x.over || o.from === x.root));
       return o ? `<span class="small dim">The ${T} own the ${short(o.from)}’ first-round pick</span>` : '';

@@ -530,7 +530,6 @@
   const place = (o, t) => ord(1 + Object.values(o).filter((v) => v > o[t]).length);
   function qbBox(t) {
     const Q = D.qbs[t],
-      cur = Q.qbs.find((q) => q.current),
       rest =
         1 - Q.qbs.filter((q) => q.chance >= 0.03).reduce((a, q) => a + Math.round(q.chance * 100), 0) / 100;
     return `<h3>Who starts in Week 1 of 2027?</h3><div class="odds" style="margin:10px 0 8px">${Q.qbs
@@ -541,7 +540,7 @@
       )
       .join(
         '',
-      )}<div><span>Someone else</span><span class="meter"><i style="width:${rest * 100}%"></i></span><b>${pct(rest)}</b></div></div><p class="small dim" style="margin-bottom:18px">Learned from who kept the job each year since 2013: age, contract, draft position, starts and how they played.${cur ? ` ${esc(cur.name)} is the current starter.` : ''}</p>`;
+      )}<div><span>Someone else</span><span class="meter"><i style="width:${rest * 100}%"></i></span><b>${pct(rest)}</b></div></div><p class="small dim" style="margin-bottom:18px">Learned from who kept the job each year since 2013: age, contract, draft position, starts and how they played.${F.teams[t] ? ` ${esc(F.teams[t].qb)} is the current starter.` : ''}</p>`;
   }
   function changes(t) {
     const L = D.movers
@@ -1831,6 +1830,7 @@
     nm,
     last,
     pct,
+    aPct,
     ord,
     opts,
     room,

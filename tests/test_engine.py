@@ -86,3 +86,19 @@ def test_direction_ties_keep_the_core():
     x["ways"]["retool"], x["sure"] = way(.15), {"build": .1, "retool": .9, "tear": 0, "allin": 0}
     assert choose(x)["best"] == "retool" and not choose(x)["close"]
     assert "tear" in ruled_out(.84, [1, 2, 3]) and "tear" not in ruled_out(.1, [1, 2, 3])
+
+
+def test_a_wrong_listed_starter_is_corrected_in_later_weeks_too():
+    from engine.forecast import starters
+    import pandas as pd
+    week = pd.DataFrame([{"week": 16, "home_team": "MIA", "away_team": "LAC", "home_qb_id": "backup", "away_qb_id": "usual"}])
+    espn = {"MIA": ["hurt", "real", "backup"], "LAC": ["usual", "other"]}
+    assert starters(week, 16, espn, {"hurt"}) == {"MIA": ("backup", "real")}
+    assert starters(week, 16, {}, set()) == {}
+
+
+def test_quarterbacks_who_left_have_no_chance_to_start_next_year():
+    from scout import form, sources
+    year = SCOUTING["season"]
+    qbs = form.quarterbacks(year, data.load(), sources.load("players"), sources.load("contracts"), first=year - 4, now={})
+    assert len(qbs) == 32 and all(x["chance"] == 0 for x in qbs.values())

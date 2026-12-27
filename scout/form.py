@@ -69,8 +69,10 @@ def _x(d):
     return np.column_stack([this * 10, career * 10, np.log(d.pick), d.pay.clip(upper=20) / 5, d.signed, d.exp <= 2, d.exp >= 12, d.starts.clip(upper=12) / 6, d["last"]]).astype(float)
 
 
-def quarterbacks(season, tables, players_, contracts, first=2013, check=False):
-    """team -> chance each quarterback who started this season is next year's Week 1 starter, and the chance it is one of them."""
+def quarterbacks(season, tables, players_, contracts, first=2013, check=False, now=None):
+    """team -> chance each quarterback who started this season is next year's Week 1 starter, and the chance it is one of them.
+
+    now: player -> current team. Starters who have left get no chance: none of the 12 since 2018 was back for the next Week 1."""
     info = players_.set_index("gsis_id")
     deals = {k: list(zip(g.year_signed, g.years.fillna(1), g.apy_cap_pct * 100)) for k, g in contracts[contracts.position == "QB"].sort_values("year_signed").groupby("gsis_id")}
     G = tables["games"]
@@ -95,6 +97,8 @@ def quarterbacks(season, tables, players_, contracts, first=2013, check=False):
         return pd.concat(out)
     b = a[a.season == season].copy()
     b["p"] = fit(a[a.season < season]).predict_proba(_x(b))[:, 1]
+    if now is not None:
+        b.loc[[now.get(i) != t for i, t in zip(b.id, b.team)], "p"] = 0
     out = {}
     for t, d in b.groupby("team"):
         s = max(d.p.sum(), 1)
