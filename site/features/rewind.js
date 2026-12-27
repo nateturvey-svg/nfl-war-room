@@ -19,7 +19,9 @@
     const by = Object.keys(O).sort((a, b) => O[b][1] - O[a][1]),
       c = Y.champion,
       at = by.indexOf(c),
-      show = [...new Set([...by.slice(0, 4), c, ...(S.picked ? [S.team] : [])])].sort((a, b) => by.indexOf(a) - by.indexOf(b)),
+      show = [...new Set([...by.slice(0, 4), c, ...(S.picked ? [S.team] : [])])].sort(
+        (a, b) => by.indexOf(a) - by.indexOf(b),
+      ),
       end = (t) =>
         `${t === c ? '<b>Won it all</b>' : Y.end[t][3] ? 'Made the playoffs' : 'Missed the playoffs'}<br><span class="small dim">${record(Y.end[t])}</span>`;
     return `<p>${
