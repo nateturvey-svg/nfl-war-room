@@ -1261,6 +1261,10 @@
       `${G.length ? `<div class="scroll"><table><thead><tr><th>Game<th>Before<th>After<th>Change<th>Newly out<th>Playoff odds<th>Title odds</tr></thead><tbody>${G.map((g) => `<tr class="${[g.home, g.away].includes(S.team) ? 'mine' : ''}"><td>${esc(last(g.away))} at ${esc(last(g.home))}<br><span class="small dim">Week ${g.week}</span><td>${call(g.before, g)}<td>${call(g, g)}<td>${swung(g)}<td class="small">${outText(g)}${g.note ? `. <span class="dim">${esc(g.note)}</span>` : ''}<td class="small">${oddsText(g, 'playoffs')}<td class="small">${oddsText(g, 'champion')}</tr>`).join('')}</tbody></table></div><p class="small dim">“Before” is the last forecast made before either team posted its list. Season odds also move with other games decided or updated in between, and by a fraction of a point by chance.</p>` : '<p class="small dim">Once teams post their lists on game day, each game’s numbers from before and after are kept here.</p>'}`,
     );
   }
+  const windy = (p) => {
+    const n = Math.round(p.wind_cost || 0);
+    return n ? `<p class="small"><b>Windy.</b> The forecast is ${Math.round(p.wind)} mph, which takes about ${n} ${n === 1 ? 'point' : 'points'} off the expected total. It doesn’t change the pick.</p>` : '';
+  };
   function argue(p, h) {
     const f = O?.favorites?.[p.game_id];
     return f && f !== (h >= 0.5 ? p.home : p.away)
@@ -1339,7 +1343,7 @@
             face = (t, k, v, n) =>
               `<div class="${k}">${PX.helmet(t, k === 'home')}<span class="num">${now ? n : v + '%'}</span><b>${esc(last(t))}${now ? ` ${v}%` : ''}</b><span class="small">${rec(t)}${n === '' || now ? '' : `, about ${n} points`}</span></div>`;
           return `${head}<div class="game${my(p) ? ' my' : ''}${started(p) && !now ? ' past' : ''}" data-g="${p.game_id}"><div>${my(p) ? `<div class="kick">${face(p.away, 'away', 100 - hp, pts[0])}${face(p.home, 'home', hp, pts[1])}</div>` : side(p.away, 'away', 100 - hp, pts[0]) + side(p.home, 'home', hp, pts[1])}${split}</div>
-  <div class="say">${now ? `<p>${my(p) ? '' : `<b>${now.when}.</b> `}${esc(now.ball)}</p>` : ''}${!started(p) && p.inactives ? '<span class="tag new">Inactives are in</span>' : ''}${L.on ? `<p class="dim">Your lineups. It was ${esc(last(p.home))} ${pct(p.home_prob)}.</p>` : ''}${p.locked.map((t) => `<p>The ${esc(last(t))} may rest starters.</p>`).join('')}${now ? '' : argue(p, h)}<details data-d="why"${o.includes('why') ? ' open' : ''}><summary>${now ? pregame(p, now) : reason(q, fav, p.home)}${my(p) || started(p) || now ? '' : `<span class="at">${clock(p.time).replace(' ET', '')}</span>`}</summary>${pushes(q, p.home, p.away)}${moved(p)}
+  <div class="say">${now ? `<p>${my(p) ? '' : `<b>${now.when}.</b> `}${esc(now.ball)}</p>` : ''}${!started(p) && p.inactives ? '<span class="tag new">Inactives are in</span>' : ''}${L.on ? `<p class="dim">Your lineups. It was ${esc(last(p.home))} ${pct(p.home_prob)}.</p>` : ''}${p.locked.map((t) => `<p>The ${esc(last(t))} may rest starters.</p>`).join('')}${now ? '' : argue(p, h) + windy(p)}<details data-d="why"${o.includes('why') ? ' open' : ''}><summary>${now ? pregame(p, now) : reason(q, fav, p.home)}${my(p) || started(p) || now ? '' : `<span class="at">${clock(p.time).replace(' ET', '')}</span>`}</summary>${pushes(q, p.home, p.away)}${moved(p)}
   ${
     edit
       ? `<details data-d="line"${o.includes('line') ? ' open' : ''}><summary>Change lineups</summary><label class="row"><input type="checkbox" data-on style="width:22px;height:22px"${L.on ? ' checked' : ''}> Use these lineups</label><div class="two" style="margin-top:10px;gap:20px">${[
@@ -1450,7 +1454,7 @@
 <div>${
       F.sim
         ? `<details class="fold" data-fold="h-seasonodds"${S.folds['h-seasonodds'] ? ' open' : ''}><summary><b>Season odds</b><span class="dim small">Thousands of replays of what’s left</span></summary><div><p>The rest of the season is played out ${F.sims.toLocaleString()} times. Ratings go stale, so the strength gap shrinks about ${Math.round((F.tests?.fade.all ?? 0.053) * 100)}% for each week ahead. Each run also makes every team a little better or worse than it looks, because some always turn out that way.</p></div></details>
-<details class="fold" data-fold="h-expectedscores"${S.folds['h-expectedscores'] ? ' open' : ''}><summary><b>Expected scores</b><span class="dim small">A rough guide</span></summary><div><p>The margin comes straight from the win chance. Total points come from how much both teams score and allow. A typical miss is about 10 points, so treat a score as a rough guide.</p></div></details>`
+<details class="fold" data-fold="h-expectedscores"${S.folds['h-expectedscores'] ? ' open' : ''}><summary><b>Expected scores</b><span class="dim small">A rough guide</span></summary><div><p>The margin comes straight from the win chance. Total points come from how much both teams score and allow. Within three days of an outdoor game, a forecast of more than 10 mph of wind lowers the total. A typical miss is about 10 points, so treat a score as a rough guide.</p></div></details>`
         : ''
     }
 <details class="fold" data-fold="h-livegames"${S.folds['h-livegames'] ? ' open' : ''}><summary><b>Live games</b><span class="dim small">Win chances that follow the score</span></summary><div><p>While games are on, This week reads the score, clock and field position from ESPN every 30 seconds. A second model, trained on every play since 2007, turns those and the chance before kickoff into a live one. Then the rest of the season is played out again with the scores as they stand.</p></div></details>

@@ -9,10 +9,25 @@ from pathlib import Path
 
 import numpy as np
 
-from . import data, features, inactives, model, outlook, rooting
+from . import data, features, inactives, model, outlook, rooting, wind
 from .season import NAMES, TEAMS, last_week, simulate
 
 TESTS = Path(__file__).resolve().parent.parent / "data" / "boards" / "win_tests.json"   # written by backtests/win_model.py
+
+LATEST = TESTS.parents[2] / "site" / "data" / "forecast.json"
+
+
+def winds(todo, download, log):
+    """Wind forecasts for the next few days. If the weather service is down, the last published ones stand."""
+    if download:
+        try:
+            return wind.forecast(todo)
+        except Exception as e:
+            log(f"Wind forecast skipped, keeping the last one: {e}")
+    try:
+        return {p["game_id"]: p["wind"] for p in json.loads(LATEST.read_text(encoding="utf-8"))["predictions"] if p.get("wind") is not None}
+    except (OSError, ValueError, KeyError):
+        return {}
 
 
 def choose_qb(team, listed, available, depth):
@@ -93,6 +108,7 @@ def run(sims=10_000, download=True, log=print):
 
     # ---- remaining scheduled games ----
     preds, last_qb = [], {}
+    breeze = winds(todo, download, log)
     for g in todo.itertuples():
         this_week = g.week == week
         fh, qh = feats(g.home_team, g.home_qb_id, this_week)
@@ -106,7 +122,8 @@ def run(sims=10_000, download=True, log=print):
         preds.append({"game_id": g.game_id, "week": int(g.week), "type": g.game_type, "date": g.gameday, "time": g.gametime,
                       "home": g.home_team, "away": g.away_team, "home_prob": p, "neutral": g.location == "Neutral",
                       "home_qb": names.get(qh, "Unknown"), "away_qb": names.get(qa, "Unknown"), "push": push,
-                      **scores.predict(push, both, outlook.fade(ahead)),
+                      **scores.predict(push, both, outlook.fade(ahead), breeze.get(g.game_id)),
+                      "wind": breeze.get(g.game_id), "wind_cost": outlook.wind_cost(breeze.get(g.game_id)),
                       "lineup": {side: {"off": f["avail_off"], "def": f["avail_def"], "qb": ratings.qb_rating(q)}
                                  for side, f, q in (("home", fh, qh), ("away", fa, qa))}, "locked": [t for t, l in zip((g.home_team, g.away_team), ratings.is_locked(g)) if l],
                       "inactives": this_week and g.home_team in lists and g.away_team in lists,
