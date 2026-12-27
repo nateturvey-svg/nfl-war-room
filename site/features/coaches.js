@@ -15,22 +15,22 @@ self.COACHES = (() => {
   const LOOKING = ['open', 'likely', 'doubt', 'watch']; // jobs that get suggested names
   const ORDER = Object.keys(STATUS);
   const market = () => FX.X && FX.X.coaching;
-  const short = t => esc(last(t));
+  const short = (t) => esc(last(t));
   const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
-  const tag = k => (k === 'none' ? '<span class="small dim">No reports of a change</span>' : label(k));
-  const label = k =>
+  const tag = (k) => (k === 'none' ? '<span class="small dim">No reports of a change</span>' : label(k));
+  const label = (k) =>
     `<span class="tag ${{ open: 'hot', likely: 'hot', stays: 'new', hired: 'new' }[k] || ''}">${STATUS[k]}</span>`;
 
   // Where a team's offense or defense ranks, using the win model's ratings and weights.
   function rank(team, side) {
     const { teams, weights } = WR.F;
-    const score = t =>
+    const score = (t) =>
       ['pass', 'rush'].reduce((a, k) => a + weights[`${k}_${side}`] * teams[t].features[`${k}_${side}`], 0);
     const mine = score(team);
-    return 1 + Object.keys(teams).filter(t => score(t) > mine).length;
+    return 1 + Object.keys(teams).filter((t) => score(t) > mine).length;
   }
 
-  const winRate = r => (r[0] + r[2] / 2) / (r[0] + r[1] + r[2]);
+  const winRate = (r) => (r[0] + r[2] / 2) / (r[0] + r[1] + r[2]);
   const SIDE = { off: 'offense', def: 'defense' };
 
   // Fit, from 0 to 1: how badly the team needs that side of the ball, then how good the coach's own work looks.
@@ -41,7 +41,7 @@ self.COACHES = (() => {
     const record = c.record ? Math.max(0, Math.min(1, (winRate(c.record) - 0.35) / 0.3)) : null;
     const work = Math.max(unit ?? 0, record ?? 0);
     const newQB = c.side === 'off' && WR.starterQB(team).chance < 0.6 ? 0.1 : 0;
-    const linked = c.links?.some(l => l[0] === team) ? 0.1 : 0;
+    const linked = c.links?.some((l) => l[0] === team) ? 0.1 : 0;
     return (0.5 * need + 0.4 * work + newQB + linked) * c.ease;
   }
 
@@ -67,11 +67,11 @@ self.COACHES = (() => {
     return why;
   }
 
-  const roomRank = team => {
+  const roomRank = (team) => {
     const all = Object.keys(WR.D.room.teams);
-    return 1 + all.filter(t => WR.room(t) > WR.room(team)).length;
+    return 1 + all.filter((t) => WR.room(t) > WR.room(team)).length;
   };
-  const earlyPicks = team => WR.D.order.filter(o => o.owner === team && o.round <= 3).length;
+  const earlyPicks = (team) => WR.D.order.filter((o) => o.owner === team && o.round <= 3).length;
 
   function gmFit(g, team) {
     const tight = roomRank(team) > 20;
@@ -102,7 +102,10 @@ self.COACHES = (() => {
 
   const best = (list, fit, team, n) => [...list].sort((a, b) => fit(b, team) - fit(a, team)).slice(0, n);
   // The name this team gets when every team hires at once comes first, then the next best fits.
-  const lead = (pick, rest) => [...rest.filter(p => p.name === pick), ...rest.filter(p => p.name !== pick)];
+  const lead = (pick, rest) => [
+    ...rest.filter((p) => p.name === pick),
+    ...rest.filter((p) => p.name !== pick),
+  ];
   const coachFits = (team, n = 3) =>
     lead(board().coach[team], best(market().coaches, coachFit, team, 99)).slice(0, n);
   const gmFits = (team, n = 3) => lead(board().gm[team], best(market().gms, gmFit, team, 99)).slice(0, n);
@@ -110,11 +113,11 @@ self.COACHES = (() => {
 
   const people = (list, why, team) =>
     `<ul>${list
-      .map(p => {
-        const seen = (p.links || []).find(l => l[0] === team);
+      .map((p) => {
+        const seen = (p.links || []).find((l) => l[0] === team);
         const linked = seen ? ` ${link(seen[1], 'Linked to this job in reports')}.` : '';
         return `<li><b>${esc(p.name)}</b>, ${esc(p.job)}. ${why(p, team)
-          .map(x => esc(x))
+          .map((x) => esc(x))
           .join(' ')}${linked}</li>`;
       })
       .join('')}</ul>`;
@@ -122,7 +125,7 @@ self.COACHES = (() => {
   // Someone reports tie to the job who isn't one of the best fits.
   function alsoLinked(team) {
     const fits = coachFits(team);
-    const others = market().coaches.filter(c => !fits.includes(c) && c.links?.some(l => l[0] === team));
+    const others = market().coaches.filter((c) => !fits.includes(c) && c.links?.some((l) => l[0] === team));
     return others.length
       ? `<p style="margin-top:10px"><b>Not a top fit here, but in the reports</b></p>${people(others, coachWhy, team)}`
       : '';
@@ -172,13 +175,13 @@ self.COACHES = (() => {
   // Every unsettled job, one name each, so the same coach isn't promised to two teams.
   function board() {
     const { teams } = market();
-    const jobs = Object.keys(teams).filter(t => looking(t, 'hc') || looking(t, 'gm'));
+    const jobs = Object.keys(teams).filter((t) => looking(t, 'hc') || looking(t, 'gm'));
     jobs.sort(
       (a, b) => ORDER.indexOf(teams[a].hc) - ORDER.indexOf(teams[b].hc) || (last(a) < last(b) ? -1 : 1),
     );
     const share = (job, list, fit) =>
       assign(
-        jobs.filter(t => looking(t, job)),
+        jobs.filter((t) => looking(t, job)),
         list,
         fit,
       );
@@ -192,7 +195,7 @@ self.COACHES = (() => {
     const { jobs, coach, gm } = board();
     const cell = (t, job, name) => `<td>${tag(teams[t][job])}<td>${name ? esc(name) : ''}`;
     const rows = jobs.map(
-      t =>
+      (t) =>
         `<tr class="${t === S.team ? 'mine' : ''}"><td><b>${short(t)}</b>${cell(t, 'hc', coach[t])}${cell(t, 'gm', gm[t])}</tr>`,
     );
     return `<details><summary>All ${jobs.length} teams that could be hiring</summary>
@@ -200,7 +203,7 @@ self.COACHES = (() => {
       <p class="small dim" style="margin-top:8px">Each person goes to only one team, the same way free agents do on this site.</p></details>`;
   }
 
-  const teaser = team => {
+  const teaser = (team) => {
     const m = market();
     if (!m) return 'Who has the jobs now';
     const x = m.teams[team];
@@ -218,7 +221,7 @@ self.COACHES = (() => {
     const x = m.teams[team];
     const odds = WR.D.plans.teams[team].coach;
     const both = looking(team, 'hc') && looking(team, 'gm') && x.hc !== 'watch';
-    const src = k => link(m.sources[k][1], m.sources[k][0]);
+    const src = (k) => link(m.sources[k][1], m.sources[k][0]);
     const chance =
       odds.name === x.coach && x.hc !== 'open'
         ? `<p style="margin-top:10px">Going only by record and years on the job, coaches like ${esc(x.coach)} are replaced ${pct(odds.p)} of the time. That number doesn’t read the news.</p>`
@@ -231,7 +234,7 @@ self.COACHES = (() => {
           ${looking(team, 'gm') ? `<p style="margin-top:10px"><b>General manager</b></p>${people(gmFits(team), gmWhy, team)}` : ''}`
         : '';
     return `<p><b>Head coach:</b> ${x.coach ? esc(x.coach) : 'Nobody right now'}${x.interim ? ' (interim)' : ''} ${tag(x.hc)}</p>
-      <p style="margin-top:6px"><b>General manager:</b> ${x.gm_name ? esc(x.gm_name) : 'Nobody right now'} ${tag(x.gm)}</p>
+      <p style="margin-top:6px"><b>General manager:</b> ${x.gm_name ? esc(x.gm_name) : 'Nobody right now'}${x.gm_name && x.gm === 'open' ? ' (interim)' : ''} ${tag(x.gm)}</p>
       ${both ? '<p style="margin-top:10px">Both jobs are unsettled, so this could be a full restart.</p>' : ''}
       <h3 style="margin-top:22px">What’s been reported</h3>${reports(x)}${chance}${fits}${history()}
       <div style="margin-top:14px">${boardTable()}</div>

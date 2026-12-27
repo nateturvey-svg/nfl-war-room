@@ -995,6 +995,7 @@
       : ''
   }
   ${fold('p-why', 'How the directions were scored', `The ${N} rank ${ord(P.place)} this year, adjusted for schedule`, `<p>A title counts 1,000,000 points, losing the Super Bowl 100,000 and a playoff trip 10,000. The gaps between directions are usually small. They come from how teams since 1999 did in the five years after a similar season, how many picks they had, who their quarterback was, and what followed when teams sold or bought veterans.${A.ruled.map((x) => ' ' + esc(x)).join('')}</p><p style="margin-top:10px"><b>Should they tank?</b> ${esc(A.tank)}</p>`)}
+  ${fold('p-hc', 'Head coach and GM', COACHES.teaser(T), COACHES.body(T))}
   ${fold(
     'p-fire',
     'Who should be fired?',

@@ -356,6 +356,24 @@ setTimeout(() => {
       assert.equal(WR.page, b, a);
     }
   });
+  test('the coach and GM section draws for all 32 teams, and suggests names only for unsettled jobs', () => {
+    const C = X.coaching;
+    assert.equal(Object.keys(C.teams).length, 32);
+    for (const t of Object.keys(F.teams)) {
+      const h = COACHES.body(t) + COACHES.teaser(t);
+      assert(!/undefined|NaN|\[object/.test(h), t);
+      assert.equal(
+        h.includes('If they make a change'),
+        COACHES.looking(t, 'hc') || COACHES.looking(t, 'gm'),
+        t,
+      );
+      const fits = COACHES.coachFits(t).map((c) => c.name);
+      assert.equal(new Set(fits).size, 3);
+      assert(!fits.includes(C.teams[t].coach));
+    }
+    for (const x of Object.values(COACHES.board()).slice(1))
+      assert.equal(new Set(Object.values(x)).size, Object.keys(x).length, 'one person was given two jobs');
+  });
   console.log(`${ran} checks passed`);
   process.exit(0);
 }, 900);
