@@ -68,7 +68,8 @@ def run(sims=10_000, download=True, log=print):
     lists = inactives.read(season, week)["teams"]
     for t, x in lists.items():
         out = {tables["ids"].get(p["espn_id"]) for p in x["out"]} - {None}
-        plays = on_team.get(t, set()) - out - {i for i in out_now if injury.get(i, ("",))[0] == "Out"}
+        unsure = {tables["ids"].get(p["espn_id"]) for p in x.get("unsure", [])}     # maybe last week's names: no news either way
+        plays = on_team.get(t, set()) - out - unsure - {i for i in out_now if injury.get(i, ("",))[0] == "Out"}
         out_now = (out_now | out) - plays
         doubt -= plays | out
         injury = {i: v for i, v in injury.items() if i not in plays} | {i: ("Inactive", injury.get(i, ("", ""))[1]) for i in out}
