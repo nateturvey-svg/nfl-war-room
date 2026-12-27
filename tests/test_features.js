@@ -483,6 +483,81 @@ setTimeout(() => {
     assert.equal(feed(kick, 'STATUS_HALFTIME').gets, null);
     assert.equal(feed(undefined).ball, null);
   });
+  test('injuries during a game: any position, back when announced or seen, trick plays ignored', () => {
+    const teams = {
+        NYJ: {
+          qbs: { 'Geno Smith': -0.016, 'Cade Klubnik': -0.056 },
+          regulars: [
+            { name: 'Geno Smith', pos: 'QB', off: 1, def: 0, on_team: true },
+            { name: 'Mason Taylor', pos: 'TE', off: 0.8, def: 0, on_team: true },
+            { name: 'Joe Tippmann', pos: 'C', off: 1, def: 0, on_team: true },
+          ],
+        },
+        BAL: {
+          qbs: { 'Jacoby Brissett': 0 },
+          regulars: [
+            { name: 'Kyle Hamilton Jr.', pos: 'S', off: 0, def: 1, on_team: true },
+            { name: 'Roquan Smith', pos: 'LB', off: 0, def: 1, on_team: true },
+          ],
+        },
+      },
+      p = {
+        home: 'NYJ',
+        away: 'BAL',
+        home_qb: 'Geno Smith',
+        away_qb: 'Jacoby Brissett',
+        lineup: { home: { qb: -0.016 }, away: { qb: 0 } },
+      },
+      weights = { qb_change: 4, avail_off: 1, avail_def: 1.4 },
+      play = (...texts) =>
+        LIVE.injuries(
+          {
+            header: {
+              competitions: [
+                {
+                  competitors: [
+                    { homeAway: 'home', team: { id: '20' } },
+                    { homeAway: 'away', team: { id: '33' } },
+                  ],
+                },
+              ],
+            },
+            drives: {
+              previous: [{ plays: texts.map((text, id) => ({ id, text, start: { team: { id: '20' } } })) }],
+            },
+          },
+          p,
+          teams,
+          weights,
+        );
+    const hurtQb =
+      '(Shotgun) G.Smith pass incomplete short right to M.Taylor. NYJ-G.Smith was injured during the play.  PENALTY on NE-M.Williams, Roughing the Passer, 15 yards, enforced at NYJ 7 - No Play.';
+    let r = play(hurtQb);
+    assert.deepEqual([r.qb.home, r.out[0].name, r.push], ['Geno Smith', 'Geno Smith', 0]); // nobody has replaced him yet
+    r = play(hurtQb, '(Shotgun) C.Klubnik pass short left to M.Taylor to NYJ 30 for 8 yards (K.Hamilton).');
+    assert.equal(r.qb.home, 'Cade Klubnik');
+    assert(Math.abs(r.push + 0.16) < 1e-9);
+    assert.equal(
+      play(hurtQb, 'C.Klubnik sacked at NYJ 20 for -5 yards.', 'G.Smith pass deep left to M.Taylor.').push,
+      0,
+    );
+    assert.equal(play('M.Taylor pass short right to G.Smith for 3 yards.').qb.home, 'Geno Smith');
+    r = play('B.Hall left end for 2 yards (K.Hamilton). BLT-K.Hamilton was injured during the play.');
+    assert.deepEqual([r.out[0].name, r.out[0].side], ['Kyle Hamilton Jr.', 'away']);
+    assert(Math.abs(r.push - 0.35) < 1e-9); // half his team's defensive snaps, at half weight, helps the home team
+    const lineman = 'B.Hall up the middle for 1 yard. NYJ-J.Tippmann was injured during the play.';
+    assert(play(lineman).push < 0);
+    assert.equal(
+      play(lineman, 'B.Hall left end for 2 yards. ** Injury Update: NYJ-J.Tippmann has returned to the game.')
+        .out.length,
+      0,
+    );
+    assert.equal(
+      play('NYJ-M.Taylor was injured during the play.', 'C.Klubnik pass short left to M.Taylor.').out.length,
+      0,
+    );
+    assert(LIVE.shift(0.5, -0.16) < 0.5);
+  });
   test('a score only counts once the feed has both the play and the points', () => {
     const a = { state: 'in', hs: 0, as: 0, play: '1', ball: 'away' },
       td = { ...a, play: '2', scored: true, ball: null };

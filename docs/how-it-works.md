@@ -70,6 +70,12 @@ each season predicted from earlier ones:
 Only the first-quarter gain is clearly more than luck. After that the model's use is in how safe a lead is, and it
 runs slightly too sure: chances near 96% came in 95% of the time, and chances near 85% came in 82%.
 
+Injuries during a game come from ESPN's play descriptions, for every position. A hurt player counts as out until he is
+announced back or appears in a later play, and a new quarterback counts once he has thrown. The chance before kickoff is
+then redone with the pregame model's own weights for quarterbacks and missing snaps, at half strength for everyone but
+the quarterback. Replaying 2,294 games since 2018 (`python -m backtests.live_injuries`), this was 0.6 thousandths of log
+loss better per game, give or take 0.8, so the gain could be luck. It is in because Nate asked for it and it does no harm.
+
 Live numbers are only for watching. They are never saved or scored. The pick saved before kickoff in
 `data/predictions/` stays on the game's card beside the live number, and it is the only one Track record counts.
 
