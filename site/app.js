@@ -96,7 +96,8 @@
   // Pages that were folded into another one. Old links still work.
   const MOVED = {
     'free-agents': 'team',
-    order: 'mock',
+    order: 'draft',
+    mock: 'draft',
     league: 'cap',
     matchup: 'games',
     scorecard: 'record',
@@ -547,6 +548,7 @@
       )
       .join('');
   function draft() {
+    $('mock-fold').open = !!S.folds.mock;
     const s = S.dr,
       defs = s.pos === 'All' ? {} : D.college_skills[s.pos];
     if (s.skill !== 'rank' && !defs[s.skill]) s.skill = 'rank';
@@ -604,7 +606,7 @@
     .join('')}</tbody></table></div>`
       : '<p>No picks this year.</p>';
     $('order').innerHTML +=
-      `<p class="small dim" style="margin-top:8px">This is the same draft as the <a href="#mock">mock</a>, where you can change any pick. ${official ? '' : 'Rounds 5 to 7 are approximate until the league adds compensatory picks.'}</p>`;
+      `<p class="small dim" style="margin-top:8px">${official ? '' : 'Rounds 5 to 7 are approximate until the league adds compensatory picks.'}</p>`;
   }
   const firstPick = (r) => Math.min(...D.order.filter((o) => o.round === r).map((o) => o.pick));
   const checked = (st, label) => {
@@ -1268,7 +1270,8 @@
       : ''
   }</div></div></div>${my(p) ? rooting : ''}`;
         })
-        .join('') || '<p class="dim">No games left to predict.</p>');
+        .join('') || '<p class="dim">No games left to predict.</p>') +
+      (self.FINALS?.html(S.week) || '');
     $('lists').innerHTML = listTable();
     $('mu').open = !!S.folds.mu;
     matchup();
@@ -1449,6 +1452,7 @@
       old = Object.keys(MOVED).find((p) => h === p || h.startsWith(p + '-'));
     if (old) {
       if (old === 'matchup') S.folds.mu = true;
+      if (old === 'mock' || old === 'order') S.folds.mock = true;
       h = MOVED[old] + (old === 'matchup' ? '' : h.slice(old.length));
     }
     page =
@@ -1676,7 +1680,7 @@
   hot?.snapshot?.(() => S);
   hot?.ready ? hot.ready(boot) : boot();
   // ---- hook for pages kept in their own files ----
-  // WR.addPage('mock',{group:'team',label:'Mock draft',draw,after,params}) makes <section id="p-mock">, its menu entry and its address.
+  // WR.addPage('gm',{group:'team',label:'Be the GM',draw,after,params}) makes <section id="p-gm">, its menu entry and its address.
   // group: week, season, team, how or bar (a small link in the top bar). params: like PARAMS above. Works before or after the numbers load.
   function addPage(id, { group, label, draw: fn, after, params: p }) {
     const g = NAV.find((x) => x.id === group);

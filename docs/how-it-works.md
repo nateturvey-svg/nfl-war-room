@@ -91,9 +91,10 @@ Each lives in its own file in `site/features/` and joins the menu through `WR.ad
 
 | File | Page |
 |---|---|
-| `scorecard.js` | This season's picks against results and the betting favorite, and what changed for each team since last week |
+| `scorecard.js` | This season's picks against results and the betting favorite, this week's finished games, and what changed for each team since last week |
 | `whatif.js`, `sim.js` | Choose winners, replay the season, see the bracket and draft order. `sim.js` copies the rules in `engine/season.py` |
-| `mock.js` | First-round mock. Its likeliest version is the forecast in `advice.js`; trades appear when you shuffle or make one. `MOCK.run()` returns `picks: [{pick, team, player}]` |
+| `rooting.js` | Who to root for, on This week. The numbers come from `engine/rooting.py` |
+| `mock.js` | First-round mock, inside the Draft page. Its likeliest version is the forecast in `advice.js`; trades appear when you shuffle or make one. `MOCK.run()` returns `picks: [{pick, team, player}]` |
 | `gm.js`, `office.js` | Be the GM. `office.js` holds the cap, trade value and need sums |
 | `players.js` | Search, compare and the watch list |
 | `links.js` | Turns team and player names into links and makes long tables sortable, on every page |

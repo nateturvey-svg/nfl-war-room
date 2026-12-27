@@ -152,7 +152,7 @@ self.MOCK = (() => {
 })();
 {
   const { S, $, esc, ord, dt, ranked, opts } = WR,
-    { page, short, mine, keep, and } = FX;
+    { short, mine, keep, and } = FX;
   let open = null,
     offer = null;
   const list = (a) => and(a.map((x) => (x.future ? `a ${MOCK.label(x)}` : MOCK.label(x))));
@@ -191,7 +191,7 @@ self.MOCK = (() => {
         .slice(0, 3)
         .map((p) => dt(p))
         .join(', ');
-    el.innerHTML = `<h2>First-round mock draft</h2><p>${!M.seed && !changed ? 'My likeliest first round, and the one every team’s plan uses.' : 'Your version. The plans still use the likeliest one.'} Change any pick or trade it, and everything after it follows.</p>
+    el.innerHTML = `<p>${!M.seed && !changed ? 'My likeliest first round, and the one every team’s plan uses.' : 'Your version. The plans still use the likeliest one.'} Change any pick or trade it, and everything after it follows.</p>
   <div class="row" style="margin:12px 0"><button class="chip" data-do="likely" aria-pressed="${!M.seed}">Likeliest version</button><button class="chip" data-do="shuffle">Shuffle</button>${changed ? `<button class="chip" data-do="clear">Undo my ${changed} ${changed === 1 ? 'change' : 'changes'}</button>` : ''}</div>
   <p style="margin-bottom:14px"><b>${short(T)}:</b> ${me.length ? me.map((p) => `${esc(p.player.name)} at ${p.pick}`).join(', ') : 'no first-round pick'}.</p>
   <div class="mk">${r.picks
@@ -211,8 +211,11 @@ self.MOCK = (() => {
     .join('')}</div>
   <p class="small dim" style="margin-top:14px">Teams weigh the consensus boards first, then their needs. Top quarterbacks go earlier than they rank, because since 2010 one has gone first every time the pre-draft top 10 included a quarterback. Trade prices follow what teams have paid for picks since 2006. The likeliest version has no trades, because any one of them is a long shot. Shuffle moves the boards around and lets teams trade. Even good mocks get most first-round picks wrong.</p>`;
   }
-  page('mock', { group: 'team', label: 'Mock draft', after: 'draft' }, draw);
-  const el = $('p-mock'),
+  // It fills a closed section on the Draft page. Old #mock links open it.
+  WR.after(() => {
+    if (WR.page === 'draft') draw($('mock-out'));
+  });
+  const el = $('mock-out'),
     again = (at) => {
       keep();
       WR.draw();

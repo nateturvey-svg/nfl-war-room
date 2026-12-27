@@ -299,7 +299,7 @@ setTimeout(() => {
           `${id} ${step} for ${t}: ${h.match(/.{0,60}(undefined|NaN|\[object).{0,40}/)?.[0]}`,
         );
       };
-      for (const id of ['mock', 'gm', 'what-if', 'players', 'cap', 'record']) {
+      for (const id of ['gm', 'what-if', 'players', 'cap', 'record']) {
         G.location.hash = '#' + id + '-' + t;
         on.hashchange();
         assert.equal(WR.page, id);
@@ -310,6 +310,7 @@ setTimeout(() => {
         ['team', 'hunt'],
         ['team', 'fa-list'],
         ['draft', 'order'],
+        ['draft', 'mock-out'],
         ['games', 'games'],
         ['record', 'sc'],
       ]) {
@@ -355,10 +356,22 @@ setTimeout(() => {
         }
       }
   });
+  test('finished games stay on This week, with the real score and only saved picks counted', () => {
+    for (const w of new Set(X.games.filter((g) => g.hs != null && g.type === 'REG').map((g) => g.week))) {
+      const h = FINALS.html(w),
+        L = X.games.filter((g) => g.week === w && g.hs != null && g.type === 'REG'),
+        saved = X.scorecard.filter((g) => g.week === w && g.saved && g.margin);
+      assert.equal(h.split('class="game"').length - 1, L.length);
+      assert(!/undefined|NaN|\[object/.test(h), `week ${w}`);
+      assert.equal(h.includes(`of ${saved.length} right`), saved.length > 0);
+    }
+    assert.equal(FINALS.html(99), '');
+  });
   test('old addresses still lead somewhere', () => {
     for (const [a, b] of [
       ['free-agents-NYJ-DT', 'team'],
-      ['order-NYJ', 'mock'],
+      ['order-NYJ', 'draft'],
+      ['mock-NYJ', 'draft'],
       ['league-NYJ', 'cap'],
       ['matchup-NYJ-BUF', 'games'],
       ['scorecard', 'record'],

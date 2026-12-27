@@ -63,6 +63,31 @@
     if (WR.page === 'record' && FX.X) draw($('sc'));
   });
 
+  // ---- this week's finished games, under the ones still to come ----
+  function finals(week) {
+    const X = FX.X,
+      L = (X?.games || []).filter((g) => g.type === 'REG' && g.week === week && g.hs != null);
+    if (!L.length) return '';
+    const rows = new Map(X.scorecard.map((g) => [g.id, g])),
+      saved = L.map((g) => rows.get(g.id)).filter((g) => g?.saved && g.margin),
+      w = saved.filter(right).length;
+    const game = (g) => {
+      const r = rows.get(g.id),
+        side = (t, k, pts, other) =>
+          `<div class="side${pts > other ? ' win' : ''}">${PX.helmet(t)}<span class="who">${k}<b>${short(t)}</b></span><span class="num">${r ? pct(t === g.home ? r.prob : 1 - r.prob) : ''}</span><span class="num">${pts}</span></div>`;
+      const ok = r && right(r),
+        t = r && (r.prob >= 0.5 ? g.home : g.away);
+      const say = !r
+        ? ''
+        : g.hs === g.as
+          ? 'A tie, so it doesn’t count either way.'
+          : `<b class="${ok ? 'good' : 'bad'}">${ok ? '✓ Right' : '✗ Wrong'}.</b> I had the ${short(t)}.${r.saved ? '' : ' <span class="dim">Worked out after the game, so it isn’t counted.</span>'}`;
+      return `<div class="game"><div>${side(g.away, '', g.as, g.hs)}${side(g.home, 'at ', g.hs, g.as)}</div><div class="say"><p>${say}</p></div></div>`;
+    };
+    return `<div class="slot"><div class="side"><b>Finished</b><span>I said</span><span>Final</span></div></div>${L.map(game).join('')}${saved.length ? `<p class="small dim" style="margin-top:10px">${w} of ${saved.length} right this week, counting only picks saved before kickoff. <a href="#record">Every pick this season</a></p>` : ''}`;
+  }
+  self.FINALS = { html: finals };
+
   // ---- what changed this week, at the top of the first page ----
   function changed() {
     const el = $('changed'),
