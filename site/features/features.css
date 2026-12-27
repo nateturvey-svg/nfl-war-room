@@ -7,6 +7,12 @@
 .fx-new .todo {
   margin: 8px 0;
 }
+@media (max-width: 860px) {
+  .fx-new {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+}
 /* scorecard */
 .weeks {
   display: flex;

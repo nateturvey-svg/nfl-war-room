@@ -1,0 +1,61 @@
+[
+ {
+  "game_id": "2026_16_CIN_IND",
+  "team": "IND",
+  "official": 4,
+  "caught": 4,
+  "missed": [],
+  "wrongly_out": [
+   "Buechele",
+   "Giddens",
+   "Key",
+   "Leonard",
+   "Ogletree",
+   "Smith"
+  ],
+  "expected_qb": "Anthony Richardson",
+  "started_qb": "Anthony Richardson",
+  "qb_right": true
+ },
+ {
+  "game_id": "2026_16_CIN_IND",
+  "team": "CIN",
+  "official": 7,
+  "caught": 7,
+  "missed": [],
+  "wrongly_out": [
+   "Tinsley"
+  ],
+  "expected_qb": "Joe Burrow",
+  "started_qb": "Joe Burrow",
+  "qb_right": true
+ },
+ {
+  "game_id": "2026_16_WAS_MIN",
+  "team": "MIN",
+  "official": 7,
+  "caught": 7,
+  "missed": [],
+  "wrongly_out": [
+   "Jak. Thomas",
+   "Murray"
+  ],
+  "expected_qb": "Kirk Cousins",
+  "started_qb": "Kirk Cousins",
+  "qb_right": true
+ },
+ {
+  "game_id": "2026_16_WAS_MIN",
+  "team": "WAS",
+  "official": 7,
+  "caught": 7,
+  "missed": [],
+  "wrongly_out": [
+   "Gulbin",
+   "Moreau"
+  ],
+  "expected_qb": "Jayden Daniels",
+  "started_qb": "Jayden Daniels",
+  "qb_right": true
+ }
+]

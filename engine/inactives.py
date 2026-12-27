@@ -7,6 +7,15 @@ data/inactives/{season}_week{NN}.json, where engine/forecast.py picks it up.
 Before a list is posted, ESPN shows last week's instead, so a list only counts
 once it differs from the team's previous one. In the rare week a team sits
 exactly the same players, the regular injury report stays in use.
+
+Even after it is posted, ESPN keeps last week's names marked alongside the new
+ones: players who sat last week, and backups who dressed but never got in. So
+only a new name, or one ESPN also lists as out injured, counts as out. The other
+leftovers go under "unsure" and keep whatever the injury report says.
+
+Each list is saved with ESPN's quarterback order, because the schedule's listed
+starter can be wrong. Both are read again in the last 35 minutes before kickoff,
+and that second look always starts an update.
 """
 import argparse
 import json
@@ -24,8 +33,11 @@ ROOT = Path(__file__).resolve().parent.parent
 FOLDER = ROOT / "data" / "inactives"
 BOARD = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates={season}&seasontype={kind}&week={week}"
 ROSTER = "https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/{event}/competitions/{event}/competitors/{team}/roster?limit=200"
+INJURIES = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event={event}"
+DEPTH = "https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/{season}/teams/{team}/depthcharts"
 CODES = {"WSH": "WAS", "LAR": "LA"}   # ESPN's team code -> ours
 BEFORE = timedelta(minutes=100)       # lists come out 90 minutes ahead
+FINAL = timedelta(minutes=35)         # the second look
 EVERY = 300                           # seconds between looks
 SHIFT = timedelta(hours=5, minutes=30)  # GitHub ends a job after six hours
 SIZE = range(2, 17)                   # a list outside this size is a glitch; ESPN adds the emergency QB and a few others
@@ -86,6 +98,27 @@ def previous(team, season, week, kind, get=get):
     return None
 
 
+def ruled_out(event, get=get):
+    """ESPN player ids it lists as out or on injured reserve for this game."""
+    ids = set()
+    for t in (get(INJURIES.format(event=event)) or {}).get("injuries", []):
+        for x in t["injuries"]:
+            links = [k["href"] for k in x["athlete"].get("links", [])]
+            pid = x["athlete"].get("id") or next((h.split("/id/")[1].split("/")[0] for h in links if "/id/" in h), None)
+            if pid and x["status"] in ("Out", "Injured Reserve"):
+                ids.add(int(pid))
+    return ids
+
+
+def quarterbacks(season, team, get=get):
+    """ESPN player ids of a team's quarterbacks, starter first."""
+    for chart in (get(DEPTH.format(season=season, team=team)) or {}).get("items", []):
+        if "qb" in chart.get("positions", {}):
+            order = sorted(chart["positions"]["qb"]["athletes"], key=lambda a: a["rank"])
+            return [int(a["athlete"]["$ref"].split("/athletes/")[1].split("?")[0]) for a in order]
+    return []
+
+
 def posted(everyone, out, before):
     """Is this a new list, or last week's still showing? With no earlier game to compare to, trust it."""
     return len(out) in SIZE and (before is None or set(out) != before & set(everyone))
@@ -118,16 +151,24 @@ def check(forecast, now=None, folder=FOLDER, get=get, log=print):
                 log(f"  {team}: ESPN doesn't list this game")
                 continue
             event, tid, _ = slates[key][team]
-            everyone, out = roster(event, tid, get)
-            old = d["teams"].get(team, {}).get("out")
+            everyone, marked = roster(event, tid, get)
+            before = previous(team, season, *key, get)
+            hurt = ruled_out(event, get)
+            out = {i: n for i, n in marked.items() if i not in (before or ()) or i in hurt}
+            unsure = {i: n for i, n in marked.items() if i not in out}
+            saved = d["teams"].get(team, {})
+            old, final = saved.get("out"), start <= now + FINAL
+            qbs = quarterbacks(season, tid, get) or saved.get("qbs", [])
             if old is not None:        # already saved: only a correction matters now
-                fresh = len(out) in SIZE and {x["espn_id"] for x in old} != set(out)
+                changed = {x["espn_id"] for x in old} != set(out) or qbs != saved.get("qbs", [])
+                fresh = len(marked) in SIZE and (changed or final and not saved.get("final"))
             else:
-                fresh = posted(everyone, out, previous(team, season, *key, get))
-            log(f"  {team}: {len(out)} listed, {'new list' if fresh else 'already saved' if old is not None else 'not posted yet'}")
+                fresh = posted(everyone, marked, before)
+            log(f"  {team}: {len(out)} out, {len(unsure)} unsure, {'new list' if fresh else 'already saved' if old is not None else 'not posted yet'}")
             if fresh:
-                d["teams"][team] = {"game_id": p["game_id"], "seen_at": iso(now),
-                                    "out": [{"espn_id": i, "name": n} for i, n in sorted(out.items())]}
+                d["teams"][team] = {"game_id": p["game_id"], "seen_at": iso(now), "final": final, "qbs": qbs,
+                                    "out": [{"espn_id": i, "name": n} for i, n in sorted(out.items())],
+                                    "unsure": [{"espn_id": i, "name": n} for i, n in sorted(unsure.items())]}
                 folder.mkdir(parents=True, exist_ok=True)
                 path(season, p["week"], folder).write_text(json.dumps(d, indent=1) + "\n", encoding="utf-8")
                 new.append(team)

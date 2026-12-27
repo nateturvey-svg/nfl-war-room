@@ -1245,7 +1245,7 @@
           .replace(
             /^\S+/,
             (m) => m[0].toUpperCase() + m.slice(1),
-          )}). Newly out: ${outText(g).replaceAll(': ', ' ')}.</p>`
+          )}). Newly out: ${outText(g).replaceAll(': ', ' ')}.${g.note ? ` ${esc(g.note)}` : ''}</p>`
       : '';
   }
   function listTable() {
@@ -1254,7 +1254,7 @@
       'lists',
       'Before and after the inactive lists',
       G.length ? `${G.length} ${G.length === 1 ? 'game' : 'games'} so far` : 'Filled in on game day',
-      `${G.length ? `<div class="scroll"><table><thead><tr><th>Game<th>Before<th>After<th>Change<th>Newly out<th>Playoff odds<th>Title odds</tr></thead><tbody>${G.map((g) => `<tr class="${[g.home, g.away].includes(S.team) ? 'mine' : ''}"><td>${esc(last(g.away))} at ${esc(last(g.home))}<br><span class="small dim">Week ${g.week}</span><td>${call(g.before, g)}<td>${call(g, g)}<td>${swung(g)}<td class="small">${outText(g)}<td class="small">${oddsText(g, 'playoffs')}<td class="small">${oddsText(g, 'champion')}</tr>`).join('')}</tbody></table></div><p class="small dim">“Before” is the last forecast made before either team posted its list. Season odds also move with other games decided or updated in between, and by a fraction of a point by chance.</p>` : '<p class="small dim">Once teams post their lists on game day, each game’s numbers from before and after are kept here.</p>'}`,
+      `${G.length ? `<div class="scroll"><table><thead><tr><th>Game<th>Before<th>After<th>Change<th>Newly out<th>Playoff odds<th>Title odds</tr></thead><tbody>${G.map((g) => `<tr class="${[g.home, g.away].includes(S.team) ? 'mine' : ''}"><td>${esc(last(g.away))} at ${esc(last(g.home))}<br><span class="small dim">Week ${g.week}</span><td>${call(g.before, g)}<td>${call(g, g)}<td>${swung(g)}<td class="small">${outText(g)}${g.note ? `. <span class="dim">${esc(g.note)}</span>` : ''}<td class="small">${oddsText(g, 'playoffs')}<td class="small">${oddsText(g, 'champion')}</tr>`).join('')}</tbody></table></div><p class="small dim">“Before” is the last forecast made before either team posted its list. Season odds also move with other games decided or updated in between, and by a fraction of a point by chance.</p>` : '<p class="small dim">Once teams post their lists on game day, each game’s numbers from before and after are kept here.</p>'}`,
     );
   }
   function argue(p, h) {

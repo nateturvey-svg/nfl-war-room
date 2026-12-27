@@ -56,6 +56,12 @@ if __name__ == "__main__":
         except Exception as e:                # the site works without it
             outside_check.clear()
             print(f"Betting favorite check skipped: {e}")
+    if not (a.offline or a.forecast):
+        from engine import list_check
+        try:
+            list_check.run()
+        except Exception as e:                # only a check on past games
+            print(f"::warning::Game-day lists not checked: {type(e).__name__}: {e}")
     if not failed:
         try:
             from scout import extras

@@ -11,20 +11,25 @@ FORECAST = {"season": 2026, "predictions": [{"game_id": "g", "week": 16, "type":
                                              "home": "WAS", "away": "LA"}]}
 
 
-def espn(now, last):
+def espn(now, last, hurt=(), qbs=(20, 21)):
     """A stand-in for ESPN. now/last: team code -> players not playing, this week and last week."""
     def get(url):
         if "scoreboard" in url:
             week = url.rsplit("=", 1)[1]
             return {"events": [{"id": week, "date": "", "competitions": [{"competitors": [
                 {"team": {"id": c, "abbreviation": c}} for c in ("WSH", "LAR")]}]}]}
+        if "depthcharts" in url:
+            order = [{"rank": n, "athlete": {"$ref": f"http://espn/athletes/{i}?lang=en"}} for n, i in enumerate(qbs, 1)]
+            return {"items": [{"positions": {"qb": {"athletes": order[::-1]}}}]}
+        if "summary" in url:
+            return {"injuries": [{"injuries": [{"status": "Out", "athlete": {"id": str(i)}} for i in hurt]}]}
         out = (now if "/events/16/" in url else last)[url.split("competitors/")[1].split("/")[0]]
         return {"entries": [{"playerId": i, "displayName": f"P{i}", "didNotPlay": i in out} for i in range(1, 50)]}
     return get
 
 
-def run(tmp_path, now, last, at=SOON):
-    return inactives.check(FORECAST, at, tmp_path, espn(now, last), log=lambda *_: None)
+def run(tmp_path, now, last, at=SOON, hurt=(), qbs=(20, 21)):
+    return inactives.check(FORECAST, at, tmp_path, espn(now, last, hurt, qbs), log=lambda *_: None)
 
 
 LAST = {"WSH": {1, 2, 3}, "LAR": {4, 5, 60}}
@@ -40,7 +45,28 @@ def test_a_new_list_is_saved_once_and_corrected_later(tmp_path):
     assert run(tmp_path, now, LAST) == ["WAS"]
     assert run(tmp_path, now, LAST) == []
     assert run(tmp_path, {**now, "WSH": {1, 2, 9, 10}}, LAST) == ["WAS"]
-    assert [p["espn_id"] for p in inactives.read(2026, 16, tmp_path)["teams"]["WAS"]["out"]] == [1, 2, 9, 10]
+    assert [p["espn_id"] for p in inactives.read(2026, 16, tmp_path)["teams"]["WAS"]["out"]] == [9, 10]
+
+
+def test_leftovers_from_last_week_are_unsure_unless_ruled_out(tmp_path):
+    # Player 1 was last week's backup quarterback and starts today; player 2 really is hurt again.
+    run(tmp_path, {"WSH": {1, 2, 9}, "LAR": {4, 5}}, LAST, hurt=[2])
+    team = inactives.read(2026, 16, tmp_path)["teams"]["WAS"]
+    assert [p["espn_id"] for p in team["out"]] == [2, 9] and [p["espn_id"] for p in team["unsure"]] == [1]
+
+
+def test_a_second_look_near_kickoff_always_updates_once(tmp_path):
+    now, late = {"WSH": {1, 2, 9}, "LAR": {4, 5}}, datetime(2026, 12, 26, 21, 0, tzinfo=UTC)
+    run(tmp_path, now, LAST)
+    assert run(tmp_path, now, LAST, late) == ["WAS"]
+    assert run(tmp_path, now, LAST, late) == []
+
+
+def test_a_new_starting_quarterback_is_saved(tmp_path):
+    now = {"WSH": {1, 2, 9}, "LAR": {4, 5}}
+    run(tmp_path, now, LAST)
+    assert run(tmp_path, now, LAST, qbs=(21, 20)) == ["WAS"]
+    assert inactives.read(2026, 16, tmp_path)["teams"]["WAS"]["qbs"] == [21, 20]
 
 
 @pytest.mark.parametrize("at", [datetime(2026, 12, 26, 19, 40, tzinfo=UTC), datetime(2026, 12, 26, 21, 31, tzinfo=UTC)])

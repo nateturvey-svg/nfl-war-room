@@ -1927,9 +1927,3 @@ body[data-section='team']:not(.front) main section::before {
     padding-top: 64px;
   }
 }
-@media (max-width: 860px) {
-  .fx-new {
-    border-bottom: 0;
-    padding-bottom: 0;
-  }
-}
