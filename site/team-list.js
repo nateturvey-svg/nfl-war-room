@@ -5,9 +5,9 @@
 const DIV=['East','North','South','West'],T='BUF MIA NE NYJ BAL CIN CLE PIT HOU IND JAX TEN DEN KC LAC LV DAL NYG PHI WAS CHI DET GB MIN ATL CAR NO TB ARI LA SEA SF'.split(' ');
 let panel=null,owner=null;
 const teams=s=>s?.tagName==='SELECT'&&s.options.length>8&&[...s.options].every(o=>T.includes(o.value)),phone=()=>matchMedia('(pointer:coarse)').matches;
-// A click on a menu's label, or anywhere on the team bar, counts as a click on the menu. Otherwise the browser opens its own list.
-const menuAt=e=>{if(phone()||!e.target.closest)return null;const s=e.target.closest('label')?.control||e.target.closest('.pick')?.querySelector('select')||e.target;return teams(s)?s:null};
-function close(back){if(!panel)return;panel.remove();panel=null;const o=owner;owner=null;if(back)(o.isConnected?o:document.querySelector(o.id?'#'+o.id:Object.entries(o.dataset).map(([k,v])=>`select[data-${k}="${v}"]`)[0]))?.focus()}
+// The team bar has a clear button over it (.open-teams). Elsewhere a click on a menu's label counts as a click on the menu.
+const menuAt=e=>{if(phone()||!e.target.closest)return null;const b=e.target.closest('.open-teams'),s=b?document.getElementById(b.dataset.for):e.target.closest('label')?.control||e.target;return teams(s)?s:null};
+function close(back){if(!panel)return;panel.remove();panel=null;const o=owner;owner=null;if(back)(document.querySelector(`.open-teams[data-for="${o.id}"]`)||(o.isConnected?o:document.querySelector(o.id?'#'+o.id:Object.entries(o.dataset).map(([k,v])=>`select[data-${k}="${v}"]`)[0])))?.focus()}
 function open(s){
   close();owner=s;panel=document.createElement('div');panel.className='teams';panel.setAttribute('role','listbox');panel.setAttribute('aria-label','Teams');
   for(let d=0;d<8;d++){const g=document.createElement('div'),h=document.createElement('b'),name=`${d<4?'AFC':'NFC'} ${DIV[d%4]}`;h.textContent=name;g.setAttribute('role','group');g.setAttribute('aria-label',name);g.append(h);
@@ -22,9 +22,9 @@ function open(s){
 document.addEventListener('mousedown',e=>{
   const s=menuAt(e);if(s&&e.button===0){e.preventDefault();owner===s?close(true):open(s)}
   else if(panel&&!panel.contains(e.target))close()});
-document.addEventListener('click',e=>{if(menuAt(e))e.preventDefault()});
+document.addEventListener('click',e=>{const s=menuAt(e);if(!s)return;e.preventDefault();if(!e.detail&&!panel)open(s)}); // no detail: a screen reader pressed it
 document.addEventListener('keydown',e=>{
-  if(!panel){if(teams(e.target)&&!phone()&&['Enter',' ','ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();open(e.target)}return}
+  if(!panel){const s=menuAt(e);if(s&&['Enter',' ','ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();open(s)}return}
   if(e.key==='Escape'){e.preventDefault();return close(true)}
   if(e.key==='Tab')return close(true);
   const all=[...panel.querySelectorAll('button')],i=all.indexOf(document.activeElement),wide=getComputedStyle(panel).gridTemplateColumns.split(' ').length;
@@ -34,4 +34,5 @@ document.addEventListener('keydown',e=>{
   if(n===null&&/^[a-z0-9]$/i.test(e.key)){const k=x=>x.textContent.toLowerCase().startsWith(e.key.toLowerCase());n=all.findIndex((x,j)=>j>i&&k(x));if(n<0)n=all.findIndex(k)}
   if(n!==null){e.preventDefault();all[n]?.focus()}});
 addEventListener('scroll',e=>{if(panel&&!panel.contains(e.target))close()},true);addEventListener('resize',()=>close());
+if(!phone())for(const b of document.querySelectorAll('.open-teams')){const s=document.getElementById(b.dataset.for);s.tabIndex=-1;s.setAttribute('aria-hidden','true');b.setAttribute('aria-label','Choose your team');b.setAttribute('aria-haspopup','listbox')}
 }
