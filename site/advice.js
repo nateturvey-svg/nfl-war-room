@@ -407,7 +407,7 @@ globalThis.Advice = (() => {
       return set
         ? [
             `Keep the core and fix the ${hole}`,
-            `${place}${odds}. ${q.name} is back next year, so the ${hole} ${hole === GROUP.OL ? 'matters' : 'matter'} more than a big trade. Don’t give up picks for one.`,
+            `${place}${odds}. ${q.name} is back next year, so the ${hole} ${hole === GROUP.OL ? 'matters' : 'matter'} more than a big trade. Don’t trade picks for a star.`,
           ]
         : [
             'Keep the core and find a quarterback',
@@ -448,78 +448,29 @@ globalThis.Advice = (() => {
       [name, why] = stance(P.best, P, t);
     return { key: P.best, close: !!P.close, other: P.other && SHORT[P.other], name, why };
   }
-  // The first thing the plan says about a team: what it does best, what it does worst, and the odd fact about its money, picks or past.
+  // What the team has to work with, under the plan's reason: money, first-round picks, and an odd fact about its past.
   function facts(t) {
-    const SAY = {
-        QB: { passing: 'passing value', accuracy: 'passing accuracy' },
-        RB: {
-          rushing: 'rushing',
-          power: 'yards after contact',
-          receiving: 'catching passes out of the backfield',
-        },
-        WR: {
-          production: 'receiver production',
-          efficiency: 'receiver efficiency',
-          separation: 'receivers getting open',
-        },
-        TE: { production: 'tight end production', efficiency: 'tight end efficiency' },
-        OL: { pass_block: 'pass protection', run_block: 'run blocking' },
-        IDL: { run_stop: 'run stopping at defensive tackle', pressure: 'pass rush from defensive tackle' },
-        EDGE: { pressure: 'pass rush off the edge', run_stop: 'run stopping off the edge' },
-        LB: {
-          run_stop: 'run stopping at linebacker',
-          coverage: 'coverage at linebacker',
-          tackling: 'tackling at linebacker',
-        },
-        CB: {
-          coverage: 'coverage at cornerback',
-          ball: 'ball skills at cornerback',
-          tackling: 'tackling at cornerback',
-        },
-        S: {
-          coverage: 'coverage at safety',
-          ball: 'ball skills at safety',
-          run_stop: 'run support at safety',
-          tackling: 'tackling at safety',
-        },
-      },
-      WEIGHT = { QB: 3, OL: 2, EDGE: 2, CB: 2, WR: 2, IDL: 1.5 },
-      L = D.positions.flatMap((p) =>
-        Object.entries(D.teams[t][p].skills).map(([k, v]) => ({
-          rank: v.rank,
-          w: WEIGHT[p] || 1,
-          say: `${ord(v.rank)} in ${SAY[p][k] || D.skills[p][k].label.toLowerCase()}`,
-        })),
-      ),
-      best = [...L].sort((a, b) => a.rank - a.w - (b.rank - b.w))[0],
-      worst = [...L].sort((a, b) => b.rank + b.w - (a.rank + a.w))[0];
-    const P = D.plans.teams[t],
-      r = room(t),
+    const r = room(t),
       place = 1 + Object.keys(D.teams).filter((x) => room(x) > r).length,
+      P = D.plans.teams[t],
+      first = D.order.filter((o) => o.owner === t && o.round === 1).map((o) => o.pick),
       top = D.order.filter((o) => o.owner === t && o.pick <= 100).length,
       dry = P.history.playoff_win ? D.season - P.history.playoff_win : 99,
-      c = [
-        [r < 0 ? 40 - r : 0, `They’re also ${m0(-r)} over next year’s cap.`],
-        [
-          place <= 5 ? 40 - place * 3 : 0,
-          `They have ${m0(r)} in cap room, ${place === 1 ? 'the most' : `${ord(place)} most`} in the league.`,
-        ],
-        [top >= 5 ? 20 + top * 2 : 0, `They have ${top} picks in the top 100.`],
-        [
-          top <= 2 ? 34 : 0,
-          `They have only ${top || 'no'} ${top === 1 ? 'pick' : 'picks'} in the top 100.`.replace(
-            'only no',
-            'no',
-          ),
-        ],
-        [
-          dry >= 9 ? 20 + Math.min(dry, 30) / 2 : 0,
-          `They haven’t won a playoff game since ${dry === 99 ? 'before 1999' : `the ${P.history.playoff_win} season`}.`,
-        ],
-        [P.history.coaches >= 4 ? 27 : 0, `They’ve had ${P.history.coaches} head coaches in 10 years.`],
-        [5, `They have ${m0(r)} in cap room and ${top} picks in the top 100.`],
-      ].sort((a, b) => b[0] - a[0])[0][1];
-    return `The ${last(t)} are ${best.say} and ${worst.say}. ${c}`;
+      money =
+        r < 0
+          ? ''
+          : `They have ${m0(r)} in cap room${place <= 5 ? `, ${place === 1 ? 'the most' : `${ord(place)} most`} in the league,` : ''}`,
+      picks = first.length ? `${first.length > 1 ? 'picks' : 'pick'} ${list(first)}` : 'no first-round pick',
+      past =
+        dry >= 9
+          ? ` They haven’t won a playoff game since ${dry === 99 ? 'before 1999' : `the ${P.history.playoff_win} season`}.`
+          : P.history.coaches >= 4
+            ? ` They’ve had ${P.history.coaches} head coaches in 10 years.`
+            : top >= 5 || top <= 2
+              ? ` ${top >= 5 ? 'They have ' + top + ' picks' : top ? `Only ${top} of their picks ${top === 1 ? 'is' : 'are'}` : 'None of their picks are'} in the top 100.`
+              : '';
+    // over the cap, the first move already gives the amount
+    return `${r >= 0 ? `${money} and ${picks}` : first.length === 1 ? `Their first-round pick is ${ord(first[0])}` : `They have ${picks}`}.${past}`;
   }
   const contending = (t) =>
     D.plans.teams[t].next >= 2 || (D.plans.teams[t].playoffs >= 0.5 && D.plans.teams[t].next >= 0);
@@ -578,7 +529,7 @@ globalThis.Advice = (() => {
             'Let him go',
             p.ir ? 'too much to pay for a player coming off an injury' : 'replaceable at the price',
           );
-        else if (age > limit) say('Let him go', `age ${age} doesn’t fit the plan`);
+        else if (age > limit) say('Let him go', `at ${age}, he’s replaceable at the price`);
         else if (!tagged && taggable(p) && v >= 70 && left > D.room.tags[p.pos]) {
           tagged = true;
           say('Tag or extend', `the tag costs ${m1(D.room.tags[p.pos])} and buys time for a long deal`);
@@ -804,8 +755,12 @@ globalThis.Advice = (() => {
       tr = trades()[t],
       R = D.room.teams[t],
       hard = sells(t),
-      dot = (n) => n + (n.endsWith('.') ? '' : '.');
-    const cuts = R.cuts.filter((c) => !tr.sell.some((v) => v.id === c.id) && c.name !== q.name),
+      dot = (n) => n + (n.endsWith('.') ? '' : '.'),
+      fix = ranked(t).find((p) => p !== 'QB'); // never cut at the spot the headline wants to fix
+    const cuts = R.cuts.filter(
+        (c) =>
+          !tr.sell.some((v) => v.id === c.id) && c.name !== q.name && !(w.key !== 'tear' && c.pos === fix),
+      ),
       steps = [];
     if (room(t) < 0)
       steps.push(

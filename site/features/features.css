@@ -1,11 +1,17 @@
 /* Styles for the pages in this folder. Colours and boxes come from style.css. */
 .fx-new {
-  background: var(--soft);
-  padding: 16px 20px;
-  margin: 0 0 26px;
+  padding: 0 0 20px;
+  margin: 0 0 24px;
+  border-bottom: 2px solid var(--line);
 }
 .fx-new .todo {
   margin: 8px 0;
+}
+@media (max-width: 860px) {
+  .fx-new {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
 }
 /* scorecard */
 .weeks {
@@ -547,7 +553,7 @@
   font-size: 32px;
   line-height: 1.05;
 }
-.ranks > div {
+.talk .ranks > div {
   display: grid;
   grid-template-columns: 150px minmax(0, 1fr) 44px;
   gap: 14px;
@@ -555,7 +561,7 @@
   margin-bottom: 14px;
   line-height: 1.2;
 }
-.ranks b {
+.talk .ranks b {
   text-align: right;
 }
 .scale {
@@ -610,7 +616,7 @@
   }
 }
 @media (max-width: 600px) {
-  .ranks > div {
+  .talk .ranks > div {
     grid-template-columns: 112px minmax(0, 1fr) 40px;
     gap: 10px;
   }

@@ -184,7 +184,7 @@ self.MOCK = (() => {
         down = hi === p.pick ? p.team : t.owner,
         c = MOCK.price(r.order, up, lo, hi);
       return `<div class="mk-edit"><label class="small">Take someone else<br><select data-take="${p.pick}">${L.map((x) => `<option value="${esc(x.name)}"${x === p.player ? ' selected' : ''}>${ord(x.rank)}. ${esc(x.name)}, ${dt(x.pos)}</option>`).join('')}</select></label>
-    <div><label class="small">Or trade this pick for<br><select data-offer>${others.map((o) => `<option value="${o.pick}"${o === t ? ' selected' : ''}>Pick ${o.pick}, ${short(o.owner)}</option>`).join('')}</select></label><p class="small" style="margin:6px 4px">The ${short(up)} move up to ${hi} and add ${list(c.add)}.</p><button class="chip" data-deal='${esc(JSON.stringify({ up, down, from: lo, to: hi, add: c.add.map(({ pick, future, round, from, value }) => ({ pick, future, round, from, value })) }))}'>Make the trade</button></div></div>`;
+    <div><label class="small">Or trade this pick for<br><select data-offer>${others.map((o) => `<option value="${o.pick}"${o === t ? ' selected' : ''}>Pick ${o.pick}, ${short(o.owner)}</option>`).join('')}</select></label><p class="small" style="margin:6px 4px">The ${short(up)} move up to ${hi} and add ${list(c.add)}.</p><button class="chip go" data-deal='${esc(JSON.stringify({ up, down, from: lo, to: hi, add: c.add.map(({ pick, future, round, from, value }) => ({ pick, future, round, from, value })) }))}'>Make the trade</button></div></div>`;
     };
     const needs = (t) =>
       ranked(t)

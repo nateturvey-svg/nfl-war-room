@@ -112,8 +112,10 @@
         [
           [m1(p.cap), 'cap hit'],
           [
-            `<span class="${s > 0 ? 'good' : 'bad'}">${m1(Math.abs(s))}</span>`,
-            s > 0 ? 'saved if cut' : 'cost to cut',
+            Math.abs(s) < 0.05
+              ? 'Nothing'
+              : `<span class="${s > 0 ? 'good' : 'bad'}">${m1(Math.abs(s))}</span>`,
+            s > -0.05 ? 'saved if cut' : 'cost to cut',
           ],
           [m1(Math.max(0, p.dead)), 'dead money'],
         ],

@@ -438,7 +438,7 @@ header {
   background: #3a9d46;
   border-bottom: 4px solid var(--k);
   padding-top: 20px;
-  padding-bottom: 272px;
+  padding-bottom: 296px;
 }
 #scene {
   position: absolute;
@@ -595,7 +595,7 @@ body:not(.front) main {
   padding-top: 10px;
 }
 .no-team main {
-  padding-top: 24px !important;
+  padding-top: 24px;
 }
 /* pages sit on the field as boxes */
 main {
@@ -701,9 +701,17 @@ main section,
   font-size: 14px;
   line-height: 1.3;
   padding: 1px 6px;
-  background: var(--first);
-  color: var(--k);
+  background: var(--soft);
+  color: var(--ink);
   font-weight: 600;
+}
+.posbox {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 39px;
+  background: var(--soft);
+  font: 400 24px/1 var(--title);
 }
 .two {
   display: grid;
@@ -961,8 +969,8 @@ details[open] > summary::before {
   color: light-dark(#fff, #10121c);
 }
 .tag.cold {
-  background: light-dark(#1f63d8, #8bb8ff);
-  color: light-dark(#fff, #10121c);
+  background: var(--soft);
+  color: var(--dim);
 }
 .tag.new {
   background: light-dark(#17723a, #6fdc8c);
@@ -1020,8 +1028,7 @@ details[open] > summary::before {
   display: flex;
   gap: 16px;
   align-items: center;
-  background: var(--soft);
-  padding: 12px 16px;
+  padding: 4px 0;
 }
 .sure .num {
   font-size: 52px;
@@ -1162,7 +1169,7 @@ details[open] > summary::before {
 }
 @media (max-width: 860px) {
   #hero {
-    padding-bottom: 216px;
+    padding-bottom: 260px;
   }
 }
 @media (max-width: 600px) {
@@ -1170,8 +1177,8 @@ details[open] > summary::before {
     font-size: 16px;
   }
   #hero {
-    padding-top: 30px;
-    padding-bottom: 170px;
+    padding-top: 0;
+    padding-bottom: 266px;
   }
   .pick {
     padding: 8px 12px;
@@ -1182,11 +1189,12 @@ details[open] > summary::before {
     height: 45px;
   }
   #stats div {
-    flex-basis: 40%;
-    padding: 8px 10px;
+    flex-basis: 30%;
+    padding: 8px;
+    font-size: 14.5px;
   }
   #stats .num {
-    font-size: 34px;
+    font-size: 30px;
   }
   .slot,
   .game {
@@ -1195,9 +1203,6 @@ details[open] > summary::before {
   .side {
     grid-template-columns: 32px minmax(0, 1fr) 54px 42px;
     gap: 0 8px;
-  }
-  .side .qb {
-    display: none;
   }
   .say summary {
     min-height: 40px;
@@ -1317,8 +1322,11 @@ details[open] > summary::before {
 }
 @media (max-width: 600px) {
   nav a {
-    padding: 0 8px;
+    padding: 0 7px;
     font-size: 16px;
+  }
+  #tabs a {
+    padding-inline: 6px;
   }
   .menu .band {
     padding-inline: 10px;
@@ -1653,5 +1661,269 @@ a.to:hover {
   }
   .moves {
     gap: 8px 24px;
+  }
+}
+
+/* this week: the win chance as one bar in the two teams' colours */
+.split {
+  display: flex;
+  gap: 3px;
+  height: 8px;
+  margin: 6px 0 4px;
+}
+.split i {
+  box-shadow: inset 0 0 0 1px rgb(127 135 170 / 0.55);
+}
+.edge {
+  font-size: 16px;
+}
+/* your team's game: both helmets on the field */
+.kick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 18px 8px 14px;
+  color: #fff;
+  text-align: center;
+  background:
+    linear-gradient(#fff, #fff) center/3px 100% no-repeat,
+    repeating-linear-gradient(90deg, var(--grass) 0 28px, var(--grass2) 28px 56px);
+}
+.kick > div {
+  display: grid;
+  justify-items: center;
+}
+.kick .helm {
+  width: 100px;
+  height: 75px;
+}
+.kick .num {
+  font-size: 56px;
+  margin-top: 8px;
+  text-shadow: 3px 3px 0 var(--k);
+}
+.kick b {
+  font-size: 19px;
+}
+.kick b,
+.kick .small {
+  text-shadow: 1px 1px 0 var(--k);
+}
+.kick a.to {
+  text-decoration-color: rgb(255 255 255 / 0.6);
+}
+.kick a.to:hover {
+  color: #fff;
+}
+.slot .side > b:only-child {
+  grid-column: 1/-1;
+  text-align: left;
+}
+.game.my {
+  --on: transparent;
+  align-items: start;
+}
+.game.my .split {
+  height: 12px;
+}
+.thin {
+  display: none;
+}
+/* pages about one team wear its helmet stripe */
+body[data-section='team']:not(.front) main section::before {
+  content: '';
+  display: block;
+  height: 12px;
+  margin: -22px calc(-1 * clamp(12px, 2vw, 28px)) 22px;
+  background: linear-gradient(var(--tm) 0 4px, var(--tm2) 4px 8px, var(--tm) 8px);
+}
+@media (max-width: 600px) {
+  .wide {
+    display: none;
+  }
+  .thin {
+    display: inline;
+  }
+  .posbox {
+    width: 40px;
+    height: 30px;
+    font-size: 20px;
+    align-self: start;
+  }
+  /* full width: no frame around the page */
+  main.band,
+  body:not(.front) main.band,
+  .no-team main.band {
+    padding: 0;
+  }
+  main section,
+  #status {
+    margin: 0;
+    padding: 22px 16px 40px;
+  }
+  .front main section {
+    box-shadow: none;
+  }
+  body[data-section='team']:not(.front) main section::before {
+    margin-inline: -16px;
+  }
+  /* the team menu is the helmet in the sticky bar, so the wide team bar goes */
+  body:not(.front) header {
+    display: none;
+  }
+  #bar-team {
+    width: 58px;
+    justify-content: flex-start;
+    padding-left: 6px;
+  }
+  #bar-team::after {
+    content: '';
+    width: 9px;
+    height: 6px;
+    margin-left: -3px;
+    background:
+      linear-gradient(#ffc91f, #ffc91f) 0 0/9px 2px no-repeat,
+      linear-gradient(#ffc91f, #ffc91f) 2px 2px/5px 2px no-repeat,
+      linear-gradient(#ffc91f, #ffc91f) 4px 4px/1px 2px no-repeat;
+  }
+  .player .who {
+    position: relative;
+    padding-right: 30px;
+  }
+  .player .who .star {
+    position: absolute;
+    top: 0;
+    right: -4px;
+  }
+  .kick .helm {
+    width: 80px;
+    height: 60px;
+  }
+}
+
+#plan-tabs {
+  margin-bottom: 14px;
+}
+.player .rank {
+  font-size: 30px;
+  justify-self: center;
+}
+.capbar .p span {
+  font-size: 13.5px;
+}
+@media (max-width: 600px) {
+  .front #stats .own,
+  .capbar .p span,
+  table .more {
+    display: none;
+  }
+  .ranked .player > summary {
+    grid-template-columns: 34px minmax(0, 1fr) 74px;
+    min-height: 64px;
+  }
+  .ranked .score2 {
+    display: none;
+  }
+  #subtabs a {
+    padding-inline: 5px;
+  }
+}
+/* dark team colours stay visible on a dark page */
+#sb .meter i {
+  box-shadow: inset 0 0 0 1px light-dark(transparent, rgb(255 255 255 / 0.45));
+}
+.unpicked #extra {
+  margin-left: auto;
+}
+/* games sit two across on a wide screen */
+@media (min-width: 861px) {
+  #games {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 40px;
+  }
+  #games .slot {
+    grid-column: 1/-1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #games .game {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  #games .slot span {
+    display: none;
+  }
+}
+.say .at {
+  margin-left: auto;
+  color: var(--dim);
+  font-weight: 450;
+}
+@media (max-width: 600px) {
+  #sc td,
+  #sc th {
+    padding-inline: 3px;
+    font-size: 15px;
+  }
+}
+.say summary {
+  width: 100%;
+}
+.say .at {
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .say summary {
+    font-size: 14.5px;
+    gap: 6px;
+  }
+}
+@media (max-width: 600px) {
+  .front .score {
+    width: 100%;
+    box-shadow: none;
+    border-bottom: 4px solid var(--k);
+  }
+  .front #run-play {
+    top: auto;
+    height: 266px;
+  }
+  #run-play span {
+    height: 30px;
+    font-size: 14.5px;
+  }
+  #scene {
+    bottom: 30px;
+  }
+  .front #stats div {
+    flex: 1 1 0;
+    padding: 6px 8px 8px;
+    font-size: 13.5px;
+  }
+}
+/* a section's hint sits on its own line, under its title */
+@media (max-width: 600px) {
+  .fold > summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 10px;
+    padding-block: 10px;
+    align-items: center;
+  }
+  .fold > summary > span {
+    grid-column: 2;
+  }
+}
+.tag {
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .front #hero {
+    padding-inline: 0;
+  }
+  .front .pick {
+    padding: 4px 16px;
+  }
+  body[data-section='start'] #hero {
+    padding-top: 64px;
   }
 }

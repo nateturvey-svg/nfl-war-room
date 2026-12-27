@@ -70,7 +70,7 @@ G.fetch = async (f) => {
   const p = path.join(dir, f);
   return { ok: fs.existsSync(p), json: async () => JSON.parse(fs.readFileSync(p)) };
 };
-G.PX = { helmet: (t) => `<img alt="${t}">`, scene() {}, color: () => '#000' };
+G.PX = { helmet: (t) => `<img alt="${t}">`, scene() {}, color: () => '#000', pair: () => ['#000', '#fff'] };
 const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8'),
   files = [...html.matchAll(/<script src="([^"]+)"/g)]
     .map((m) => m[1].split('?')[0])

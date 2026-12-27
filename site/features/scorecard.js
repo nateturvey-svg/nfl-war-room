@@ -29,8 +29,10 @@
       offW = off.filter(right).length,
       upset = G.filter((g) => !right(g)).sort((x, y) => Math.abs(y.prob - 0.5) - Math.abs(x.prob - 0.5))[0];
     const all = tally(G);
-    el.innerHTML = `<p>That’s ${all.w} of ${all.n}. Betting favorites won ${pct(all.fw / all.fn)} of the same games. ${off.length ? `In the ${off.length} games where I went against the favorite, I was right ${offW} ${offW === 1 ? 'time' : 'times'}.` : ''}</p>
-  <p style="margin-top:8px"><b>Not all of these are real predictions.</b> ${a.n ? `${a.n === 1 ? `One pick was saved before kickoff, and it was ${a.w ? 'right' : 'wrong'}.` : `${a.n} picks were saved before kickoff, and ${a.w} of them ${a.w === 1 ? 'was' : 'were'} right.`}${a.n < 20 ? ' That’s too few to judge.' : ''}` : `I started saving picks before kickoff ${X.first_saved ? `on ${when(X.first_saved)}` : 'this week'}, and none of those games has finished yet.`} The other ${b.n} were worked out afterwards from earlier games. Those knew who started at quarterback, which is a little easier.</p>
+    // most of the season was filled in afterwards, so the headline says so until real picks outnumber the replay
+    if (a.n < b.n) $('rec-title').textContent = `${pct(all.w / all.n)} right in a replay of this season`;
+    el.innerHTML = `<p>${all.w} of ${all.n} games. Betting favorites won ${pct(all.fw / all.fn)} of the same games. ${off.length ? `In the ${off.length} games where I went against the favorite, I was right ${offW} ${offW === 1 ? 'time' : 'times'}.` : ''}</p>
+  <p style="margin-top:8px">${a.n ? `${a.n === 1 ? `<b>Only one pick was locked in before kickoff so far</b>, and it was ${a.w ? 'right' : 'wrong'}.` : `<b>${a.n < b.n ? 'Only ' : ''}${a.n} picks were locked in before kickoff so far</b>, and I got ${a.w} right.`}${a.n < 20 ? ' That’s too few to judge.' : ''}` : `I started saving picks before kickoff ${X.first_saved ? `on ${when(X.first_saved)}` : 'this week'}, and none of those games has finished yet.`} The other ${b.n} were worked out afterwards from earlier games. Those knew who started at quarterback, which is a little easier.</p>
   <div class="weeks" role="img" aria-label="Share of games picked right each week">${[...W]
     .reverse()
     .map((w) => {
@@ -42,13 +44,13 @@
   <p class="small dim">Ties are left out. Betting lines never go into a prediction.</p>
   <label class="row" style="margin-top:22px">Every pick from week <select id="sc-week">${WR.opts(W, open)}</select></label>
   ${table(
-    ['Game', 'My pick', '#Chance', '#Result', 'Betting favorite'],
+    ['Game', 'My pick', 'Result', 'Favorite'],
     G.filter((g) => g.week === open).map((g) => {
       const p = g.prob >= 0.5,
         t = p ? g.home : g.away,
         win = g.margin > 0 ? g.home : g.away,
         f = g.line ? (g.line > 0 ? g.home : g.away) : null;
-      return `<tr class="${[g.home, g.away].includes(S.team) ? 'mine' : ''}"><td>${short(g.away)} at ${short(g.home)}${g.saved ? ' <span class="tag new">Saved</span>' : X.missed.includes(g.id) ? ' <span class="small dim">not saved in time</span>' : ''}<td><b class="${right(g) ? 'good' : 'bad'}">${right(g) ? '✓' : '✗'}</b> ${short(t)}<td class="n">${pct(Math.max(g.prob, 1 - g.prob))}<td class="n">${short(win)} by ${Math.abs(g.margin)}<td>${f ? `<span class="${favRight(g) ? 'good' : 'bad'}">${favRight(g) ? '✓' : '✗'}</span> ${short(f)} by ${Math.abs(g.line)}` : '<span class="dim">Even</span>'}</tr>`;
+      return `<tr class="${[g.home, g.away].includes(S.team) ? 'mine' : ''}"><td>${short(g.away)} at ${short(g.home)}${g.saved ? ' <br><span class="small dim">locked in</span>' : ''}<td><b class="${right(g) ? 'good' : 'bad'}">${right(g) ? '✓' : '✗'}</b>&nbsp;${short(t)}<br><span class="small dim">${pct(Math.max(g.prob, 1 - g.prob))}</span><td>${short(win)}<br><span class="small dim">by ${Math.abs(g.margin)}</span><td>${f ? `<span class="${favRight(g) ? 'good' : 'bad'}">${favRight(g) ? '✓' : '✗'}</span>&nbsp;${short(f)}<br><span class="small dim">by ${Math.abs(g.line)}</span>` : '<span class="dim">Even</span>'}</tr>`;
     }),
   )}
   ${upset ? `<p style="margin-top:16px"><b>Biggest miss so far:</b> ${short(upset.prob >= 0.5 ? upset.home : upset.away)}, ${pct(Math.max(upset.prob, 1 - upset.prob))} to win in Week ${upset.week}, lost to the ${short(upset.margin > 0 ? upset.home : upset.away)} by ${Math.abs(upset.margin)}.</p>` : ''}`;
