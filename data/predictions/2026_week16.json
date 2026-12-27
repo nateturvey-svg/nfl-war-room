@@ -88,7 +88,7 @@
     },
     "saved_at": "2026-12-26T18:51Z"
    },
-   "note": "Andrew Ogletree, Tim Smith and Arden Key were counted as out by mistake. They were active."
+   "note": "The list ESPN showed that day still had names from the week before. Six Colts (Arden Key, Tim Smith, Drew Ogletree, Riley Leonard, DJ Giddens, Shane Buechele) and one Bengal (Tinsley) were counted out but were active."
   },
   {
    "game_id": "2026_16_WAS_MIN",
@@ -168,7 +168,8 @@
      ]
     },
     "saved_at": "2026-12-26T20:16Z"
-   }
+   },
+   "note": "The list ESPN showed that day still had names from the week before. Two Vikings (Kyler Murray, Jak. Thomas) and two Commanders (Gulbin, Moreau) were counted out but were active. None of them played a snap on offense or defense."
   },
   {
    "game_id": "2026_16_ARI_NO",
