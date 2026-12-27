@@ -78,3 +78,8 @@ If a source fails or a number looks wrong, the last good copy stays.
 Most of it comes from [nflverse](https://github.com/nflverse/nflverse-data) and
 [sportsdataverse](https://github.com/sportsdataverse/sportsdataverse-data).
 [Where the numbers come from](docs/how-it-works.md#where-the-numbers-come-from) lists the rest.
+
+## License
+
+The code is under the [MIT license](LICENSE). That doesn't cover Tejas Naik's original app, which is in this repo's early
+commits, or the downloaded data, which belongs to its sources.
