@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 17,
- "locked_at": "2026-12-27T23:56Z",
+ "locked_at": "2026-12-28T00:01Z",
  "games": [
   {
    "game_id": "2026_17_BAL_CIN",
@@ -23,7 +23,7 @@
    "odds": {
     "CIN": {
      "playoffs": 0.9982,
-     "champion": 0.0551
+     "champion": 0.0552
     },
     "BAL": {
      "playoffs": 0.0,
@@ -48,7 +48,7 @@
     ]
    },
    "kickoff": "2027-01-01T01:15Z",
-   "saved_at": "2026-12-27T23:56Z"
+   "saved_at": "2026-12-28T00:01Z"
   },
   {
    "game_id": "2026_17_WAS_JAX",
@@ -93,7 +93,7 @@
     ]
    },
    "kickoff": "2027-01-02T21:30Z",
-   "saved_at": "2026-12-27T23:56Z"
+   "saved_at": "2026-12-28T00:01Z"
   },
   {
    "game_id": "2026_17_KC_LAC",
@@ -119,7 +119,7 @@
     },
     "KC": {
      "playoffs": 0.9952,
-     "champion": 0.039
+     "champion": 0.0389
     }
    },
    "out": {
@@ -135,7 +135,7 @@
     ]
    },
    "kickoff": "2027-01-03T01:00Z",
-   "saved_at": "2026-12-27T23:56Z"
+   "saved_at": "2026-12-28T00:01Z"
   },
   {
    "game_id": "2026_17_BUF_MIA",
@@ -161,7 +161,7 @@
     },
     "BUF": {
      "playoffs": 1.0,
-     "champion": 0.2504
+     "champion": 0.2503
     }
    },
    "out": {
@@ -180,7 +180,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-27T23:56Z"
+   "saved_at": "2026-12-28T00:01Z"
   },
   {
    "game_id": "2026_17_IND_CLE",
@@ -229,7 +229,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-27T23:56Z"
+   "saved_at": "2026-12-28T00:01Z"
   },
   {
    "game_id": "2026_17_LA_TB",
@@ -271,7 +271,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-27T23:56Z"
+   "saved_at": "2026-12-28T00:01Z"
   },
   {
    "game_id": "2026_17_MIN_NYJ",
@@ -314,7 +314,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-27T23:56Z"
+   "saved_at": "2026-12-28T00:01Z"
   },
   {
    "game_id": "2026_17_NO_ATL",
@@ -361,7 +361,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-27T23:56Z"
+   "saved_at": "2026-12-28T00:01Z"
   },
   {
    "game_id": "2026_17_NYG_DAL",
@@ -397,7 +397,8 @@
      "Otito Ogbonnia",
      "Von Miller",
      "LT Overton",
-     "T.J. Bass"
+     "T.J. Bass",
+     "Justin Barron"
     ],
     "NYG": [
      "Bryan Hudson",
@@ -409,7 +410,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-27T23:56Z"
+   "saved_at": "2026-12-28T00:01Z"
   },
   {
    "game_id": "2026_17_PIT_TEN",
@@ -455,7 +456,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-27T23:56Z"
+   "saved_at": "2026-12-28T00:01Z"
   },
   {
    "game_id": "2026_17_SEA_CAR",
@@ -497,7 +498,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-27T23:56Z"
+   "saved_at": "2026-12-28T00:01Z"
   },
   {
    "game_id": "2026_17_LV_ARI",
@@ -545,7 +546,7 @@
     ]
    },
    "kickoff": "2027-01-03T21:05Z",
-   "saved_at": "2026-12-27T23:56Z"
+   "saved_at": "2026-12-28T00:01Z"
   },
   {
    "game_id": "2026_17_DET_CHI",
@@ -590,7 +591,7 @@
     ]
    },
    "kickoff": "2027-01-03T21:25Z",
-   "saved_at": "2026-12-27T23:56Z"
+   "saved_at": "2026-12-28T00:01Z"
   },
   {
    "game_id": "2026_17_PHI_SF",
@@ -641,7 +642,7 @@
     ]
    },
    "kickoff": "2027-01-03T21:25Z",
-   "saved_at": "2026-12-27T23:56Z"
+   "saved_at": "2026-12-28T00:01Z"
   }
  ],
  "missed": []

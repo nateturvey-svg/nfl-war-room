@@ -997,7 +997,7 @@
   },
   "DAL": {
    "game_id": "2026_16_JAX_DAL",
-   "seen_at": "2026-12-27T23:56Z",
+   "seen_at": "2026-12-28T00:00Z",
    "final": false,
    "qbs": [
     2577417,
@@ -1009,12 +1009,20 @@
      "name": "Hooker"
     },
     {
+     "espn_id": 4362066,
+     "name": "Klein"
+    },
+    {
      "espn_id": 4367210,
      "name": "Ogbonnia"
     },
     {
      "espn_id": 4426332,
      "name": "Z. Pickens"
+    },
+    {
+     "espn_id": 4429249,
+     "name": "Barron"
     }
    ],
    "unsure": [
@@ -1023,16 +1031,8 @@
      "name": "Leverett"
     },
     {
-     "espn_id": 4362066,
-     "name": "Klein"
-    },
-    {
      "espn_id": 4426875,
      "name": "Howell"
-    },
-    {
-     "espn_id": 4429249,
-     "name": "Barron"
     },
     {
      "espn_id": 4595352,

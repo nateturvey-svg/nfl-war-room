@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 16,
- "locked_at": "2026-12-27T23:56Z",
+ "locked_at": "2026-12-28T00:01Z",
  "games": [
   {
    "game_id": "2026_16_CIN_IND",
@@ -820,7 +820,7 @@
    "date": "2026-12-27",
    "time": "20:20",
    "neutral": false,
-   "home_prob": 0.4285,
+   "home_prob": 0.4237,
    "home_qb": "Dak Prescott",
    "away_qb": "Trevor Lawrence",
    "inactives": true,
@@ -830,7 +830,7 @@
    ],
    "home_score": 25,
    "away_score": 27,
-   "margin": -2.0157,
+   "margin": -2.1528,
    "wind": null,
    "odds": {
     "DAL": {
@@ -849,7 +849,8 @@
      "Otito Ogbonnia",
      "Von Miller",
      "LT Overton",
-     "T.J. Bass"
+     "T.J. Bass",
+     "Justin Barron"
     ],
     "JAX": [
      "Walker Little",
@@ -861,7 +862,7 @@
     ]
    },
    "kickoff": "2026-12-28T01:20Z",
-   "saved_at": "2026-12-27T23:56Z",
+   "saved_at": "2026-12-28T00:01Z",
    "before": {
     "home_prob": 0.4253,
     "home_score": 25,
@@ -940,7 +941,7 @@
     ]
    },
    "kickoff": "2026-12-29T01:15Z",
-   "saved_at": "2026-12-27T23:56Z"
+   "saved_at": "2026-12-28T00:01Z"
   }
  ],
  "missed": [
