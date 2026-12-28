@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27",
- "trades": "2026-12-27",
+ "updated": "2026-12-28",
+ "trades": "2026-12-28",
  "sources": [
   {
    "name": "The Draft Room, consensus of public boards and mocks",
@@ -16,7 +16,7 @@
   },
   {
    "name": "DraftTek's own board",
-   "updated": "2026-12-26",
+   "updated": "2026-12-28",
    "ok": true,
    "note": "297 players"
   },
@@ -28,13 +28,13 @@
   },
   {
    "name": "Draftanomics declaration tracker",
-   "updated": "2026-12-27",
+   "updated": "2026-12-28",
    "ok": true,
    "note": "64 declared, 90 returning"
   },
   {
    "name": "Traded picks (Wikipedia)",
-   "updated": "2026-12-27",
+   "updated": "2026-12-28",
    "ok": true,
    "note": "69 picks in 7 rounds have changed hands. Rounds 5 to 7 are approximate until the official order is out, 11 of them best guesses"
   },

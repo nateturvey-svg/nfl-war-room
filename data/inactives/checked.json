@@ -205,5 +205,77 @@
   "expected_qb": "Baker Mayfield",
   "started_qb": "Baker Mayfield",
   "qb_right": true
+ },
+ {
+  "game_id": "2026_16_TEN_LV",
+  "team": "LV",
+  "official": 7,
+  "caught": 7,
+  "missed": [],
+  "wrongly_out": [],
+  "expected_qb": "Fernando Mendoza",
+  "started_qb": "Fernando Mendoza",
+  "qb_right": true
+ },
+ {
+  "game_id": "2026_16_TEN_LV",
+  "team": "TEN",
+  "official": 7,
+  "caught": 6,
+  "missed": [
+   "DeMonte Capehart"
+  ],
+  "wrongly_out": [],
+  "expected_qb": "Cam Ward",
+  "started_qb": "Cam Ward",
+  "qb_right": true
+ },
+ {
+  "game_id": "2026_16_SF_KC",
+  "team": "KC",
+  "official": 7,
+  "caught": 6,
+  "missed": [
+   "Fred Johnson"
+  ],
+  "wrongly_out": [],
+  "expected_qb": "Patrick Mahomes",
+  "started_qb": "Patrick Mahomes",
+  "qb_right": true
+ },
+ {
+  "game_id": "2026_16_SF_KC",
+  "team": "SF",
+  "official": 6,
+  "caught": 6,
+  "missed": [],
+  "wrongly_out": [],
+  "expected_qb": "Brock Purdy",
+  "started_qb": "Brock Purdy",
+  "qb_right": true
+ },
+ {
+  "game_id": "2026_16_JAX_DAL",
+  "team": "DAL",
+  "official": 5,
+  "caught": 5,
+  "missed": [],
+  "wrongly_out": [],
+  "expected_qb": "Dak Prescott",
+  "started_qb": "Dak Prescott",
+  "qb_right": true
+ },
+ {
+  "game_id": "2026_16_JAX_DAL",
+  "team": "JAX",
+  "official": 7,
+  "caught": 6,
+  "missed": [
+   "Jalen Huskey"
+  ],
+  "wrongly_out": [],
+  "expected_qb": "Trevor Lawrence",
+  "started_qb": "Trevor Lawrence",
+  "qb_right": true
  }
 ]
