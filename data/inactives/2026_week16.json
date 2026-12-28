@@ -997,8 +997,8 @@
   },
   "DAL": {
    "game_id": "2026_16_JAX_DAL",
-   "seen_at": "2026-12-28T00:00Z",
-   "final": false,
+   "seen_at": "2026-12-28T00:45Z",
+   "final": true,
    "qbs": [
     2577417,
     4426875
@@ -1042,8 +1042,8 @@
   },
   "JAX": {
    "game_id": "2026_16_JAX_DAL",
-   "seen_at": "2026-12-28T00:11Z",
-   "final": false,
+   "seen_at": "2026-12-28T00:45Z",
+   "final": true,
    "qbs": [
     4360310,
     4889929
