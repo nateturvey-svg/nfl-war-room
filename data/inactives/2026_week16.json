@@ -1092,6 +1092,113 @@
      "name": "CJ Williams"
     }
    ]
+  },
+  "DET": {
+   "game_id": "2026_16_NYG_DET",
+   "seen_at": "2026-12-28T23:49Z",
+   "final": false,
+   "qbs": [
+    3046779,
+    3044720
+   ],
+   "out": [
+    {
+     "espn_id": 4689333,
+     "name": "Wheat"
+    },
+    {
+     "espn_id": 5093004,
+     "name": "Abney II"
+    },
+    {
+     "espn_id": 5123663,
+     "name": "TeSlaa"
+    }
+   ],
+   "unsure": [
+    {
+     "espn_id": 3044720,
+     "name": "Dobbs"
+    },
+    {
+     "espn_id": 4035270,
+     "name": "Cochran"
+    },
+    {
+     "espn_id": 4046165,
+     "name": "Morrissey"
+    },
+    {
+     "espn_id": 4361529,
+     "name": "Pacheco"
+    },
+    {
+     "espn_id": 4361861,
+     "name": "Lacy"
+    },
+    {
+     "espn_id": 4566092,
+     "name": "Rakestraw Jr."
+    },
+    {
+     "espn_id": 4912274,
+     "name": "Vaki"
+    },
+    {
+     "espn_id": 5081450,
+     "name": "Miller"
+    }
+   ]
+  },
+  "NYG": {
+   "game_id": "2026_16_NYG_DET",
+   "seen_at": "2026-12-28T23:49Z",
+   "final": false,
+   "qbs": [
+    4433970,
+    2969939,
+    4689114
+   ],
+   "out": [
+    {
+     "espn_id": 3929936,
+     "name": "Runyan"
+    },
+    {
+     "espn_id": 4040655,
+     "name": "Mooney"
+    },
+    {
+     "espn_id": 4242547,
+     "name": "Adebo"
+    },
+    {
+     "espn_id": 4428328,
+     "name": "Banks"
+    },
+    {
+     "espn_id": 4590292,
+     "name": "Fidone II"
+    }
+   ],
+   "unsure": [
+    {
+     "espn_id": 13976,
+     "name": "Miller"
+    },
+    {
+     "espn_id": 4870914,
+     "name": "Mauigoa"
+    },
+    {
+     "espn_id": 5082353,
+     "name": "Davis"
+    },
+    {
+     "espn_id": 5082424,
+     "name": "Zvada"
+    }
+   ]
   }
  }
 }

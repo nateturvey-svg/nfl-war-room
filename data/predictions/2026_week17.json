@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 17,
- "locked_at": "2026-12-28T12:28Z",
+ "locked_at": "2026-12-28T23:50Z",
  "games": [
   {
    "game_id": "2026_17_BAL_CIN",
@@ -22,8 +22,8 @@
    "wind": null,
    "odds": {
     "CIN": {
-     "playoffs": 0.9983,
-     "champion": 0.0498
+     "playoffs": 0.998,
+     "champion": 0.0496
     },
     "BAL": {
      "playoffs": 0.0,
@@ -48,7 +48,7 @@
     ]
    },
    "kickoff": "2027-01-01T01:15Z",
-   "saved_at": "2026-12-28T12:28Z"
+   "saved_at": "2026-12-28T23:49Z"
   },
   {
    "game_id": "2026_17_WAS_JAX",
@@ -70,10 +70,10 @@
    "odds": {
     "JAX": {
      "playoffs": 1.0,
-     "champion": 0.0832
+     "champion": 0.0833
     },
     "WAS": {
-     "playoffs": 0.1811,
+     "playoffs": 0.1807,
      "champion": 0.0051
     }
    },
@@ -91,7 +91,7 @@
     ]
    },
    "kickoff": "2027-01-02T21:30Z",
-   "saved_at": "2026-12-28T12:28Z"
+   "saved_at": "2026-12-28T23:49Z"
   },
   {
    "game_id": "2026_17_KC_LAC",
@@ -116,8 +116,8 @@
      "champion": 0.0
     },
     "KC": {
-     "playoffs": 0.9994,
-     "champion": 0.0435
+     "playoffs": 0.9993,
+     "champion": 0.0436
     }
    },
    "out": {
@@ -132,7 +132,7 @@
     ]
    },
    "kickoff": "2027-01-03T01:00Z",
-   "saved_at": "2026-12-28T12:28Z"
+   "saved_at": "2026-12-28T23:49Z"
   },
   {
    "game_id": "2026_17_BUF_MIA",
@@ -158,7 +158,7 @@
     },
     "BUF": {
      "playoffs": 1.0,
-     "champion": 0.2454
+     "champion": 0.2459
     }
    },
    "out": {
@@ -177,7 +177,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-28T12:28Z"
+   "saved_at": "2026-12-28T23:49Z"
   },
   {
    "game_id": "2026_17_IND_CLE",
@@ -198,8 +198,8 @@
    "wind": null,
    "odds": {
     "CLE": {
-     "playoffs": 0.3892,
-     "champion": 0.0038
+     "playoffs": 0.3537,
+     "champion": 0.0032
     },
     "IND": {
      "playoffs": 0.0,
@@ -226,7 +226,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-28T12:28Z"
+   "saved_at": "2026-12-28T23:49Z"
   },
   {
    "game_id": "2026_17_LA_TB",
@@ -267,7 +267,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-28T12:28Z"
+   "saved_at": "2026-12-28T23:49Z"
   },
   {
    "game_id": "2026_17_MIN_NYJ",
@@ -310,7 +310,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-28T12:28Z"
+   "saved_at": "2026-12-28T23:49Z"
   },
   {
    "game_id": "2026_17_NO_ATL",
@@ -353,7 +353,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-28T12:28Z"
+   "saved_at": "2026-12-28T23:49Z"
   },
   {
    "game_id": "2026_17_NYG_DAL",
@@ -378,8 +378,8 @@
      "champion": 0.0
     },
     "NYG": {
-     "playoffs": 0.8189,
-     "champion": 0.0134
+     "playoffs": 0.8193,
+     "champion": 0.0133
     }
    },
    "out": {
@@ -400,7 +400,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-28T12:28Z"
+   "saved_at": "2026-12-28T23:49Z"
   },
   {
    "game_id": "2026_17_PIT_TEN",
@@ -425,8 +425,8 @@
      "champion": 0.0
     },
     "PIT": {
-     "playoffs": 0.832,
-     "champion": 0.0025
+     "playoffs": 0.8143,
+     "champion": 0.0026
     }
    },
    "out": {
@@ -445,7 +445,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-28T12:28Z"
+   "saved_at": "2026-12-28T23:49Z"
   },
   {
    "game_id": "2026_17_SEA_CAR",
@@ -471,7 +471,7 @@
     },
     "SEA": {
      "playoffs": 0.9444,
-     "champion": 0.0583
+     "champion": 0.0582
     }
    },
    "out": {
@@ -487,7 +487,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-28T12:28Z"
+   "saved_at": "2026-12-28T23:49Z"
   },
   {
    "game_id": "2026_17_LV_ARI",
@@ -532,7 +532,7 @@
     ]
    },
    "kickoff": "2027-01-03T21:05Z",
-   "saved_at": "2026-12-28T12:28Z"
+   "saved_at": "2026-12-28T23:49Z"
   },
   {
    "game_id": "2026_17_DET_CHI",
@@ -554,11 +554,11 @@
    "odds": {
     "CHI": {
      "playoffs": 1.0,
-     "champion": 0.0711
+     "champion": 0.0712
     },
     "DET": {
      "playoffs": 1.0,
-     "champion": 0.0726
+     "champion": 0.0727
     }
    },
    "out": {
@@ -572,12 +572,13 @@
     "DET": [
      "Blake Miller",
      "Penei Sewell",
+     "Isaac TeSlaa",
      "Malcolm Rodriguez",
      "Skyler Gill-Howard"
     ]
    },
    "kickoff": "2027-01-03T21:25Z",
-   "saved_at": "2026-12-28T12:28Z"
+   "saved_at": "2026-12-28T23:49Z"
   },
   {
    "game_id": "2026_17_PHI_SF",
@@ -599,7 +600,7 @@
    "odds": {
     "SF": {
      "playoffs": 1.0,
-     "champion": 0.2288
+     "champion": 0.2286
     },
     "PHI": {
      "playoffs": 0.0,
@@ -627,7 +628,7 @@
     ]
    },
    "kickoff": "2027-01-03T21:25Z",
-   "saved_at": "2026-12-28T12:28Z"
+   "saved_at": "2026-12-28T23:49Z"
   },
   {
    "game_id": "2026_17_DEN_NE",
@@ -648,12 +649,12 @@
    "wind": null,
    "odds": {
     "NE": {
-     "playoffs": 0.7811,
-     "champion": 0.0046
+     "playoffs": 0.8347,
+     "champion": 0.0049
     },
     "DEN": {
      "playoffs": 1.0,
-     "champion": 0.0558
+     "champion": 0.0557
     }
    },
    "out": {
@@ -668,7 +669,7 @@
     ]
    },
    "kickoff": "2027-01-04T01:20Z",
-   "saved_at": "2026-12-28T12:28Z"
+   "saved_at": "2026-12-28T23:49Z"
   }
  ],
  "missed": []

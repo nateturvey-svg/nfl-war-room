@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 16,
- "locked_at": "2026-12-28T12:28Z",
+ "locked_at": "2026-12-28T23:50Z",
  "games": [
   {
    "game_id": "2026_16_CIN_IND",
@@ -905,29 +905,33 @@
    "date": "2026-12-28",
    "time": "20:15",
    "neutral": false,
-   "home_prob": 0.7921,
+   "home_prob": 0.7894,
    "home_qb": "Jared Goff",
    "away_qb": "J.J. McCarthy",
-   "inactives": false,
-   "lists": [],
+   "inactives": true,
+   "lists": [
+    "DET",
+    "NYG"
+   ],
    "home_score": 29,
    "away_score": 19,
-   "margin": 9.3592,
+   "margin": 9.2421,
    "wind": null,
    "odds": {
     "DET": {
      "playoffs": 1.0,
-     "champion": 0.0726
+     "champion": 0.0727
     },
     "NYG": {
-     "playoffs": 0.8189,
-     "champion": 0.0134
+     "playoffs": 0.8193,
+     "champion": 0.0133
     }
    },
    "out": {
     "DET": [
      "Blake Miller",
      "Penei Sewell",
+     "Isaac TeSlaa",
      "Malcolm Rodriguez",
      "Skyler Gill-Howard"
     ],
@@ -941,7 +945,42 @@
     ]
    },
    "kickoff": "2026-12-29T01:15Z",
-   "saved_at": "2026-12-28T12:28Z"
+   "saved_at": "2026-12-28T23:49Z",
+   "before": {
+    "home_prob": 0.7921,
+    "home_score": 29,
+    "away_score": 19,
+    "margin": 9.3592,
+    "home_qb": "Jared Goff",
+    "away_qb": "J.J. McCarthy",
+    "odds": {
+     "DET": {
+      "playoffs": 1.0,
+      "champion": 0.0726
+     },
+     "NYG": {
+      "playoffs": 0.8189,
+      "champion": 0.0134
+     }
+    },
+    "out": {
+     "DET": [
+      "Blake Miller",
+      "Penei Sewell",
+      "Malcolm Rodriguez",
+      "Skyler Gill-Howard"
+     ],
+     "NYG": [
+      "Bryan Hudson",
+      "Jon Runyan Jr.",
+      "Darnell Mooney",
+      "Greg Newsome II",
+      "Deonte Banks",
+      "Paulson Adebo"
+     ]
+    },
+    "saved_at": "2026-12-28T12:28Z"
+   }
   }
  ],
  "missed": [
