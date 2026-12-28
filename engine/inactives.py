@@ -18,6 +18,8 @@ starter can be wrong. Both are read again in the last 35 minutes before kickoff,
 and that second look always starts an update.
 """
 import argparse
+import csv
+import io
 import json
 import os
 import subprocess
@@ -40,6 +42,9 @@ BEFORE = timedelta(minutes=100)       # lists come out 90 minutes ahead
 FINAL = timedelta(minutes=35)         # the second look
 EVERY = 300                           # seconds between looks
 SHIFT = timedelta(hours=5, minutes=30)  # GitHub ends a job after six hours
+SHORTEST = timedelta(hours=2, minutes=30)  # no game is over sooner
+GIVE_UP = timedelta(hours=12)
+RESULTS = "https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv"
 SIZE = range(2, 17)                   # a list outside this size is a glitch; ESPN adds the emergency QB and a few others
 
 
@@ -175,9 +180,23 @@ def check(forecast, now=None, folder=FOLDER, get=get, log=print):
     return new
 
 
-def pause(forecast, now, ahead):
-    """Seconds to wait before the next look, or None when no kickoff is within `ahead`."""
-    to_come = [t for t in (kickoff(p["date"], p["time"]) for p in forecast["predictions"]) if t > now]
+def scored():
+    """Games that have a final score in the file the forecast reads."""
+    with urllib.request.urlopen(urllib.request.Request(RESULTS, headers={"User-Agent": "nfl-predictor"}), timeout=60) as r:
+        return {g["game_id"] for g in csv.DictReader(io.TextIOWrapper(r, "utf-8")) if g["home_score"] not in ("", "NA")}
+
+
+def awaiting(forecast, now, seen):
+    """Games that should be over but whose score the site doesn't have yet. After GIVE_UP the morning refresh has them."""
+    return {p["game_id"] for p in forecast["predictions"]
+            if p["game_id"] not in seen and (t := kickoff(p["date"], p["time"])) and t < now < t + GIVE_UP}
+
+
+def pause(forecast, now, ahead, seen=()):
+    """Seconds to wait before the next look, or None when no kickoff is within `ahead` and no score is awaited."""
+    if awaiting(forecast, now, seen):
+        return EVERY
+    to_come = [t for t in (kickoff(p["date"], p["time"]) for p in forecast["predictions"]) if t and t > now]
     if not to_come or min(to_come) > now + ahead:
         return None
     return max(EVERY, (min(to_come) - BEFORE - now).total_seconds())
@@ -190,10 +209,10 @@ def start(workflow, **inputs):
                     "-f", "ref=main", *fields], check=True)
 
 
-def watch(forecast, ahead, clock=lambda: datetime.now(timezone.utc), sleep=time.sleep, start=start, check=check, log=print):
-    """Look every five minutes while games are coming up. Each new list starts an update."""
-    until = clock() + SHIFT
-    while (wait := pause(forecast, clock(), ahead)) is not None:
+def watch(forecast, ahead, clock=lambda: datetime.now(timezone.utc), sleep=time.sleep, start=start, check=check, log=print, scored=scored):
+    """Look every five minutes while games are coming up or being played. A new list or a final score starts an update."""
+    until, seen = clock() + SHIFT, set()
+    while (wait := pause(forecast, clock(), ahead, seen)) is not None:
         if clock() >= until:
             log("Handing over to a fresh run")
             return start("gameday.yml")
@@ -203,6 +222,12 @@ def watch(forecast, ahead, clock=lambda: datetime.now(timezone.utc), sleep=time.
             if teams:
                 log("New lists: " + ", ".join(teams))
                 start("site.yml", gameday="true")
+            if awaiting(forecast, clock() - SHORTEST, seen):
+                over = awaiting(forecast, clock(), seen) & scored()
+                if over:
+                    log("Final scores: " + ", ".join(sorted(over)))
+                    start("site.yml", results="true")
+                    seen |= over
         except Exception as e:    # ESPN or GitHub having a bad moment must not end the watch
             log(f"  Trying again in five minutes: {type(e).__name__}: {e}")
         sleep(min(wait, max((until - clock()).total_seconds(), 1)))
@@ -211,7 +236,7 @@ def watch(forecast, ahead, clock=lambda: datetime.now(timezone.utc), sleep=time.
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--watch", action="store_true", help="keep looking until the day's last kickoff (GitHub only)")
+    ap.add_argument("--watch", action="store_true", help="keep looking until the day's last game is over (GitHub only)")
     latest = json.loads((ROOT / "site" / "data" / "forecast.json").read_text(encoding="utf-8"))
     if ap.parse_args().watch:
         watch(latest, timedelta(hours=float(os.environ.get("AHEAD") or 8)))

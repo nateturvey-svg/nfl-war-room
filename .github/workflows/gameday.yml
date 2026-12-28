@@ -1,7 +1,8 @@
 name: Game-day watch
-# Stays awake while games are coming up and looks for new inactive lists every five minutes. When one is in, it starts
-# "Update website", which redoes the predictions. GitHub skips or delays many scheduled runs, so this has lots of
-# chances to start, only one copy runs at a time, and it hands over to a fresh one before the six-hour limit.
+# Stays awake while games are coming up or being played, and looks for new inactive lists and final scores every five
+# minutes. When one is in, it starts "Update website", which redoes the predictions and the record. GitHub skips or
+# delays many scheduled runs, so this has lots of chances to start, only one copy runs at a time, and it hands over to a
+# fresh one before the six-hour limit.
 on:
   schedule:                          # times are UTC
     - cron: "11,41 * * 9-12,1,2 *"   # a public repository's minutes are free, and most of these never run

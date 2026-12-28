@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 16,
- "locked_at": "2026-12-28T00:46Z",
+ "locked_at": "2026-12-28T12:22Z",
  "games": [
   {
    "game_id": "2026_16_CIN_IND",
@@ -905,23 +905,23 @@
    "date": "2026-12-28",
    "time": "20:15",
    "neutral": false,
-   "home_prob": 0.7923,
+   "home_prob": 0.7921,
    "home_qb": "Jared Goff",
    "away_qb": "J.J. McCarthy",
    "inactives": false,
    "lists": [],
    "home_score": 29,
    "away_score": 19,
-   "margin": 9.367,
+   "margin": 9.3592,
    "wind": null,
    "odds": {
     "DET": {
      "playoffs": 1.0,
-     "champion": 0.0697
+     "champion": 0.0726
     },
     "NYG": {
-     "playoffs": 0.8131,
-     "champion": 0.0113
+     "playoffs": 0.8189,
+     "champion": 0.0134
     }
    },
    "out": {
@@ -941,7 +941,7 @@
     ]
    },
    "kickoff": "2026-12-29T01:15Z",
-   "saved_at": "2026-12-28T00:46Z"
+   "saved_at": "2026-12-28T12:21Z"
   }
  ],
  "missed": [

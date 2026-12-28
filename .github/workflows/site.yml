@@ -12,6 +12,10 @@ on:
         description: Only look for new inactive lists (gameday.yml presses this)
         type: boolean
         default: false
+      results:
+        description: Only redo the predictions and the record, after a final score (gameday.yml presses this)
+        type: boolean
+        default: false
   push:
     branches: [main, master]
 jobs:
@@ -19,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       new: ${{ steps.lists.outputs.new }}
-      gameday: ${{ inputs.gameday == true }}
+      gameday: ${{ inputs.gameday == true || inputs.results == true }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,7 +33,7 @@ jobs:
         continue-on-error: ${{ inputs.gameday != true }}
   build:
     needs: look
-    if: ${{ needs.look.outputs.gameday == 'false' || needs.look.outputs.new == 'true' }}
+    if: ${{ needs.look.outputs.gameday == 'false' || needs.look.outputs.new == 'true' || inputs.results == true }}
     concurrency:                      # one at a time, so two runs never save different numbers at once
       group: site-${{ github.ref }}
       cancel-in-progress: false

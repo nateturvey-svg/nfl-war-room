@@ -96,8 +96,34 @@ def test_watch_starts_updates_survives_errors_and_hands_over():
         now[0] += inactives.timedelta(seconds=seconds)
 
     go = lambda: inactives.watch(FORECAST, inactives.timedelta(hours=8), lambda: now[0], sleep,
-                                 lambda w, **k: started.append(w), look, lambda *_: None)
+                                 lambda w, **k: started.append(w), look, lambda *_: None, lambda: over)
+    over = {p["game_id"] for p in FORECAST["predictions"]}
     go()
     assert started == ["gameday.yml"] and now[0] == datetime(2026, 12, 26, 19, 30, tzinfo=UTC)
     go()     # the fresh run carries on until kickoff at 21:30, then stops
     assert started == ["gameday.yml", "site.yml", "site.yml"] and now[0] <= datetime(2026, 12, 26, 21, 36, tzinfo=UTC)
+
+
+def test_watch_waits_for_the_last_final_score():
+    p = FORECAST["predictions"][0]
+    start = inactives.kickoff(p["date"], p["time"])
+    now, started = [start + inactives.timedelta(minutes=1)], []
+
+    def sleep(seconds):
+        now[0] += inactives.timedelta(seconds=seconds)
+
+    def scored():
+        return {p["game_id"]} if now[0] > start + inactives.timedelta(hours=3) else set()
+
+    inactives.watch({**FORECAST, "predictions": [p]}, inactives.timedelta(hours=8), lambda: now[0], sleep,
+                    lambda w, **k: started.append((w, k)), lambda *_: [], lambda *_: None, scored)
+    assert started == [("site.yml", {"results": "true"})]
+    assert inactives.timedelta(hours=3) < now[0] - start < inactives.timedelta(hours=3, minutes=15)
+
+
+def test_a_score_that_never_comes_is_left_to_the_morning():
+    p = FORECAST["predictions"][0]
+    start = inactives.kickoff(p["date"], p["time"])
+    f = {**FORECAST, "predictions": [p]}
+    assert inactives.pause(f, start + inactives.timedelta(hours=11), inactives.timedelta(hours=8)) == inactives.EVERY
+    assert inactives.pause(f, start + inactives.timedelta(hours=13), inactives.timedelta(hours=8)) is None

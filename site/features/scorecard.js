@@ -31,8 +31,8 @@
     const all = tally(G);
     // most of the season was filled in afterwards, so the headline says so until real picks outnumber the replay
     if (a.n < b.n) $('rec-title').textContent = `${pct(all.w / all.n)} right in a replay of this season`;
-    el.innerHTML = `<p>${all.w} of ${all.n} games. Betting favorites won ${pct(all.fw / all.fn)} of the same games. ${off.length ? `In the ${off.length} games where I went against the favorite, I was right ${offW} ${offW === 1 ? 'time' : 'times'}.` : ''}</p>
-  <p style="margin-top:8px">${a.n ? `${a.n === 1 ? `<b>Only one pick was locked in before kickoff so far</b>, and it was ${a.w ? 'right' : 'wrong'}.` : `<b>${a.n < b.n ? 'Only ' : ''}${a.n} picks were locked in before kickoff so far</b>, and I got ${a.w} right.`}${a.n < 20 ? ' That’s too few to judge.' : ''}` : `I started saving picks before kickoff ${X.first_saved ? `on ${when(X.first_saved)}` : 'this week'}, and none of those games has finished yet.`} The other ${b.n} were worked out afterwards from earlier games. Those knew who started at quarterback, which is a little easier.</p>
+    el.innerHTML = `<p style="margin-bottom:10px"><b class="num" style="font-size:44px">${score(a.w, a.n)}</b> on picks made before kickoff</p>
+  <p>With the replay, that’s ${all.w} of ${all.n} games. Betting favorites won ${pct(all.fw / all.fn)} of the same games. ${off.length ? `In the ${off.length} games where I went against the favorite, I was right ${offW} ${offW === 1 ? 'time' : 'times'}.` : ''}</p>
   <div class="weeks" role="img" aria-label="Share of games picked right each week">${[...W]
     .reverse()
     .map((w) => {

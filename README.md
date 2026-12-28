@@ -66,6 +66,7 @@ GitHub Actions keeps the site current, with no accounts or keys. Anything merged
 | When | How often | Why |
 |---|---|---|
 | Game days | Every five minutes in the 100 minutes before a kickoff (`gameday.yml`) | Looks for new inactive lists. A new one redoes the predictions and season odds |
+| After each game | Within minutes of the final score reaching the free data (`gameday.yml`) | The record, predictions and season odds |
 | September to April | Daily (`site.yml`) | Results, injuries, rosters, then general manager changes, cap news, free agency and the draft |
 | Thursdays in season | Afternoon too | Last injury news before the night game |
 | First week of May | Daily | End of the draft, fifth-year option deadline |
