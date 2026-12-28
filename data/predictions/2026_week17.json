@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 17,
- "locked_at": "2026-12-28T00:01Z",
+ "locked_at": "2026-12-28T00:11Z",
  "games": [
   {
    "game_id": "2026_17_BAL_CIN",
@@ -11,19 +11,19 @@
    "date": "2026-12-31",
    "time": "20:15",
    "neutral": false,
-   "home_prob": 0.7654,
+   "home_prob": 0.7659,
    "home_qb": "Joe Burrow",
    "away_qb": "Jacoby Brissett",
    "inactives": false,
    "lists": [],
    "home_score": 29,
    "away_score": 20,
-   "margin": 8.2771,
+   "margin": 8.2948,
    "wind": null,
    "odds": {
     "CIN": {
      "playoffs": 0.9982,
-     "champion": 0.0552
+     "champion": 0.0508
     },
     "BAL": {
      "playoffs": 0.0,
@@ -48,7 +48,7 @@
     ]
    },
    "kickoff": "2027-01-01T01:15Z",
-   "saved_at": "2026-12-28T00:01Z"
+   "saved_at": "2026-12-28T00:11Z"
   },
   {
    "game_id": "2026_17_WAS_JAX",
@@ -58,23 +58,23 @@
    "date": "2027-01-02",
    "time": "16:30",
    "neutral": false,
-   "home_prob": 0.6648,
+   "home_prob": 0.6649,
    "home_qb": "Trevor Lawrence",
    "away_qb": "Jayden Daniels",
    "inactives": false,
    "lists": [],
    "home_score": 25,
    "away_score": 20,
-   "margin": 4.7926,
+   "margin": 4.7966,
    "wind": null,
    "odds": {
     "JAX": {
      "playoffs": 1.0,
-     "champion": 0.0739
+     "champion": 0.0743
     },
     "WAS": {
-     "playoffs": 0.1837,
-     "champion": 0.0056
+     "playoffs": 0.1804,
+     "champion": 0.005
     }
    },
    "out": {
@@ -93,7 +93,7 @@
     ]
    },
    "kickoff": "2027-01-02T21:30Z",
-   "saved_at": "2026-12-28T00:01Z"
+   "saved_at": "2026-12-28T00:11Z"
   },
   {
    "game_id": "2026_17_KC_LAC",
@@ -103,14 +103,14 @@
    "date": "2027-01-02",
    "time": "20:00",
    "neutral": false,
-   "home_prob": 0.311,
+   "home_prob": 0.3114,
    "home_qb": "Justin Herbert",
    "away_qb": "Patrick Mahomes",
    "inactives": false,
    "lists": [],
    "home_score": 18,
    "away_score": 24,
-   "margin": -5.5674,
+   "margin": -5.5542,
    "wind": null,
    "odds": {
     "LAC": {
@@ -118,8 +118,8 @@
      "champion": 0.0
     },
     "KC": {
-     "playoffs": 0.9952,
-     "champion": 0.0389
+     "playoffs": 0.994,
+     "champion": 0.0394
     }
    },
    "out": {
@@ -135,7 +135,7 @@
     ]
    },
    "kickoff": "2027-01-03T01:00Z",
-   "saved_at": "2026-12-28T00:01Z"
+   "saved_at": "2026-12-28T00:11Z"
   },
   {
    "game_id": "2026_17_BUF_MIA",
@@ -145,14 +145,14 @@
    "date": "2027-01-03",
    "time": "13:00",
    "neutral": false,
-   "home_prob": 0.1197,
+   "home_prob": 0.1199,
    "home_qb": "Malik Willis",
    "away_qb": "Josh Allen",
    "inactives": false,
    "lists": [],
    "home_score": 17,
    "away_score": 31,
-   "margin": -13.9671,
+   "margin": -13.9542,
    "wind": null,
    "odds": {
     "MIA": {
@@ -161,7 +161,7 @@
     },
     "BUF": {
      "playoffs": 1.0,
-     "champion": 0.2503
+     "champion": 0.2462
     }
    },
    "out": {
@@ -180,7 +180,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-28T00:01Z"
+   "saved_at": "2026-12-28T00:11Z"
   },
   {
    "game_id": "2026_17_IND_CLE",
@@ -190,19 +190,19 @@
    "date": "2027-01-03",
    "time": "13:00",
    "neutral": false,
-   "home_prob": 0.6103,
+   "home_prob": 0.6111,
    "home_qb": "Shedeur Sanders",
    "away_qb": "Anthony Richardson",
    "inactives": false,
    "lists": [],
    "home_score": 23,
    "away_score": 20,
-   "margin": 3.1404,
+   "margin": 3.1641,
    "wind": null,
    "odds": {
     "CLE": {
-     "playoffs": 0.3961,
-     "champion": 0.0031
+     "playoffs": 0.4042,
+     "champion": 0.0025
     },
     "IND": {
      "playoffs": 0.0,
@@ -229,7 +229,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-28T00:01Z"
+   "saved_at": "2026-12-28T00:11Z"
   },
   {
    "game_id": "2026_17_LA_TB",
@@ -239,14 +239,14 @@
    "date": "2027-01-03",
    "time": "13:00",
    "neutral": false,
-   "home_prob": 0.3582,
+   "home_prob": 0.3581,
    "home_qb": "Baker Mayfield",
    "away_qb": "Matthew Stafford",
    "inactives": false,
    "lists": [],
    "home_score": 19,
    "away_score": 24,
-   "margin": -4.0824,
+   "margin": -4.0857,
    "wind": null,
    "odds": {
     "TB": {
@@ -254,8 +254,8 @@
      "champion": 0.0
     },
     "LA": {
-     "playoffs": 0.0491,
-     "champion": 0.0015
+     "playoffs": 0.0523,
+     "champion": 0.002
     }
    },
    "out": {
@@ -271,7 +271,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-28T00:01Z"
+   "saved_at": "2026-12-28T00:11Z"
   },
   {
    "game_id": "2026_17_MIN_NYJ",
@@ -281,14 +281,14 @@
    "date": "2027-01-03",
    "time": "13:00",
    "neutral": false,
-   "home_prob": 0.5169,
+   "home_prob": 0.5172,
    "home_qb": "Geno Smith",
    "away_qb": "Kirk Cousins",
    "inactives": false,
    "lists": [],
    "home_score": 21,
    "away_score": 20,
-   "margin": 0.4744,
+   "margin": 0.4813,
    "wind": null,
    "odds": {
     "NYJ": {
@@ -296,8 +296,8 @@
      "champion": 0.0
     },
     "MIN": {
-     "playoffs": 0.9509,
-     "champion": 0.016
+     "playoffs": 0.9477,
+     "champion": 0.0157
     }
    },
    "out": {
@@ -314,7 +314,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-28T00:01Z"
+   "saved_at": "2026-12-28T00:11Z"
   },
   {
    "game_id": "2026_17_NO_ATL",
@@ -324,14 +324,14 @@
    "date": "2027-01-03",
    "time": "13:00",
    "neutral": false,
-   "home_prob": 0.4654,
+   "home_prob": 0.4652,
    "home_qb": "Daniel Jones",
    "away_qb": "Spencer Rattler",
    "inactives": false,
    "lists": [],
-   "home_score": 21,
-   "away_score": 22,
-   "margin": -0.9716,
+   "home_score": 20,
+   "away_score": 21,
+   "margin": -0.9754,
    "wind": null,
    "odds": {
     "ATL": {
@@ -361,7 +361,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-28T00:01Z"
+   "saved_at": "2026-12-28T00:11Z"
   },
   {
    "game_id": "2026_17_NYG_DAL",
@@ -371,14 +371,14 @@
    "date": "2027-01-03",
    "time": "13:00",
    "neutral": false,
-   "home_prob": 0.616,
+   "home_prob": 0.6158,
    "home_qb": "Dak Prescott",
    "away_qb": "J.J. McCarthy",
    "inactives": false,
    "lists": [],
-   "home_score": 28,
+   "home_score": 27,
    "away_score": 24,
-   "margin": 3.3093,
+   "margin": 3.3029,
    "wind": null,
    "odds": {
     "DAL": {
@@ -386,8 +386,8 @@
      "champion": 0.0
     },
     "NYG": {
-     "playoffs": 0.8163,
-     "champion": 0.0094
+     "playoffs": 0.8196,
+     "champion": 0.0118
     }
    },
    "out": {
@@ -410,7 +410,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-28T00:01Z"
+   "saved_at": "2026-12-28T00:11Z"
   },
   {
    "game_id": "2026_17_PIT_TEN",
@@ -420,14 +420,14 @@
    "date": "2027-01-03",
    "time": "13:00",
    "neutral": false,
-   "home_prob": 0.5243,
+   "home_prob": 0.5128,
    "home_qb": "Cam Ward",
    "away_qb": "Will Howard",
    "inactives": false,
    "lists": [],
-   "home_score": 21,
-   "away_score": 20,
-   "margin": 0.6807,
+   "home_score": 20,
+   "away_score": 19,
+   "margin": 0.3578,
    "wind": null,
    "odds": {
     "TEN": {
@@ -435,8 +435,8 @@
      "champion": 0.0
     },
     "PIT": {
-     "playoffs": 0.8128,
-     "champion": 0.0039
+     "playoffs": 0.8093,
+     "champion": 0.0033
     }
    },
    "out": {
@@ -456,7 +456,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-28T00:01Z"
+   "saved_at": "2026-12-28T00:11Z"
   },
   {
    "game_id": "2026_17_SEA_CAR",
@@ -466,23 +466,23 @@
    "date": "2027-01-03",
    "time": "13:00",
    "neutral": false,
-   "home_prob": 0.4198,
+   "home_prob": 0.4196,
    "home_qb": "Bryce Young",
    "away_qb": "Sam Darnold",
    "inactives": false,
    "lists": [],
    "home_score": 22,
    "away_score": 24,
-   "margin": -2.2657,
+   "margin": -2.2721,
    "wind": null,
    "odds": {
     "CAR": {
      "playoffs": 1.0,
-     "champion": 0.0345
+     "champion": 0.0363
     },
     "SEA": {
-     "playoffs": 0.942,
-     "champion": 0.0582
+     "playoffs": 0.9387,
+     "champion": 0.0539
     }
    },
    "out": {
@@ -498,7 +498,7 @@
     ]
    },
    "kickoff": "2027-01-03T18:00Z",
-   "saved_at": "2026-12-28T00:01Z"
+   "saved_at": "2026-12-28T00:11Z"
   },
   {
    "game_id": "2026_17_LV_ARI",
@@ -508,14 +508,14 @@
    "date": "2027-01-03",
    "time": "16:05",
    "neutral": false,
-   "home_prob": 0.3317,
+   "home_prob": 0.3216,
    "home_qb": "Carson Beck",
    "away_qb": "Fernando Mendoza",
    "inactives": false,
    "lists": [],
-   "home_score": 20,
+   "home_score": 19,
    "away_score": 25,
-   "margin": -4.9038,
+   "margin": -5.226,
    "wind": null,
    "odds": {
     "ARI": {
@@ -546,7 +546,7 @@
     ]
    },
    "kickoff": "2027-01-03T21:05Z",
-   "saved_at": "2026-12-28T00:01Z"
+   "saved_at": "2026-12-28T00:11Z"
   },
   {
    "game_id": "2026_17_DET_CHI",
@@ -556,23 +556,23 @@
    "date": "2027-01-03",
    "time": "16:25",
    "neutral": false,
-   "home_prob": 0.5608,
+   "home_prob": 0.5607,
    "home_qb": "Caleb Williams",
    "away_qb": "Jared Goff",
    "inactives": false,
    "lists": [],
    "home_score": 26,
    "away_score": 24,
-   "margin": 1.7096,
+   "margin": 1.7085,
    "wind": null,
    "odds": {
     "CHI": {
      "playoffs": 1.0,
-     "champion": 0.0657
+     "champion": 0.0662
     },
     "DET": {
      "playoffs": 1.0,
-     "champion": 0.0683
+     "champion": 0.0679
     }
    },
    "out": {
@@ -591,7 +591,7 @@
     ]
    },
    "kickoff": "2027-01-03T21:25Z",
-   "saved_at": "2026-12-28T00:01Z"
+   "saved_at": "2026-12-28T00:11Z"
   },
   {
    "game_id": "2026_17_PHI_SF",
@@ -608,12 +608,12 @@
    "lists": [],
    "home_score": 32,
    "away_score": 14,
-   "margin": 17.6166,
+   "margin": 17.6155,
    "wind": null,
    "odds": {
     "SF": {
      "playoffs": 1.0,
-     "champion": 0.2565
+     "champion": 0.2665
     },
     "PHI": {
      "playoffs": 0.0,
@@ -642,7 +642,7 @@
     ]
    },
    "kickoff": "2027-01-03T21:25Z",
-   "saved_at": "2026-12-28T00:01Z"
+   "saved_at": "2026-12-28T00:11Z"
   }
  ],
  "missed": []

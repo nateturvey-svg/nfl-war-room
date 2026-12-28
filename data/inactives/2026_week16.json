@@ -1042,7 +1042,7 @@
   },
   "JAX": {
    "game_id": "2026_16_JAX_DAL",
-   "seen_at": "2026-12-27T23:56Z",
+   "seen_at": "2026-12-28T00:11Z",
    "final": false,
    "qbs": [
     4360310,
@@ -1050,12 +1050,24 @@
    ],
    "out": [
     {
+     "espn_id": 4360502,
+     "name": "Merriweather"
+    },
+    {
      "espn_id": 4360964,
      "name": "Faalele"
     },
     {
+     "espn_id": 4612298,
+     "name": "Regis"
+    },
+    {
      "espn_id": 4685415,
      "name": "Hunter"
+    },
+    {
+     "espn_id": 4836472,
+     "name": "Bry. Thomas Jr."
     },
     {
      "espn_id": 4911851,
@@ -1068,20 +1080,8 @@
      "name": "Lawrence"
     },
     {
-     "espn_id": 4360502,
-     "name": "Merriweather"
-    },
-    {
      "espn_id": 4576129,
      "name": "McLeod"
-    },
-    {
-     "espn_id": 4612298,
-     "name": "Regis"
-    },
-    {
-     "espn_id": 4836472,
-     "name": "Bry. Thomas Jr."
     },
     {
      "espn_id": 4912185,
