@@ -1095,8 +1095,8 @@
   },
   "DET": {
    "game_id": "2026_16_NYG_DET",
-   "seen_at": "2026-12-29T00:31Z",
-   "final": false,
+   "seen_at": "2026-12-29T00:41Z",
+   "final": true,
    "qbs": [
     3046779,
     3044720
@@ -1152,8 +1152,8 @@
   },
   "NYG": {
    "game_id": "2026_16_NYG_DET",
-   "seen_at": "2026-12-29T00:11Z",
-   "final": false,
+   "seen_at": "2026-12-29T00:41Z",
+   "final": true,
    "qbs": [
     4433970,
     2969939,
