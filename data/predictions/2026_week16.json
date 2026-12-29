@@ -1,7 +1,7 @@
 {
  "season": 2026,
  "week": 16,
- "locked_at": "2026-12-29T00:11Z",
+ "locked_at": "2026-12-29T00:32Z",
  "games": [
   {
    "game_id": "2026_16_CIN_IND",
@@ -905,7 +905,7 @@
    "date": "2026-12-28",
    "time": "20:15",
    "neutral": false,
-   "home_prob": 0.7882,
+   "home_prob": 0.7863,
    "home_qb": "Jared Goff",
    "away_qb": "J.J. McCarthy",
    "inactives": true,
@@ -913,17 +913,17 @@
     "DET",
     "NYG"
    ],
-   "home_score": 29,
+   "home_score": 28,
    "away_score": 19,
-   "margin": 9.1944,
+   "margin": 9.1144,
    "wind": null,
    "odds": {
     "DET": {
      "playoffs": 1.0,
-     "champion": 0.0728
+     "champion": 0.0729
     },
     "NYG": {
-     "playoffs": 0.8194,
+     "playoffs": 0.8197,
      "champion": 0.0132
     }
    },
@@ -933,7 +933,8 @@
      "Penei Sewell",
      "Isaac TeSlaa",
      "Malcolm Rodriguez",
-     "Skyler Gill-Howard"
+     "Skyler Gill-Howard",
+     "Devin Cochran"
     ],
     "NYG": [
      "Bryan Hudson",
@@ -945,7 +946,7 @@
     ]
    },
    "kickoff": "2026-12-29T01:15Z",
-   "saved_at": "2026-12-29T00:11Z",
+   "saved_at": "2026-12-29T00:32Z",
    "before": {
     "home_prob": 0.7921,
     "home_score": 29,
