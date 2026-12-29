@@ -1152,7 +1152,7 @@
   },
   "NYG": {
    "game_id": "2026_16_NYG_DET",
-   "seen_at": "2026-12-28T23:49Z",
+   "seen_at": "2026-12-29T00:11Z",
    "final": false,
    "qbs": [
     4433970,
@@ -1179,6 +1179,14 @@
     {
      "espn_id": 4590292,
      "name": "Fidone II"
+    },
+    {
+     "espn_id": 5082353,
+     "name": "Davis"
+    },
+    {
+     "espn_id": 5082424,
+     "name": "Zvada"
     }
    ],
    "unsure": [
@@ -1189,14 +1197,6 @@
     {
      "espn_id": 4870914,
      "name": "Mauigoa"
-    },
-    {
-     "espn_id": 5082353,
-     "name": "Davis"
-    },
-    {
-     "espn_id": 5082424,
-     "name": "Zvada"
     }
    ]
   }
