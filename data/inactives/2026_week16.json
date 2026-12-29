@@ -1095,7 +1095,7 @@
   },
   "DET": {
    "game_id": "2026_16_NYG_DET",
-   "seen_at": "2026-12-28T23:49Z",
+   "seen_at": "2026-12-29T00:04Z",
    "final": false,
    "qbs": [
     3046779,
@@ -1103,8 +1103,20 @@
    ],
    "out": [
     {
+     "espn_id": 4361529,
+     "name": "Pacheco"
+    },
+    {
+     "espn_id": 4566092,
+     "name": "Rakestraw Jr."
+    },
+    {
      "espn_id": 4689333,
      "name": "Wheat"
+    },
+    {
+     "espn_id": 5081450,
+     "name": "Miller"
     },
     {
      "espn_id": 5093004,
@@ -1129,24 +1141,12 @@
      "name": "Morrissey"
     },
     {
-     "espn_id": 4361529,
-     "name": "Pacheco"
-    },
-    {
      "espn_id": 4361861,
      "name": "Lacy"
     },
     {
-     "espn_id": 4566092,
-     "name": "Rakestraw Jr."
-    },
-    {
      "espn_id": 4912274,
      "name": "Vaki"
-    },
-    {
-     "espn_id": 5081450,
-     "name": "Miller"
     }
    ]
   },
