@@ -4,7 +4,7 @@
  "cap_high": 327.0,
  "cap_after": 350.0,
  "cap_note": "Teams are budgeting for a $315M to $325M cap, up at most 8% from $301.2M (Tom Pelissero, December 2026). Over The Cap's table assumes $327M. The league usually gives a range in late January and the final number just before free agency.",
- "space_date": "2026-12-28",
+ "space_date": "2026-12-29",
  "space_cap": 327.0,
  "space": {
   "ATL": 128.429,
@@ -169,13 +169,46 @@
    "Last day for tagged players to sign long-term deals"
   ]
  ],
- "active": {},
+ "active": {
+  "ATL": 204.718,
+  "ARI": 210.238,
+  "NYJ": 237.89,
+  "LAC": 257.462,
+  "WAS": 256.573,
+  "MIA": 180.27,
+  "DET": 268.594,
+  "IND": 233.366,
+  "LA": 250.22,
+  "LV": 261.208,
+  "CLE": 216.465,
+  "TEN": 269.489,
+  "CIN": 276.727,
+  "SEA": 295.404,
+  "NE": 286.767,
+  "PHI": 238.259,
+  "NO": 279.101,
+  "DEN": 295.436,
+  "MIN": 286.118,
+  "NYG": 303.864,
+  "SF": 320.298,
+  "DAL": 324.768,
+  "TB": 331.047,
+  "CAR": 321.963,
+  "GB": 323.996,
+  "PIT": 340.884,
+  "KC": 345.245,
+  "JAX": 355.253,
+  "CHI": 351.958,
+  "BAL": 375.081,
+  "BUF": 376.451,
+  "HOU": 386.975
+ },
  "otc_cap": 327.0,
  "otc_after": 352.0,
  "checked": {
-  "space": "2026-12-28",
-  "tags": "2026-12-28",
-  "options": "2026-12-28",
-  "dates": "2026-12-28"
+  "space": "2026-12-29",
+  "tags": "2026-12-29",
+  "options": "2026-12-29",
+  "dates": "2026-12-29"
  }
 }

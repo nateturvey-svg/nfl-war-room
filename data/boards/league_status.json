@@ -1,47 +1,47 @@
 {
- "updated": "2026-12-28",
+ "updated": "2026-12-29",
  "sources": [
   {
    "name": "Cap room (Over The Cap)",
-   "updated": "2026-12-28",
+   "updated": "2026-12-29",
    "ok": true,
    "note": "Cap $325M, room for all 32 teams"
   },
   {
    "name": "Tag prices (Over The Cap)",
-   "updated": "2026-12-28",
+   "updated": "2026-12-29",
    "ok": true,
    "note": "Franchise tag and restricted free agent prices"
   },
   {
    "name": "Option prices (Over The Cap)",
-   "updated": "2026-12-28",
+   "updated": "2026-12-29",
    "ok": true,
    "note": "Fifth-year option prices"
   },
   {
    "name": "League calendar (NFL)",
-   "updated": "2026-12-28",
+   "updated": "2026-12-29",
    "ok": true,
    "note": "12 dates"
   },
   {
    "name": "General managers (Wikipedia)",
-   "updated": "2026-12-28",
+   "updated": "2026-12-29",
    "ok": true,
-   "note": "No changes"
+   "note": "Changed: ARI open"
   },
   {
    "name": "Head coaches (Wikipedia)",
-   "updated": "2026-12-28",
+   "updated": "2026-12-29",
    "ok": true,
    "note": "No changes"
   },
   {
    "name": "Blocking and pass rush win rates (ESPN)",
-   "updated": "2026-12-22",
+   "updated": "2026-12-29",
    "ok": true,
-   "note": "Through Week 15"
+   "note": "Through Week 16"
   }
  ]
 }

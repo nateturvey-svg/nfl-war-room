@@ -277,5 +277,29 @@
   "expected_qb": "Trevor Lawrence",
   "started_qb": "Trevor Lawrence",
   "qb_right": true
+ },
+ {
+  "game_id": "2026_16_NYG_DET",
+  "team": "DET",
+  "official": 7,
+  "caught": 6,
+  "missed": [
+   "Blake Miller"
+  ],
+  "wrongly_out": [],
+  "expected_qb": "Jared Goff",
+  "started_qb": "Jared Goff",
+  "qb_right": true
+ },
+ {
+  "game_id": "2026_16_NYG_DET",
+  "team": "NYG",
+  "official": 7,
+  "caught": 7,
+  "missed": [],
+  "wrongly_out": [],
+  "expected_qb": "J.J. McCarthy",
+  "started_qb": "J.J. McCarthy",
+  "qb_right": true
  }
 ]
