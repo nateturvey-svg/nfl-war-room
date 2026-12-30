@@ -1,50 +1,72 @@
 {
- "checked": "2026-12-26",
+ "checked": "2026-12-30",
  "about": "Hand-kept: what has been reported about head coach and general manager jobs, and who is mentioned for them. Facts only, each with a link. scout/coaches.py adds live records and spots hires.",
  "teams": {
   "IND": {"coach": "Shane Steichen", "hc": "doubt", "gm": "open",
    "news": [
     ["The Colts parted ways with general manager Chris Ballard on October 19. Ed Dodds is the interim.", "Wikipedia", "https://en.wikipedia.org/wiki/2026_Indianapolis_Colts_season", "2026-10-19"],
-    ["The team has started a preliminary list for the general manager job. Views are mixed on whether Shane Steichen stays.", "Pro Football Rumors", "https://www.profootballrumors.com/2026/11/colts-putting-together-preliminary-list-for-gm-early-insights-on-hc-shane-steichen", "2026-11-20"]]},
+    ["Shane Steichen isn’t a lock to be let go, and other teams would be interested if he were.", "Pro Football Rumors", "https://www.profootballrumors.com/2026/12/shane-steichen-expected-to-generate-hc-interest-if-colts-move-on", "2026-12-21"]]},
   "NO": {"coach": "Kellen Moore", "hc": "doubt", "gm": "doubt",
-   "news": [["Owner Gayle Benson said head coach Kellen Moore and general manager Mickey Loomis would finish the season, and that she would decide after it.", "Pro Football Rumors", "https://www.profootballrumors.com/2026/12/saints-will-make-decisions-on-mickey-loomis-kellen-moore-after-season", "2026-12-03"]]},
+   "news": [
+    ["Kellen Moore “doesn’t feel super safe,” ESPN’s Dan Graziano wrote.", "ESPN", "https://www.espn.com/nfl/story/_/id/50909936/week-17-buzz-predictions-coaching-graziano-fowler-2026", "2026-12-30"],
+    ["Owner Gayle Benson said head coach Kellen Moore and general manager Mickey Loomis would finish the season, and that she would decide after it.", "Pro Football Rumors", "https://www.profootballrumors.com/2026/12/saints-will-make-decisions-on-mickey-loomis-kellen-moore-after-season", "2026-12-03"]]},
   "NYJ": {"coach": "Aaron Glenn", "hc": "doubt", "gm": "none",
    "news": [
-    ["There “remains a path” for Aaron Glenn to coach the Jets in 2027, Dianna Russini reported.", "NBC Sports", "https://www.nbcsports.com/fantasy/football/player-news/2026-12-23/russini-glenn-could-remain-jets-coach-in-2027", "2026-12-23"],
-    ["Owner Woody Johnson would prefer to keep Glenn, ESPN’s Rich Cimini said, but Cimini predicted a change without a late turnaround.", "Pro Football Rumors", "https://www.profootballrumors.com/2026/12/aaron-glenn-not-certain-to-be-fired-at-seasons-end", "2026-12-20"]]},
+    ["ESPN’s Jeremy Fowler senses Aaron Glenn will be safe. Dan Graziano said he can save his job, but that it’s far from certain.", "ESPN", "https://www.espn.com/nfl/story/_/id/50909936/week-17-buzz-predictions-coaching-graziano-fowler-2026", "2026-12-30"],
+    ["Jay Glazer of Fox Sports believes Glenn has done enough to keep his job.", "NFL Trade Rumors", "https://nfltraderumors.co/glazer-jets-hc-aaron-glenn-has-probably-saved-his-job/", "2026-12-27"],
+    ["Asked about Glenn, owner Woody Johnson said only that there are a couple of games to go.", "NFL Trade Rumors", "https://nfltraderumors.co/jets-owner-on-hc-aaron-glenn-weve-got-a-couple-of-games-to-go/", "2026-12-28"]]},
   "DAL": {"coach": "Brian Schottenheimer", "hc": "doubt", "gm": "none",
-   "news": [["Jerry Jones said Brian Schottenheimer will finish the season and didn’t commit to 2027.", "ESPN", "https://www.espn.com/nfl/story/_/id/50860765/jerry-jones-talks-cowboys-being-eliminated-schottenheimer", "2026-12-22"]]},
-  "WAS": {"coach": "Dan Quinn", "hc": "likely", "gm": "stays",
    "news": [
-    ["Dan Quinn’s third season is “likely over after the regular season,” ESPN’s Jeremy Fowler wrote. The team has not announced a decision.", "ESPN", "https://www.espn.com/nfl/story/_/id/50858076/week-16-buzz-predictions-coaching-graziano-fowler-2026", "2026-12-23"],
+    ["Jerry Jones said there will be changes in Dallas, but didn’t say what they are.", "Bleacher Report", "https://bleacherreport.com/articles/25550160-jerry-jones-guarantees-changes-cowboys-2027-amid-brian-schottenheimer-hot-seat-rumors", "2026-12-29"],
+    ["Jerry Jones said Brian Schottenheimer will finish the season and didn’t commit to 2027.", "ESPN", "https://www.espn.com/nfl/story/_/id/50860765/jerry-jones-talks-cowboys-being-eliminated-schottenheimer", "2026-12-22"]]},
+  "WAS": {"coach": "Dan Quinn", "hc": "doubt", "gm": "stays",
+   "news": [
+    ["Dan Quinn can save his job, but it’s far from certain that he will, ESPN’s Dan Graziano wrote. A week earlier, Jeremy Fowler had called his time in Washington likely over.", "ESPN", "https://www.espn.com/nfl/story/_/id/50909936/week-17-buzz-predictions-coaching-graziano-fowler-2026", "2026-12-30"],
     ["Albert Breer doesn’t expect general manager Adam Peters to be fired.", "Pro Football Rumors", "https://www.profootballrumors.com/2026/12/commanders-likely-to-overhaul-coaching-staff", "2026-12-22"]]},
   "PHI": {"coach": "Nick Sirianni", "hc": "doubt", "gm": "none",
-   "news": [["People around the league are split on whether Nick Sirianni will be back, ESPN’s Tim McManus reported.", "RealGM", "https://football.realgm.com/wiretap/55542/Mixed-Opinions-Around-NFL-On-Nick-Siriannis-Future-With-Eagles", "2026-12-24"]]},
+   "news": [
+    ["Owner Jeffrey Lurie hasn’t decided on Nick Sirianni, and the last two games will matter, Mike Garafolo reported.", "NFL Trade Rumors", "https://nfltraderumors.co/eagles-ownership-hasnt-made-decision-on-hc-nick-sirianni/", "2026-12-27"],
+    ["People around the league are split on whether Nick Sirianni will be back, ESPN’s Tim McManus reported.", "RealGM", "https://football.realgm.com/wiretap/55542/Mixed-Opinions-Around-NFL-On-Nick-Siriannis-Future-With-Eagles", "2026-12-24"]]},
   "TB": {"coach": "Todd Bowles", "hc": "doubt", "gm": "stays",
-   "news": [["Todd Bowles’ future is uncertain, while general manager Jason Licht is expected to stay.", "News Minimalist, from Yahoo Sports", "https://www.newsminimalist.com/articles/buccaneers-likely-to-keep-licht-and-mayfield-but-bowles-future-uncertain-b296e39c", "2026-12-08"]]},
+   "news": [
+    ["Todd Bowles’ future is in question now that the Buccaneers are out of the playoff race.", "Yahoo Sports", "https://sports.yahoo.com/nfl/articles/todd-bowles-future-buccaneers-elimination-203400385.html", "2026-12-24"],
+    ["General manager Jason Licht is expected to stay.", "News Minimalist, from Yahoo Sports", "https://www.newsminimalist.com/articles/buccaneers-likely-to-keep-licht-and-mayfield-but-bowles-future-uncertain-b296e39c", "2026-12-08"]]},
   "LAC": {"coach": "Jim Harbaugh", "hc": "doubt", "gm": "none",
-   "news": [["Reports conflict. Tom Pelissero said the Chargers aren’t seriously considering a change from Jim Harbaugh, while Mike Garafolo suggested he may be on the way out.", "News Minimalist, from Newsweek", "https://www.newsminimalist.com/articles/chargers-stand-by-jim-harbaugh-despite-2-12-start-per-report-4bbeeb72", "2026-12-24"]]},
+   "news": [
+    ["An industry source told ESPN’s Jeremy Fowler that Jim Harbaugh’s future will be “an end-of-year discussion.”", "ESPN", "https://www.espn.com/nfl/story/_/id/50909936/week-17-buzz-predictions-coaching-graziano-fowler-2026", "2026-12-30"],
+    ["Tom Pelissero said there are no signs the Chargers are seriously considering a change.", "Pro Football Rumors", "https://www.profootballrumors.com/2026/12/chargers-not-considering-hc-change", "2026-12-24"]]},
   "PIT": {"coach": "Mike McCarthy", "hc": "watch", "gm": "none",
-   "news": [["Owner Art Rooney II has said he’ll keep Mike McCarthy, but ESPN’s Jeremy Fowler called the situation a “wild card.”", "ESPN", "https://www.espn.com/nfl/story/_/id/50858076/week-16-buzz-predictions-coaching-graziano-fowler-2026", "2026-12-23"]]},
-  "GB": {"coach": "Matt LaFleur", "hc": "watch", "gm": "watch",
-   "news": [["A Front Office Sports report listed the Packers among other teams that could make a change, with general manager Brian Gutekunst also under scrutiny.", "The Big Lead", "https://www.thebiglead.com/double-digit-nfl-coaches-hot-seat-week-15-latest-report-eagles-cowboys-jets/", "2026-12-21"]]},
+   "news": [
+    ["The players “seem done with the coach,” ESPN’s Jeremy Fowler wrote, but he has a hard time believing the Steelers would move on from Mike McCarthy after one season.", "ESPN", "https://www.espn.com/nfl/story/_/id/50909936/week-17-buzz-predictions-coaching-graziano-fowler-2026", "2026-12-30"]]},
+  "GB": {"coach": "Matt LaFleur", "hc": "doubt", "gm": "watch",
+   "news": [
+    ["The Packers could move on from both Matt LaFleur and general manager Brian Gutekunst if they miss the playoffs.", "Pro Football Rumors", "https://www.profootballrumors.com/2026/12/packers-to-consider-moving-on-from-hc-matt-lafleur-gm-brian-gutekunst-after-season", "2026-12-20"],
+    ["ESPN’s Jeremy Fowler thinks LaFleur would be at or near the top of other teams’ lists if he became available.", "ESPN", "https://www.espn.com/nfl/story/_/id/50909936/week-17-buzz-predictions-coaching-graziano-fowler-2026", "2026-12-30"],
+    ["Gutekunst may be under contract for longer than people think, Rob Demovsky reported.", "Yahoo Sports", "https://sports.yahoo.com/nfl/articles/packers-gm-may-job-security-182604503.html", "2026-12-29"]]},
   "MIA": {"coach": "Jeff Hafley", "hc": "stays", "gm": "none",
-   "news": [["Jeff Hafley is leading a rebuild and should get more time, ESPN’s Jeremy Fowler wrote.", "ESPN", "https://www.espn.com/nfl/story/_/id/50858076/week-16-buzz-predictions-coaching-graziano-fowler-2026", "2026-12-23"]]},
-  "ARI": {"coach": "Mike LaFleur", "hc": "stays", "gm": "none",
-   "news": [["Mike LaFleur is leading a rebuild and should get more time, ESPN’s Jeremy Fowler wrote.", "ESPN", "https://www.espn.com/nfl/story/_/id/50858076/week-16-buzz-predictions-coaching-graziano-fowler-2026", "2026-12-23"]]},
+   "news": [
+    ["Jeff Hafley is leading a rebuild and should get more time, ESPN’s Jeremy Fowler wrote.", "ESPN", "https://www.espn.com/nfl/story/_/id/50858076/week-16-buzz-predictions-coaching-graziano-fowler-2026", "2026-12-23"]]},
+  "ARI": {"coach": "Mike LaFleur", "hc": "watch", "gm": "open",
+   "news": [
+    ["The Cardinals fired general manager Monti Ossenfort. They haven’t named an interim, and the front office will share the job for now.", "Pro Football Rumors", "https://www.profootballrumors.com/2026/12/cardinals-fire-gm-monti-ossenfort", "2026-12-29"],
+    ["Jess Root of Cardinals Wire thinks head coach Mike LaFleur will be back, but said it isn’t certain and may depend on who is hired as general manager.", "Yahoo Sports", "https://sports.yahoo.com/nfl/articles/arizona-cardinals-gm-search-raises-145103260.html", "2026-12-30"]]},
   "TEN": {"coach": "Robert Saleh", "hc": "stays", "gm": "none",
-   "news": [["ESPN’s Dan Graziano wrote that he had nothing to suggest Robert Saleh is in trouble.", "ESPN", "https://www.espn.com/nfl/story/_/id/50858076/week-16-buzz-predictions-coaching-graziano-fowler-2026", "2026-12-23"]]},
+   "news": [
+    ["ESPN’s Dan Graziano wrote that he had nothing to suggest Robert Saleh is in trouble.", "ESPN", "https://www.espn.com/nfl/story/_/id/50858076/week-16-buzz-predictions-coaching-graziano-fowler-2026", "2026-12-23"]]},
   "ATL": {"coach": "Kevin Stefanski", "hc": "stays", "gm": "none",
-   "news": [["ESPN’s Dan Graziano expects Kevin Stefanski to get another year.", "ESPN", "https://www.espn.com/nfl/story/_/id/50858076/week-16-buzz-predictions-coaching-graziano-fowler-2026", "2026-12-23"]]},
+   "news": [
+    ["ESPN’s Dan Graziano expects Kevin Stefanski to get another year.", "ESPN", "https://www.espn.com/nfl/story/_/id/50858076/week-16-buzz-predictions-coaching-graziano-fowler-2026", "2026-12-23"]]},
   "BAL": {"coach": "Jesse Minter", "hc": "stays", "gm": "none",
-   "news": [["Baltimore “doesn’t make hasty decisions,” ESPN’s Jeremy Fowler wrote about Jesse Minter’s first year.", "ESPN", "https://www.espn.com/nfl/story/_/id/50858076/week-16-buzz-predictions-coaching-graziano-fowler-2026", "2026-12-23"]]},
+   "news": [
+    ["Jesse Minter is expected back, Mike Garafolo reported.", "Yahoo Sports", "https://sports.yahoo.com/nfl/articles/insider-delivers-definitive-ravens-jesse-194512467.html", "2026-12-27"]]},
   "LV": {"coach": "Klint Kubiak", "hc": "stays", "gm": "none",
-   "news": [["ESPN’s Jeremy Fowler expects Klint Kubiak back.", "ESPN", "https://www.espn.com/nfl/story/_/id/50858076/week-16-buzz-predictions-coaching-graziano-fowler-2026", "2026-12-23"]]}
+   "news": [
+    ["ESPN’s Jeremy Fowler expects Klint Kubiak back.", "ESPN", "https://www.espn.com/nfl/story/_/id/50858076/week-16-buzz-predictions-coaching-graziano-fowler-2026", "2026-12-23"]]}
  },
  "coaches": [
   {"name": "Sean McDermott", "job": "Former Bills head coach, not coaching this season", "side": "def", "ease": 1, "note": "He’s expected to return in 2027.", "src": "SI", "links": [["NYJ", "https://www.profootballrumors.com/2026/12/aaron-glenn-not-certain-to-be-fired-at-seasons-end"], ["PHI", "https://www.profootballrumors.com/players/sean-mcdermott"]]},
   {"name": "Mike Tomlin", "job": "Former Steelers head coach, now at NBC", "side": "def", "ease": 0.6, "note": "ESPN reporters think he’s more likely to stay on TV.", "src": "SI"},
-  {"name": "Bill Belichick", "job": "Head coach, North Carolina", "side": "def", "ease": 0.6, "note": "He’d have to leave a college job, and he hasn’t said he wants to.", "src": "PFR", "links": [["DAL", "https://www.profootballrumors.com/2026/12/bill-belichick-jerry-jones-likely-to-discuss-cowboys-future"]]},
+  {"name": "Bill Belichick", "job": "Head coach, North Carolina", "side": "def", "ease": 0.6, "note": "He’d have to leave a college job, and he wouldn’t discuss the NFL after his bowl game.", "src": "PFR", "links": [["DAL", "https://www.profootballrumors.com/2026/12/bill-belichick-jerry-jones-likely-to-discuss-cowboys-future"]]},
   {"name": "Brian Flores", "team": "MIN", "job": "Defensive coordinator, Vikings", "side": "def", "ease": 1, "src": "SI"},
   {"name": "Vance Joseph", "team": "DEN", "job": "Defensive coordinator, Broncos", "side": "def", "ease": 1, "src": "SI"},
   {"name": "Matt Nagy", "team": "NYG", "job": "Offensive coordinator, Giants", "side": "off", "ease": 1, "src": "ESPN"},
@@ -55,6 +77,7 @@
   {"name": "Drew Petzing", "team": "DET", "job": "Offensive coordinator, Lions", "side": "off", "ease": 1, "src": "SI"},
   {"name": "Chris Shula", "team": "LA", "job": "Defensive coordinator, Rams", "side": "def", "ease": 1, "src": "SI"},
   {"name": "Anthony Campanile", "team": "JAX", "job": "Defensive coordinator, Jaguars", "side": "def", "ease": 1, "src": "SI"},
+  {"name": "Patrick Graham", "team": "PIT", "job": "Defensive coordinator, Steelers", "side": "def", "ease": 1, "note": "ESPN’s Jeremy Fowler sees him as an option in Pittsburgh if Mike McCarthy leaves.", "src": "SI", "links": [["PIT", "https://www.espn.com/nfl/story/_/id/50909936/week-17-buzz-predictions-coaching-graziano-fowler-2026"]]},
   {"name": "Aden Durde", "team": "SEA", "job": "Defensive coordinator, Seahawks", "side": "def", "ease": 1, "src": "SI"},
   {"name": "Kelvin Sheppard", "team": "DET", "job": "Defensive coordinator, Lions", "side": "def", "ease": 1, "src": "ESPN"}
  ],
