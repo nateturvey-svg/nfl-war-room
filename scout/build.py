@@ -7,26 +7,43 @@ import numpy as np
 import pandas as pd
 
 from engine import data as base
+from engine.season import order_today
 
 from . import boards, cap as caps, college, form, gm, history, market, nfl, sources, plan
 from .value import POSITIONS
 
 ROOT = Path(__file__).resolve().parent.parent
+HALF = 9   # games each team must have played before the draft order follows the standings
 r1 = lambda x, n=1: None if x is None or x != x else round(float(x), n)
 
 
-def draft_order(season, forecast):
-    """Projected order from the season forecast: weakest first, then playoff teams by how far they are likely to go.
+def order_basis(season, games):
+    """Where the draft order comes from: the league itself, today's standings, or the forecast early in a season."""
+    if (ROOT / "data" / "boards" / f"draft_order_{season + 1}.json").exists():
+        return "league"
+    g = games[(games.season == season) & (games.game_type == "REG") & games.home_score.notna()]
+    played = pd.concat([g.home_team, g.away_team]).value_counts()
+    return "today" if len(played) == 32 and played.min() >= HALF else "forecast"
 
-    All seven rounds, before compensatory picks, so later pick numbers run a little low.
+
+def draft_order(season, forecast, games):
+    """Every pick of the next draft, before compensatory picks, so later pick numbers run a little low.
+
+    The league's own order once it is set. Until then, the order if the season ended today, or, before every team
+    has played half its games, the forecast's: weakest first, then playoff teams by how far they are likely to go.
     """
     real = ROOT / "data" / "boards" / f"draft_order_{season + 1}.json"
     if real.exists():  # once the league sets the order, use it, compensatory picks included
         return json.loads(real.read_text(encoding="utf-8"))
     T = forecast["teams"]
-    field = sorted(T, key=lambda t: -T[t]["playoffs"])[:14]
-    out = sorted((t for t in T if t not in field), key=lambda t: T[t]["wins"])
-    order = out + sorted(field, key=lambda t: T[t]["conf_game"] + T[t]["super_bowl"] + T[t]["champion"])
+    if order_basis(season, games) == "today":
+        groups = order_today(games[games.season == season], np.random.default_rng(season))
+    else:
+        field = sorted(T, key=lambda t: -T[t]["playoffs"])[:14]
+        out = sorted((t for t in T if t not in field), key=lambda t: T[t]["wins"])
+        groups = [[t] for t in out + sorted(field, key=lambda t: T[t]["conf_game"] + T[t]["super_bowl"] + T[t]["champion"])]
+    # Teams with equal records take turns: whoever picks first among them in one round picks last in the next.
+    rounds = {r: [t for g in groups for t in g[(r - 1) % len(g):] + g[:(r - 1) % len(g)]] for r in range(1, 8)}
     owner, note = {}, {}
     f = ROOT / "data" / "boards" / f"traded_picks_{season + 1}.csv"
     if f.exists():
@@ -37,10 +54,10 @@ def draft_order(season, forecast):
         split = moves[moves.owner.str.contains("_OR_")]
         for (rnd, who), g in split.groupby(["round", "owner"]):  # one team keeps the worse pick, the other takes the better one
             keep, take = who.split("_OR_")
-            for i, t in enumerate(sorted(g.original, key=order.index)):
+            for i, t in enumerate(sorted(g.original, key=rounds[int(rnd)].index)):
                 owner[int(rnd), t] = keep if i else take
     return [{"round": r, "pick": 32 * (r - 1) + i + 1, "from": t, "owner": owner.get((r, t), t), "note": note.get((r, t), "")}
-            for r in range(1, 8) for i, t in enumerate(order)]
+            for r in rounds for i, t in enumerate(rounds[r])]
 
 
 def win_rates(season, team, names):
@@ -161,7 +178,7 @@ def run(season=None, log=print):
     if missing:
         log(f"  No college stats found for: {', '.join(missing)}")
     forecast = json.loads((ROOT / "site" / "data" / "forecast.json").read_text(encoding="utf-8"))
-    order = draft_order(season, forecast)
+    order = draft_order(season, forecast, tables["games"])
     worth = {i: real[i] / 100 * next_cap for i in pl.index if i in real.index}   # one value per player everywhere on the site
     room = caps.run(season, names, team, worth, end, N["positions"], sources.load("players"))
     log("Weighing each team's options")
@@ -174,7 +191,7 @@ def run(season=None, log=print):
            "skills": {p: {k: {"label": a, "how": b} for k, (a, b) in s.items()} for p, s in nfl.SKILLS.items()},
            "carry": nfl.CARRY, "line_skills": {"discipline": dict(zip(("label", "how"), nfl.DISCIPLINE))}, "college_skills": {p: {k: {"label": a, "how": b} for k, (a, b) in s.items()} for p, s in college.SKILLS.items()},
            "average": {p: {k: r1(v, 2) for k, v in x["average"].items()} for p, x in N["units"].items()},
-           "teams": teams, "free_agents": fa, "prospects": [{**p, "skills": {k: r1(v, 0) for k, v in p["skills"].items()}} for p in prospects], "order": order,
+           "teams": teams, "free_agents": fa, "prospects": [{**p, "skills": {k: r1(v, 0) for k, v in p["skills"].items()}} for p in prospects], "order": order, "order_basis": order_basis(season, tables["games"]),
            "board_sources": board_sources, "board_status": boards.status(), "league_status": boards.status("league_status.json"), "gms": habits, "qbs": qbs, "line_rates": line_rates, "rate_info": rate_info, "movers": movers,
            "room": room, "plans": plans}
     record = ROOT / "data" / "boards" / "track_record.json"

@@ -51,7 +51,7 @@ self.ROOTING = (() => {
     if (!others.length) return ''; // nothing worth watching for this team
     const was = globalThis.LIVE?.on; // once games are on, these are the numbers from before them
     const why = draft
-      ? `The ${T} are out of the race, so this is about the draft. ${one ? `Their first-round pick projects to ${picks[0]}.` : `Their first-round picks project to ${and(picks)}.`}`
+      ? `The ${T} are out of the race, so this is about the draft. ${one ? `Their first-round pick sits at ${picks[0]}.` : `Their first-round picks sit at ${and(picks)}.`}`
       : `${was ? 'Before these games, the' : 'The'} ${T} ${was ? 'had' : 'have'} ${aPct(WR.F.teams[t][what])} chance to ${CHANCE[what]}. These games move it most.`;
     const note = (x) => {
       const o = draft && mine(t).find((o) => o.from !== t && (o.from === x.over || o.from === x.root));

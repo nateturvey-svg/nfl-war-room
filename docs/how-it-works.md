@@ -119,7 +119,7 @@ motivation. The code for rejected ideas isn't kept. Results are in `data/boards/
 | `scout/narratives.py` | What the media is saying about each team, from `data/boards/narratives.json` (kept by hand, each with a link). `site/features/narratives.js` tests each claim against the site's ranks. Claims are hidden three weeks after they were last checked |
 | `backtests/close_games.py` | Tests whether a good record in close games carries over to the next season (`python -m backtests.close_games`) |
 | `scout/extras.py` | Scorecard, weekly changes, contracts and schedule for the extra pages, plus a snapshot each week in `data/snapshots/` |
-| `scout/build.py` | Combines needs, free agents, prospects and draft order |
+| `scout/build.py` | Combines needs, free agents, prospects and draft order. The order is today's standings with the NFL's draft tiebreakers (easier schedule first, and equal records take turns each round), the forecast's before every team has played 9 games, and the league's own once it is out |
 | `backtests/board.py` | Grades past signings, trades, prices and draft boards (`python -m backtests.board`) |
 
 `scout/history.py` and `backtests/board.py` need past seasons in `data/history/`, which `python -m scout.history` downloads.

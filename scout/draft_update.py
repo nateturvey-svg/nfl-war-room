@@ -367,7 +367,7 @@ def update_order(year, today, status, wiki):
                 return
         except Exception as e:
             trouble.append(f"{name}: {e}")
-    kept = "Kept the last good copy" if f.exists() else "Not set yet, so the order comes from the season forecast"
+    kept = "Kept the last good copy" if f.exists() else "Not set yet, so the order is the one if the season ended today (from the season forecast until every team has played 9 games)"
     status.append({"name": label, "updated": None, "ok": not trouble and not f.exists(), "note": "; ".join([kept, *trouble])})
 
 

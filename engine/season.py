@@ -131,6 +131,50 @@ class Standings:
         return out
 
 
+def _split_level(teams, st):
+    """Teams level on record and schedule, first to pick first: the better team by the NFL's tiebreakers picks later."""
+    left, out = list(teams), []
+    while len(left) > 1:
+        if len({DIV[t] for t in left}) == 1:
+            win = st.best(left, False)
+        elif len({CONF[t] for t in left}) == 1:
+            win = st.best(left, True)
+        else:  # across conferences: head to head, common games, then strength of victory
+            group = left
+            for step in (lambda g: st._h2h(g, True), lambda g: st._common(g, True), lambda g: {t: st.sov(t) for t in g}):
+                v = step(group)
+                group = [t for t in group if v[t] > max(v.values()) - 1e-9]
+            win = group[0]  # the remaining steps use points or a coin flip
+        out.append(win)
+        left.remove(win)
+    return left + out[::-1]
+
+
+def order_today(games, rng):
+    """The draft order if the season ended now, as groups of teams with equal records: [[team, ...], ...].
+
+    Teams outside the playoff field come first, then playoff teams by the round they went out in (teams still
+    alive go last). Inside each: worst record first, and between equal records the easier schedule picks first,
+    counting games already played, as the NFL's own standings do.
+    """
+    reg = games[(games.game_type == "REG") & games.home_score.notna()]
+    st = Standings([(g.home_team, g.away_team, 0.5 if g.home_score == g.away_score else float(g.home_score > g.away_score))
+                    for g in reg.itertuples()], rng)
+    out_in = {t: 0 for t in TEAMS} | {t: 9 for c in ("AFC", "NFC") for t in st.seeds(c)}
+    for g in games[(games.game_type != "REG") & games.home_score.notna()].itertuples():
+        out_in[g.away_team if g.home_score > g.away_score else g.home_team] = {"WC": 1, "DIV": 2, "CON": 3, "SB": 4}[g.game_type]
+    tiers = defaultdict(list)
+    for t in TEAMS:
+        tiers[out_in[t], round(st.pct[t], 9)].append(t)
+    groups = []
+    for _, teams in sorted(tiers.items()):
+        level = defaultdict(list)
+        for t in teams:
+            level[round(st.sos(t), 9)].append(t)
+        groups.append([t for _, ts in sorted(level.items()) for t in _split_level(ts, st)])
+    return groups
+
+
 def last_week(season):
     return 18 if season >= 2021 else 17
 

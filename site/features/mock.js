@@ -155,6 +155,12 @@ self.MOCK = (() => {
     { short, mine, keep, and } = FX;
   let open = null,
     offer = null;
+  // where the pick order comes from (order_basis in scout/build.py); the league's own order needs no note
+  const ORDER = {
+    today:
+      ' The order is the one if the season ended today. Between equal records, the team with the easier schedule picks first.',
+    forecast: ' It’s early, so the order comes from my forecast of the final standings.',
+  };
   const list = (a) => and(a.map((x) => (x.future ? `a ${MOCK.label(x)}` : MOCK.label(x))));
   function draw(el) {
     const M = mine().mock,
@@ -191,7 +197,7 @@ self.MOCK = (() => {
         .slice(0, 3)
         .map((p) => dt(p))
         .join(', ');
-    el.innerHTML = `<p>${!M.seed && !changed ? 'My likeliest first round, and the one every team’s plan uses.' : 'Your version. The plans still use the likeliest one.'} Change any pick or trade it, and everything after it follows.</p>
+    el.innerHTML = `<p>${!M.seed && !changed ? 'My likeliest first round, and the one every team’s plan uses.' : 'Your version. The plans still use the likeliest one.'} Change any pick or trade it, and everything after it follows.${ORDER[WR.D.order_basis] || ''}</p>
   <div class="row" style="margin:12px 0"><button class="chip" data-do="likely" aria-pressed="${!M.seed}">Likeliest version</button><button class="chip" data-do="shuffle">Shuffle</button>${changed ? `<button class="chip" data-do="clear">Undo my ${changed} ${changed === 1 ? 'change' : 'changes'}</button>` : ''}</div>
   <p style="margin-bottom:14px"><b>${short(T)}:</b> ${me.length ? me.map((p) => `${esc(p.player.name)} at ${p.pick}`).join(', ') : 'no first-round pick'}.</p>
   <div class="mk">${r.picks

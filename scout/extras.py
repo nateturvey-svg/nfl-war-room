@@ -212,7 +212,7 @@ def rebuild(week, today=None):
         base.load = was
     days = t["games"][(t["games"].season == season) & (t["games"].week == week)].gameday
     s = snapshot(f, None, date.fromisoformat(min(days))) | {"rebuilt": True}
-    first = firsts(draft_order(season, f))
+    first = firsts(draft_order(season, f, t["games"]))
     for k, x in s["teams"].items():
         x["picks"] = first.get(k, [])
     SNAPS.mkdir(parents=True, exist_ok=True)
