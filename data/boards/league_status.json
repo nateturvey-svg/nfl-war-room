@@ -1,39 +1,39 @@
 {
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "sources": [
   {
    "name": "Cap room (Over The Cap)",
-   "updated": "2026-12-29",
+   "updated": "2026-12-30",
    "ok": true,
    "note": "Cap $325M, room for all 32 teams"
   },
   {
    "name": "Tag prices (Over The Cap)",
-   "updated": "2026-12-29",
+   "updated": "2026-12-30",
    "ok": true,
    "note": "Franchise tag and restricted free agent prices"
   },
   {
    "name": "Option prices (Over The Cap)",
-   "updated": "2026-12-29",
+   "updated": "2026-12-30",
    "ok": true,
    "note": "Fifth-year option prices"
   },
   {
    "name": "League calendar (NFL)",
-   "updated": "2026-12-29",
+   "updated": "2026-12-30",
    "ok": true,
    "note": "12 dates"
   },
   {
    "name": "General managers (Wikipedia)",
-   "updated": "2026-12-29",
+   "updated": "2026-12-30",
    "ok": true,
-   "note": "Changed: ARI open"
+   "note": "No changes"
   },
   {
    "name": "Head coaches (Wikipedia)",
-   "updated": "2026-12-29",
+   "updated": "2026-12-30",
    "ok": true,
    "note": "No changes"
   },
