@@ -1,0 +1,119 @@
+{
+ "season": 2026,
+ "week": 17,
+ "teams": {
+  "CIN": {
+   "game_id": "2026_17_BAL_CIN",
+   "seen_at": "2026-12-31T23:45Z",
+   "final": false,
+   "qbs": [
+    3915511,
+    11252
+   ],
+   "out": [
+    {
+     "espn_id": 3125082,
+     "name": "Risner"
+    },
+    {
+     "espn_id": 4426422,
+     "name": "D. Hill"
+    },
+    {
+     "espn_id": 4430065,
+     "name": "Johnson"
+    },
+    {
+     "espn_id": 4570546,
+     "name": "Bozeman"
+    },
+    {
+     "espn_id": 4685562,
+     "name": "Stewart"
+    }
+   ],
+   "unsure": [
+    {
+     "espn_id": 4362238,
+     "name": "C. Brown"
+    },
+    {
+     "espn_id": 4689117,
+     "name": "Parker II"
+    },
+    {
+     "espn_id": 4879478,
+     "name": "Bayer"
+    },
+    {
+     "espn_id": 5081542,
+     "name": "Robinson"
+    },
+    {
+     "espn_id": 5092508,
+     "name": "Young"
+    }
+   ]
+  },
+  "BAL": {
+   "game_id": "2026_17_BAL_CIN",
+   "seen_at": "2026-12-31T23:45Z",
+   "final": false,
+   "qbs": [
+    2578570,
+    4429582,
+    3916387,
+    4035671,
+    4036419
+   ],
+   "out": [
+    {
+     "espn_id": 2980153,
+     "name": "Stanley"
+    },
+    {
+     "espn_id": 3052101,
+     "name": "Awuzie"
+    },
+    {
+     "espn_id": 3126356,
+     "name": "Humphrey"
+    },
+    {
+     "espn_id": 4432661,
+     "name": "Benny"
+    },
+    {
+     "espn_id": 4575517,
+     "name": "Hamilton"
+    }
+   ],
+   "unsure": [
+    {
+     "espn_id": 3701582,
+     "name": "Edoga"
+    },
+    {
+     "espn_id": 4565311,
+     "name": "Peebles"
+    },
+    {
+     "espn_id": 4601278,
+     "name": "Wiggins"
+    },
+    {
+     "espn_id": 4685526,
+     "name": "Randall"
+    },
+    {
+     "espn_id": 4685736,
+     "name": "E. Jones Jr."
+    },
+    {
+     "espn_id": 4694334,
+     "name": "Martin"
+    }
+   ]
+  }
+ }
+}
