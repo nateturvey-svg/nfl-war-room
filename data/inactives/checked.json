@@ -301,5 +301,31 @@
   "expected_qb": "J.J. McCarthy",
   "started_qb": "J.J. McCarthy",
   "qb_right": true
+ },
+ {
+  "game_id": "2026_17_BAL_CIN",
+  "team": "CIN",
+  "official": 7,
+  "caught": 6,
+  "missed": [
+   "Swayze Bozeman"
+  ],
+  "wrongly_out": [],
+  "expected_qb": "Joe Burrow",
+  "started_qb": "Joe Burrow",
+  "qb_right": true
+ },
+ {
+  "game_id": "2026_17_BAL_CIN",
+  "team": "BAL",
+  "official": 7,
+  "caught": 6,
+  "missed": [
+   "Keyon Martin"
+  ],
+  "wrongly_out": [],
+  "expected_qb": "Jacoby Brissett",
+  "started_qb": "Jacoby Brissett",
+  "qb_right": true
  }
 ]
