@@ -4,7 +4,7 @@
  "teams": {
   "CIN": {
    "game_id": "2026_17_BAL_CIN",
-   "seen_at": "2026-12-31T23:45Z",
+   "seen_at": "2027-01-01T00:00Z",
    "final": false,
    "qbs": [
     3915511,
@@ -24,12 +24,16 @@
      "name": "Johnson"
     },
     {
-     "espn_id": 4570546,
-     "name": "Bozeman"
-    },
-    {
      "espn_id": 4685562,
      "name": "Stewart"
+    },
+    {
+     "espn_id": 4689117,
+     "name": "Parker II"
+    },
+    {
+     "espn_id": 5081542,
+     "name": "Robinson"
     }
    ],
    "unsure": [
@@ -38,16 +42,12 @@
      "name": "C. Brown"
     },
     {
-     "espn_id": 4689117,
-     "name": "Parker II"
+     "espn_id": 4570546,
+     "name": "Bozeman"
     },
     {
      "espn_id": 4879478,
      "name": "Bayer"
-    },
-    {
-     "espn_id": 5081542,
-     "name": "Robinson"
     },
     {
      "espn_id": 5092508,
@@ -57,7 +57,7 @@
   },
   "BAL": {
    "game_id": "2026_17_BAL_CIN",
-   "seen_at": "2026-12-31T23:45Z",
+   "seen_at": "2027-01-01T00:00Z",
    "final": false,
    "qbs": [
     2578570,
@@ -84,6 +84,10 @@
      "name": "Benny"
     },
     {
+     "espn_id": 4565311,
+     "name": "Peebles"
+    },
+    {
      "espn_id": 4575517,
      "name": "Hamilton"
     }
@@ -92,10 +96,6 @@
     {
      "espn_id": 3701582,
      "name": "Edoga"
-    },
-    {
-     "espn_id": 4565311,
-     "name": "Peebles"
     },
     {
      "espn_id": 4601278,
