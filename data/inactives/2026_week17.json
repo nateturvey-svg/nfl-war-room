@@ -4,8 +4,8 @@
  "teams": {
   "CIN": {
    "game_id": "2026_17_BAL_CIN",
-   "seen_at": "2027-01-01T00:00Z",
-   "final": false,
+   "seen_at": "2027-01-01T00:41Z",
+   "final": true,
    "qbs": [
     3915511,
     11252
@@ -57,8 +57,8 @@
   },
   "BAL": {
    "game_id": "2026_17_BAL_CIN",
-   "seen_at": "2027-01-01T00:00Z",
-   "final": false,
+   "seen_at": "2027-01-01T00:41Z",
+   "final": true,
    "qbs": [
     2578570,
     4429582,
